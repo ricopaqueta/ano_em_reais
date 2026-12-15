@@ -16,6 +16,7 @@ export async function linhasDoPDF(dados, senha) {
   const doc = await pdfjs.getDocument({ data: dados, password: senha || undefined, isEvalSupported: false }).promise;
   const linhas = [];
   for (let p = 1; p <= doc.numPages; p++) {
+    if (p > 1) linhas.push({ y: 0, itens: [{ s: "<<PAGINA>>", x: 0, y: 0 }] });
     const pag = await doc.getPage(p);
     const tc = await pag.getTextContent();
     const itens = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5] }));

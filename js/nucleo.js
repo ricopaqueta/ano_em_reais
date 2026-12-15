@@ -120,45 +120,82 @@
   }
 
 
-  // ---------------- fatura em PDF ----------------
-  // Recebe as linhas de texto do PDF (js/pdf.mjs) e acha as compras: "05 OUT  Loja  R$ 45,90".
+  // ---------------- fatura em PDF (qualquer banco) ----------------
+  // Recebe as linhas de texto do PDF (js/pdf.mjs) e acha as compras. Aceita "05 OUT", "05/10", "05/10/2026",
+  // valor com ou sem R$, negativo com "-" antes/depois ou "C" de crédito, e fatura em duas colunas.
   var MES_PDF = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
+  var RE_MES = "jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez";
+  var RE_DINHEIRO = "\\d{1,3}(?:\\.\\d{3})*,\\d{2}";
+  var NAO_E_COMPRA = /^(total|subtotal|saldo|limite|vencimento|fechamento|emissao|melhor (dia|data)|valor (minimo|total)|pagamento minimo|fatura anterior|lancamentos|transacoes|compras parceladas|resumo|encargos (maximos|para o proximo))/;
+  var FUTURO = /proxima(s)? fatura|lancamentos futuros|parcelas futuras|compras parceladas - proxima/;
+
   function lerFaturaPDF(nome, linhas) {
     linhas = (linhas || []).map(function (l) { return String(l).replace(/[−–—]/g, "-").replace(/\s+/g, " ").trim(); });
-    var texto = linhas.join("\n"), tn = normalizar(texto);
-    if (/extrato/.test(tn) && !/fatura/.test(tn)) {
-      throw new Error(nome + " parece o extrato da conta. Esse em PDF eu ainda não leio: pede o da conta em CSV, e a fatura do cartão pode ser em PDF.");
+    var tn = normalizar(linhas.join("\n"));
+    if (/extrato/.test(tn) && !/fatura|cartao de credito/.test(tn)) {
+      throw new Error(nome + " parece o extrato da conta, não a fatura do cartão. O extrato da conta manda em CSV ou OFX; a fatura do cartão pode ser em PDF.");
     }
-    // mês e ano de referência: o vencimento; sem ele, a data completa mais recente do arquivo
-    var reData = /(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(?:de\s+)?(20\d{2})/i;
+    // mês/ano de referência: o vencimento; sem ele, a data completa mais recente
+    var reCompleta = new RegExp("(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})\\s*/\\s*(20\\d{2}|\\d{2})\\b|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?\\s+(?:de\\s+)?(20\\d{2}))", "i");
     var ref = null;
     linhas.forEach(function (l) {
-      var m = l.match(reData);
+      var m = l.match(reCompleta);
       if (!m) return;
-      var d = new Date(+m[3], MES_PDF[m[2].toLowerCase().slice(0, 3)], +m[1]);
-      if (/vencimento/i.test(normalizar(l))) { if (!ref || !ref.venc) ref = { d: d, venc: true }; }
+      var a = m[3] ? +m[3] : +m[5]; if (a < 100) a += 2000;
+      var d = new Date(a, m[2] ? +m[2] - 1 : MES_PDF[m[4].toLowerCase().slice(0, 3)], +m[1]);
+      if (isNaN(d)) return;
+      var venc = /vencimento|vence/.test(normalizar(l));
+      if (venc && (!ref || !ref.venc)) ref = { d: d, venc: true };
       else if (!ref || (!ref.venc && d > ref.d)) ref = { d: d, venc: false };
     });
     var refD = ref ? ref.d : new Date();
-    var reLinha = /^(\d{1,2})\s*(?:\/\s*(\d{1,2})|\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b\.?)\s+(.+?)\s+(-)?\s*(?:R\$)?\s*(-)?\s*(\d{1,3}(?:\.\d{3})*,\d{2})$/i;
-    var lanc = [];
-    linhas.forEach(function (l) {
-      var m = l.match(reLinha);
+
+    var reData = new RegExp("(?:^|\\s)(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{4}|\\d{2}))?|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?(?:\\s+(20\\d{2}))?)(?=\\s)", "gi");
+    var reFim = new RegExp("(-)?\\s*(?:R\\$)?\\s*(-)?\\s*(" + RE_DINHEIRO + ")\\s*(-|D|C)?$", "i");
+    var lanc = [], futuro = false;
+
+    function trecho(txt) {
+      var m = txt.match(new RegExp("^(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{4}|\\d{2}))?|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?(?:\\s+(20\\d{2}))?)\\s+(.*)$", "i"));
       if (!m) return;
-      var dia = +m[1], mes = m[2] ? +m[2] - 1 : MES_PDF[m[3].toLowerCase()];
+      var dia = +m[1], mes = m[2] ? +m[2] - 1 : MES_PDF[m[4].toLowerCase().slice(0, 3)];
       if (!(dia >= 1 && dia <= 31) || !(mes >= 0 && mes <= 11)) return;
-      var ano = refD.getFullYear() - (mes > refD.getMonth() ? 1 : 0);
-      var desc = m[4]
-        .replace(/[•·*]{2,}\s*\d{4}/g, " ")                       // final do cartão
-        .replace(/\s*(USD|US\$|EUR|€)\s*-?[\d.,]+/gi, " ")        // valor em moeda de fora
+      var resto = m[6], v = resto.match(reFim);
+      if (!v) return;
+      var ano = m[3] ? +m[3] : m[5] ? +m[5] : refD.getFullYear() - (mes > refD.getMonth() ? 1 : 0);
+      if (ano < 100) ano += 2000;
+      var desc = resto.slice(0, v.index)
+        .replace(/(?:[•·*x]{2,}|final)\s*\d{4}\b/gi, " ")                   // final do cartão
+        .replace(/\b(USD|US\$|EUR|€|U\$)\s*-?[\d.,]+/gi, " ")                // valor em moeda de fora
+        .replace(/-?[\d.,]+\s*(USD|US\$|EUR|€)\b/gi, " ")
+        .replace(new RegExp("(\\s+-?(R\\$)?\\s*" + RE_DINHEIRO + ")+\\s*$"), "")   // outra coluna de valor
         .replace(/\s*R\$\s*$/i, "")
-        .replace(/\s+/g, " ").trim();
-      if (!desc || /^(total|saldo|subtotal|pagamento minimo|limite)/i.test(normalizar(desc))) return;
-      var valor = lerValor(m[7]);
-      if (m[5] || m[6]) valor = -valor;
+        .replace(/\s+/g, " ").replace(/^[\s\-–|]+|[\s\-–|]+$/g, "").trim();
+      var dn = normalizar(desc);
+      if (!desc || desc.length < 2 || NAO_E_COMPRA.test(dn)) return;
+      var valor = lerValor(v[3]);
+      if (!(valor > 0 && valor < 1e6)) return;
+      if (v[1] || v[2] || v[4] === "-" || /^c$/i.test(v[4] || "")) valor = -valor;
       lanc.push({ data: new Date(ano, mes, dia), desc: desc, valor: valor });
+    }
+
+    linhas.forEach(function (l) {
+      if (l === "<<PAGINA>>") { futuro = false; return; }
+      var ln = normalizar(l);
+      if (FUTURO.test(ln)) { futuro = true; return; }
+      if (futuro) return;
+      // acha onde começa cada compra na linha (fatura em duas colunas tem duas por linha)
+      var cortes = [], m;
+      reData.lastIndex = 0;
+      while ((m = reData.exec(l))) cortes.push(m.index + (m[0][0] === " " ? 1 : 0));
+      if (!cortes.length || cortes[0] !== 0) return;
+      var ini = 0;
+      for (var k = 1; k <= cortes.length; k++) {
+        var fimT = k < cortes.length ? cortes[k] : l.length;
+        var pedaco = l.slice(ini, fimT).trim();
+        if (k === cortes.length || reFim.test(pedaco)) { trecho(pedaco); ini = fimT; }
+      }
     });
-    if (!lanc.length) throw new Error("Não achei as compras dentro de " + nome + ". Precisa ser o PDF da fatura do cartão.");
+    if (!lanc.length) throw new Error("Não achei as compras dentro de " + nome + ". Precisa ser o PDF da fatura do cartão (se for foto ou print, não dá pra ler).");
     return { tipo: "cartao", lancamentos: lanc };
   }
 
@@ -210,7 +247,7 @@
     var n = normalizar(desc);
     if (/pagamento (de|da) fatura|pagamento fatura/.test(n)) return "fatura";
     if (/aplicacao|rdb|dinheiro guardado|guardado|caixinha|porquinho|investimento|tesouro|cdb/.test(n) && !/resgate/.test(n)) return "guardado";
-    if (tipo === "cartao" && /pagamento recebido|pagamento em|pagamento efetuado/.test(n)) return "ignorar";
+    if (tipo === "cartao" && /pagamento recebido|pagamento em|pagamento efetuado|pagamento obrigado|pgto|pagto|credito de pagamento|pagamento debito automatico|pagamento via|saldo anterior|^pagamento$/.test(n)) return "ignorar";
     return null;
   }
 
@@ -407,7 +444,7 @@
       maiorGasto: maior ? { lugar: maior.lugar, valor: maior.valor, data: maior.data } : null,
       topLojas: topLojas,
       delivery: { total: cat("delivery").total, n: cat("delivery").n, porSemana: cat("delivery").n / semanas, ticket: cat("delivery").n ? cat("delivery").total / cat("delivery").n : 0 },
-      transporte: { total: cat("transporte").total, n: cat("transporte").n },
+      transporte: { total: cat("transporte").total, n: cat("transporte").n, porSemana: cat("transporte").n / semanas },
       apostas: { total: cat("apostas").total, n: cat("apostas").n },
       tarifas: { total: cat("tarifas").total, n: cat("tarifas").n },
       restaurantes: { total: cat("restaurantes").total, n: cat("restaurantes").n },

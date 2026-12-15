@@ -63,6 +63,8 @@ h2 { font-weight: 900; font-family: var(--display); font-size: 30px; line-height
 .slide .texto { font-size: 21px; line-height: 1.4; font-weight: 600; color: #1d1530; margin: 0; animation: entra 0.5s 0.12s both; }
 .slide .extra { margin-top: 26px; animation: entra 0.5s 0.24s both; }
 .slide .dica { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 700; color: rgba(0, 0, 0, 0.5); }
+.slide .zoeira { display: inline-block; margin: 16px 0 0; padding: 10px 14px; border-radius: 14px; background: rgba(16, 12, 28, 0.12); color: #100c1c; font-weight: 800; font-size: 18px; line-height: 1.35; animation: entra 0.5s 0.25s both; }
+.slide.escuro .zoeira { background: rgba(255, 255, 255, 0.16); color: #fff; }
 .slide.escuro .dica { color: rgba(255, 255, 255, 0.6); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { background: rgba(0, 0, 0, 0.14); border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 15px; color: #160f26; }
