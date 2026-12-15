@@ -6,7 +6,8 @@
   var brl0 = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
   var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var SITE = (C.SITE || location.host || "anoemreais").replace(/^www\./, "");
+  var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
+  var EH_PERFIL = SITE.charAt(0) === "@";
 
   var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {} };
 
@@ -249,7 +250,7 @@
     ctx.fillText("Descobre o seu, grátis:", M, H - 190);
     ctx.fillStyle = "#c6f432"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 120);
     ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 28px " + FONTE;
-    ctx.fillText("o extrato não sai do seu celular", M, H - 70);
+    ctx.fillText(EH_PERFIL ? "link na bio · o extrato não sai do seu celular" : "o extrato não sai do seu celular", M, H - 70);
     return cv;
   }
 
@@ -279,7 +280,7 @@
     marcar("compartilhou");
     if (!cardBlob) return;
     var arq = new File([cardBlob], "meu-ano-em-reais.png", { type: "image/png" });
-    var texto = "Meu " + estado.r.ano + " em reais. Descobre o seu: https://" + SITE;
+    var texto = "Meu " + estado.r.ano + " em reais. Descobre o seu: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE);
     if (navigator.canShare && navigator.canShare({ files: [arq] })) {
       navigator.share({ files: [arq], text: texto }).catch(function () {});
     } else $("#baixar").click();
