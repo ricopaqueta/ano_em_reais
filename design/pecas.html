@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Peças de divulgação. Abrir com ?p=<id> mostra só uma peça; design/render.mjs tira a foto de cada uma. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+:root {
+  --ink: #09090f; --ink2: #12111c; --ink3: #1b1a29; --linha: rgba(255,255,255,.09);
+  --lima: #d4ff3a; --lima2: #a8e600; --violeta: #7c5cff; --rosa: #ff5ba7;
+  --txt: #f5f3ff; --suave: #a9a4c4;
+  --titulo: "Inter Tight", sans-serif; --serif: "Instrument Serif", serif; --corpo: "Inter", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #222; font-family: var(--corpo); -webkit-font-smoothing: antialiased; }
+body.uma .peca { display: none; }
+body.uma .peca.ativa { display: block; }
+.peca { position: relative; overflow: hidden; background: var(--ink); color: var(--txt); margin: 40px; }
+body.uma .peca { margin: 0; }
+
+/* luz, grão e grade de fundo */
+.luz { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.grao::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.grade { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--linha) 1px, transparent 1px), linear-gradient(90deg, var(--linha) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: radial-gradient(ellipse at 30% 20%, #000 0%, transparent 65%); opacity: .55; }
+
+/* marca */
+.marca { display: flex; align-items: center; gap: 14px; font-family: var(--titulo); font-weight: 700; font-size: 30px; letter-spacing: -.02em; }
+.moeda { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 25%, #f1ff9a, var(--lima) 45%, var(--lima2)); box-shadow: 0 0 0 1px rgba(0,0,0,.2) inset, 0 6px 24px rgba(212,255,58,.35); }
+.moeda span { font-family: var(--titulo); font-weight: 900; font-size: 19px; color: var(--ink); letter-spacing: -.04em; }
+
+.h { font-family: var(--titulo); font-weight: 800; letter-spacing: -.04em; word-spacing: .08em; line-height: .92; }
+.it { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; color: var(--lima); }
+.pilula { display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 12px 22px;
+  font-family: var(--titulo); font-weight: 600; font-size: 26px; letter-spacing: -.01em; background: rgba(255,255,255,.04); backdrop-filter: blur(6px); }
+.ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--lima); box-shadow: 0 0 14px var(--lima); }
+
+/* cartões de interface (espelham o produto) */
+.ui { background: linear-gradient(180deg, rgba(36,33,56,.92), rgba(20,18,32,.95)); border: 1px solid rgba(255,255,255,.12); border-radius: 28px;
+  box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03) inset; padding: 26px; font-family: var(--corpo); }
+.ui .kick { font-family: var(--titulo); font-size: 15px; font-weight: 700; letter-spacing: .16em; color: var(--lima); margin-bottom: 16px; }
+.linha-c { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; border-top: 1px solid var(--linha); }
+.linha-c:first-of-type { border-top: 0; }
+.linha-c b { font-family: var(--titulo); font-weight: 700; font-size: 24px; letter-spacing: -.02em; display: block; }
+.linha-c small { color: var(--suave); font-size: 17px; }
+.chip { font-family: var(--titulo); font-weight: 700; font-size: 17px; border-radius: 999px; padding: 10px 16px; white-space: nowrap; border: 1.5px solid rgba(255,255,255,.25); color: var(--txt); }
+.chip.on { background: var(--lima); border-color: var(--lima); color: var(--ink); }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 18px 20px; border-radius: 18px;
+  background: rgba(212,255,58,.1); border: 1px solid rgba(212,255,58,.35); }
+.total span { color: #e9ffb0; font-size: 18px; font-weight: 600; }
+.total b { font-family: var(--titulo); font-weight: 800; font-size: 34px; color: var(--lima); letter-spacing: -.03em; }
+.flutua { position: absolute; display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-radius: 20px; background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); box-shadow: 0 24px 50px rgba(0,0,0,.45); font-family: var(--titulo); }
+.flutua .n { font-weight: 800; font-size: 34px; letter-spacing: -.03em; }
+.flutua .d { color: var(--suave); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.ilustr { position: absolute; font-size: 15px; color: rgba(255,255,255,.35); letter-spacing: .04em; }
+
+/* ---------- capa da hotmart ---------- */
+#capa { width: 1200px; height: 1200px; }
+#capa .marca { position: absolute; top: 70px; left: 76px; }
+#capa .titulo { position: absolute; top: 200px; left: 72px; font-size: 168px; }
+#capa .titulo .it { font-size: 190px; display: inline-block; margin-top: -6px; }
+#capa .sub { position: absolute; top: 590px; left: 76px; }
+#capa .preco { position: absolute; left: 76px; bottom: 82px; display: flex; align-items: center; gap: 20px; }
+#capa .preco b { font-family: var(--titulo); font-weight: 800; font-size: 64px; letter-spacing: -.04em; }
+#capa .preco span { color: var(--suave); font-size: 22px; line-height: 1.3; }
+#capa .ui { position: absolute; width: 540px; right: 56px; bottom: 170px; transform: rotate(-4deg); }
+#capa .flutua { right: 470px; bottom: 600px; transform: rotate(5deg); }
+
+/* ---------- foto de perfil ---------- */
+#perfil { width: 1080px; height: 1080px; background: radial-gradient(circle at 32% 26%, #f3ffa8 0%, var(--lima) 38%, #9fd800 100%); }
+#perfil .rs { position: absolute; inset: 0; display: grid; place-items: center; }
+#perfil .rs b { font-family: var(--titulo); font-weight: 900; font-size: 430px; letter-spacing: -.07em; color: var(--ink); margin-top: -70px; margin-left: -18px;
+  text-shadow: 0 2px 0 rgba(255,255,255,.25); }
+#perfil svg { position: absolute; left: 50%; top: 690px; width: 120px; margin-left: -60px; }
+
+/* ---------- carrossel ---------- */
+.car { width: 1080px; height: 1350px; padding: 76px; }
+.car .topo { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+.car .pag { font-family: var(--titulo); font-weight: 600; font-size: 24px; color: var(--suave); }
+.car .corpo { position: absolute; left: 76px; right: 76px; top: 360px; z-index: 2; }
+.car .num { font-family: var(--titulo); font-weight: 800; font-size: 240px; letter-spacing: -.06em; line-height: .8; color: transparent;
+  -webkit-text-stroke: 2px rgba(212,255,58,.7); margin-bottom: 40px; }
+.car h2 { font-size: 96px; margin-bottom: 34px; }
+.car h2 .it { font-size: 108px; }
+.car p { font-size: 34px; line-height: 1.4; color: var(--suave); max-width: 860px; }
+.car p b { color: var(--txt); font-weight: 600; }
+.trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 54px; }
+.trilha .chip { font-size: 28px; padding: 16px 26px; background: rgba(255,255,255,.05); }
+.trilha .chip.on { background: var(--lima); }
+.trilha i { font-style: normal; color: var(--suave); font-size: 30px; }
+.car .pe { position: absolute; left: 76px; right: 76px; bottom: 70px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+.car .pe .url { font-family: var(--titulo); font-weight: 700; font-size: 28px; color: var(--lima); letter-spacing: -.01em; }
+.car .pe .arrasta { font-family: var(--titulo); font-weight: 700; font-size: 26px; display: flex; gap: 10px; align-items: center; }
+.passos3 { display: grid; gap: 16px; margin-top: 60px; }
+.passos3 div { display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: 22px; background: rgba(255,255,255,.05); border: 1px solid var(--linha); font-size: 30px; font-weight: 500; }
+.passos3 span { font-family: var(--titulo); font-weight: 800; color: var(--ink); background: var(--lima); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; flex: none; }
+
+/* ---------- destaques ---------- */
+.dest { width: 1080px; height: 1920px; }
+.dest .bola { position: absolute; left: 50%; top: 50%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #f3ffa8 0%, var(--lima) 40%, #9fd800 100%); display: grid; place-items: center;
+  box-shadow: 0 0 120px rgba(212,255,58,.25); }
+.dest svg { width: 300px; height: 300px; }
+</style>
+</head>
+<body>
+
+<!-- capa da hotmart -->
+<section class="peca grao" id="capa">
+  <div class="grade"></div>
+  <div class="luz" style="width:700px;height:700px;right:-220px;top:-260px;background:rgba(124,92,255,.55)"></div>
+  <div class="luz" style="width:520px;height:520px;right:-120px;bottom:-300px;background:rgba(212,255,58,.16)"></div>
+  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <h1 class="h titulo">Raio-X<br>do <span class="it">cartão</span></h1>
+  <div class="sub pilula"><i class="ponto"></i>Plano de Corte 2027</div>
+  <div class="ui">
+    <div class="kick">COBRANÇAS QUE SE REPETEM</div>
+    <div class="linha-c"><div><b>Academia</b><small>R$ 129,90/mês · R$ 1.559/ano</small></div><span class="chip on">Quero revisar</span></div>
+    <div class="linha-c"><div><b>Streaming</b><small>R$ 44,90/mês · R$ 539/ano</small></div><span class="chip">Ainda uso</span></div>
+    <div class="linha-c"><div><b>Clube do vinho</b><small>R$ 99,90/mês · R$ 1.199/ano</small></div><span class="chip on">Quero revisar</span></div>
+    <div class="total"><span>Cortando o que marcou</span><b>R$ 2.758/ano</b></div>
+  </div>
+  <div class="flutua"><span class="n">8</span><span class="d">cobranças<br>todo mês</span></div>
+  <div class="preco"><b>R$ 19,90</b><span>pagamento único<br>o extrato não sai do seu celular</span></div>
+  <div class="ilustr" style="right:40px;bottom:30px">valores ilustrativos</div>
+</section>
+
+<!-- foto de perfil -->
+<section class="peca grao" id="perfil">
+  <div class="rs"><b>R$</b></div>
+  <svg viewBox="0 0 40 52"><path d="M20 0C20 0 0 24 0 34a20 18 0 0 0 40 0C40 24 20 0 20 0z" fill="#09090f"/></svg>
+</section>
+
+<!-- carrossel: como pegar a fatura -->
+<section class="peca grao car" id="car1">
+  <div class="grade"></div>
+  <div class="luz" style="width:640px;height:640px;right:-240px;top:-200px;background:rgba(124,92,255,.5)"></div>
+  <div class="luz" style="width:480px;height:480px;left:-180px;bottom:-200px;background:rgba(212,255,58,.18)"></div>
+  <div class="topo"><div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div><div class="pag">1/5</div></div>
+  <div class="corpo" style="top:300px">
+    <div class="pilula" style="margin-bottom:40px"><i class="ponto"></i>Leva 1 minuto</div>
+    <h2 class="h">Como pegar a fatura do Nubank pra ver o seu <span class="it">ano</span></h2>
+    <div class="passos3">
+      <div><span>1</span>Abre o cartão no app</div>
+      <div><span>2</span>Exporta a fatura em CSV</div>
+      <div><span>3</span>Solta no site</div>
+    </div>
+  </div>
+  <div class="pe"><div class="url">ano.ringue.app</div><div class="arrasta">Arrasta <span style="color:var(--lima)">→</span></div></div>
+</section>
+
+<section class="peca grao car" id="car2">
+  <div class="grade"></div>
+  <div class="luz" style="width:600px;height:600px;right:-260px;top:-180px;background:rgba(124,92,255,.45)"></div>
+  <div class="topo"><div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div><div class="pag">2/5</div></div>
+  <div class="corpo">
+    <div class="num">01</div>
+    <h2 class="h">Abre o <span class="it">cartão</span> no app</h2>
+    <p>No app do Nubank, toca em <b>Cartão de crédito</b> e depois em <b>Faturas</b>. Escolhe o mês.</p>
+    <div class="trilha"><span class="chip">Cartão de crédito</span><i>→</i><span class="chip on">Faturas</span></div>
+  </div>
+  <div class="pe"><div class="url">ano.ringue.app</div><div class="arrasta">Arrasta <span style="color:var(--lima)">→</span></div></div>
+</section>
+
+<section class="peca grao car" id="car3">
+  <div class="grade"></div>
+  <div class="luz" style="width:600px;height:600px;right:-260px;top:-180px;background:rgba(124,92,255,.45)"></div>
+  <div class="topo"><div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div><div class="pag">3/5</div></div>
+  <div class="corpo">
+    <div class="num">02</div>
+    <h2 class="h">Exporta em <span class="it">CSV</span></h2>
+    <p>Toca em <b>Exportar</b> e escolhe <b>CSV</b>. O arquivo chega no seu e-mail. Faz com os meses que quiser.</p>
+    <div class="trilha"><span class="chip">Exportar</span><i>→</i><span class="chip on">CSV</span><i>→</i><span class="chip">E-mail</span></div>
+  </div>
+  <div class="pe"><div class="url">ano.ringue.app</div><div class="arrasta">Arrasta <span style="color:var(--lima)">→</span></div></div>
+</section>
+
+<section class="peca grao car" id="car4">
+  <div class="grade"></div>
+  <div class="luz" style="width:600px;height:600px;right:-260px;top:-180px;background:rgba(124,92,255,.45)"></div>
+  <div class="topo"><div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div><div class="pag">4/5</div></div>
+  <div class="corpo">
+    <div class="num">03</div>
+    <h2 class="h">Solta no <span class="it">site</span></h2>
+    <p>Abre o link da bio e escolhe os arquivos, vários de uma vez. Quer o Pix e o débito também? <b>Conta → Pedir extrato → CSV</b>.</p>
+    <div class="trilha"><span class="chip on">ano.ringue.app</span><i>→</i><span class="chip">Escolher arquivos</span></div>
+  </div>
+  <div class="pe"><div class="url">ano.ringue.app</div><div class="arrasta">Arrasta <span style="color:var(--lima)">→</span></div></div>
+</section>
+
+<section class="peca grao car" id="car5">
+  <div class="grade"></div>
+  <div class="luz" style="width:700px;height:700px;left:50%;top:180px;margin-left:-350px;background:rgba(212,255,58,.16)"></div>
+  <div class="topo"><div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div><div class="pag">5/5</div></div>
+  <div class="corpo" style="top:270px">
+    <div style="width:150px;height:150px;border-radius:40px;background:var(--lima);display:grid;place-items:center;margin-bottom:56px;box-shadow:0 0 80px rgba(212,255,58,.35)">
+      <svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#09090f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+    </div>
+    <h2 class="h">O extrato não sai do seu <span class="it">celular</span></h2>
+    <p>A conta é feita no seu aparelho. Nada é enviado pra servidor nenhum. <b>Quer testar?</b> Abre a página, liga o modo avião e solta o arquivo. Funciona igual.</p>
+  </div>
+  <div class="pe"><div class="url">ano.ringue.app</div><div class="arrasta" style="color:var(--lima)">Link na bio</div></div>
+</section>
+
+<!-- destaques -->
+<section class="peca grao dest" id="d_como_usa"><div class="luz" style="width:900px;height:900px;left:90px;top:510px;background:rgba(124,92,255,.35)"></div><div class="bola">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#09090f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.7-2.8 2.7"/><circle cx="12" cy="16.8" r=".6" fill="#09090f"/></svg></div></section>
+<section class="peca grao dest" id="d_seguro"><div class="luz" style="width:900px;height:900px;left:90px;top:510px;background:rgba(124,92,255,.35)"></div><div class="bola">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#09090f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div></section>
+<section class="peca grao dest" id="d_plano"><div class="luz" style="width:900px;height:900px;left:90px;top:510px;background:rgba(124,92,255,.35)"></div><div class="bola">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#09090f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div></section>
+<section class="peca grao dest" id="d_exemplos"><div class="luz" style="width:900px;height:900px;left:90px;top:510px;background:rgba(124,92,255,.35)"></div><div class="bola">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#09090f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 16v-5M10.5 16V7M15 16v-3.5M19.5 16V4"/></svg></div></section>
+
+<script>
+  var p = new URLSearchParams(location.search).get("p");
+  if (p) { document.body.classList.add("uma"); document.getElementById(p).classList.add("ativa"); }
+</script>
+</body>
+</html>
