@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const PECAS = { topo: [1200, 400], capa: [1200, 1200], perfil: [1080, 1080], car1: [1080, 1350], car2: [1080, 1350], car3: [1080, 1350], car4: [1080, 1350], car5: [1080, 1350],
+const PECAS = { topo: [1200, 400], topo2: [1200, 560], capa: [1200, 1200], perfil: [1080, 1080], car1: [1080, 1350], car2: [1080, 1350], car3: [1080, 1350], car4: [1080, 1350], car5: [1080, 1350],
   d_como_usa: [1080, 1920], d_seguro: [1080, 1920], d_plano: [1080, 1920], d_exemplos: [1080, 1920] };
 const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PECAS);
 const AQUI = path.resolve("design"), SAIDA = path.join(AQUI, "saida"), perfil = path.join(SAIDA, "chrome-tmp");

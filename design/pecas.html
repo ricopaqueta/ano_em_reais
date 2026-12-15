@@ -118,6 +118,15 @@ body.uma .peca { margin: 0; }
 #topo .ui { position: absolute; right: 52px; top: 60px; width: 360px; padding: 22px; transform: rotate(-3deg); }
 #topo .linha-c b { font-size: 20px; } #topo .linha-c small { font-size: 14px; } #topo .chip { font-size: 14px; padding: 8px 12px; }
 #topo .total b { font-size: 26px; } #topo .total span { font-size: 14px; }
+
+/* ---------- topo do checkout, versão celular ---------- */
+#topo2 { width: 1200px; height: 560px; }
+#topo2 .marca { position: absolute; top: 56px; left: 70px; font-size: 34px; }
+#topo2 .moeda { width: 52px; height: 52px; } #topo2 .moeda span { font-size: 21px; }
+#topo2 .titulo { position: absolute; top: 160px; left: 64px; font-size: 150px; }
+#topo2 .titulo .it { font-size: 168px; }
+#topo2 .sub { position: absolute; left: 70px; bottom: 60px; font-size: 36px; padding: 16px 28px; gap: 14px; }
+#topo2 .ponto { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -156,6 +165,16 @@ body.uma .peca { margin: 0; }
     <div class="linha-c"><div><b>Streaming</b><small>R$ 539/ano</small></div><span class="chip">Ainda uso</span></div>
     <div class="total"><span>Sobra por ano</span><b>R$ 2.758</b></div>
   </div>
+</section>
+
+
+<section class="peca grao" id="topo2">
+  <div class="grade"></div>
+  <div class="luz" style="width:640px;height:640px;right:-160px;top:-300px;background:rgba(124,92,255,.6)"></div>
+  <div class="luz" style="width:420px;height:420px;right:120px;bottom:-320px;background:rgba(212,255,58,.14)"></div>
+  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <h1 class="h titulo">Raio-X do <span class="it">cartão</span></h1>
+  <div class="sub pilula"><i class="ponto"></i>O extrato não sai do seu celular</div>
 </section>
 
 <!-- foto de perfil -->
