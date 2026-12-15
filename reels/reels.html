@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Reels no visual novo. reels.html?r=pingando|perfil|le|chuta ; window.render(t) desenha o instante t.
+     reels/render_reels.mjs grava quadro a quadro. Dados fictícios, avisados na tela o tempo todo. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+:root { --ink: #09090f; --lima: #d4ff3a; --txt: #f5f3ff; --suave: #a9a4c4; --linha: rgba(255,255,255,.09);
+  --titulo: "Inter Tight", sans-serif; --serif: "Instrument Serif", serif; --corpo: "Inter", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+body { font-family: var(--corpo); color: var(--txt); -webkit-font-smoothing: antialiased; position: relative; }
+
+.luz { position: absolute; width: 1200px; height: 1200px; margin: -600px 0 0 -600px; border-radius: 50%; opacity: 0; }
+.grade { position: absolute; inset: 0; background-image: linear-gradient(var(--linha) 1px, transparent 1px), linear-gradient(90deg, var(--linha) 1px, transparent 1px);
+  background-size: 72px 72px; -webkit-mask-image: radial-gradient(ellipse at 30% 25%, #000 0%, transparent 70%); opacity: .5; }
+.grao { position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay; z-index: 50; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.marca { position: absolute; top: 104px; left: 80px; z-index: 40; display: flex; align-items: center; gap: 14px; font-family: var(--titulo); font-weight: 700; font-size: 34px; letter-spacing: -.02em; }
+.moeda { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 25%, #f1ff9a, var(--lima) 45%, #a8e600); box-shadow: 0 6px 24px rgba(212,255,58,.35); }
+.moeda span { font-family: var(--titulo); font-weight: 900; font-size: 21px; color: var(--ink); letter-spacing: -.04em; }
+.selo { position: absolute; top: 108px; right: 80px; z-index: 40; font-family: var(--titulo); font-weight: 700; font-size: 24px; letter-spacing: .12em;
+  padding: 12px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(9,9,15,.55); color: rgba(255,255,255,.85); }
+
+.reel { display: none; } .reel.ativo { display: block; }
+.cena { position: absolute; inset: 0; opacity: 0; z-index: 10; }
+.b { position: absolute; left: 80px; right: 80px; }
+.c { text-align: center; left: 60px; right: 60px; }
+.h { font-family: var(--titulo); font-weight: 800; letter-spacing: -.045em; word-spacing: .06em; line-height: .98; }
+.it { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; color: var(--lima); }
+.h .it { font-size: 1.12em; line-height: .8; }
+.s { font-family: var(--titulo); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: var(--suave); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .1em .16em; margin: 0 -.1em -.16em; }
+.w > span { display: inline-block; will-change: transform; }
+.kick { font-family: var(--titulo); font-weight: 700; letter-spacing: .16em; }
+
+.ui { background: linear-gradient(180deg, rgba(36,33,56,.95), rgba(20,18,32,.97)); border: 1px solid rgba(255,255,255,.12); border-radius: 36px;
+  box-shadow: 0 50px 100px rgba(0,0,0,.6); padding: 34px 38px; }
+.ui .kick { font-size: 22px; color: var(--lima); margin-bottom: 10px; }
+.linha-c { display: flex; justify-content: space-between; align-items: center; padding: 19px 0; border-top: 1px solid var(--linha); font-family: var(--titulo); font-size: 36px; letter-spacing: -.02em; }
+.linha-c b { font-weight: 700; } .linha-c span { font-weight: 800; color: var(--lima); }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding: 22px 26px; border-radius: 22px; background: rgba(212,255,58,.1); border: 1px solid rgba(212,255,58,.35); font-family: var(--titulo); }
+.total span { color: #e9ffb0; font-size: 28px; font-weight: 600; } .total b { color: var(--lima); font-size: 46px; font-weight: 800; letter-spacing: -.03em; }
+
+.notif { display: flex; gap: 24px; align-items: center; padding: 28px 32px; border-radius: 34px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 30px 70px rgba(0,0,0,.5); }
+.notif .moeda { width: 76px; height: 76px; flex: none; } .notif .moeda span { font-size: 28px; }
+.notif small { display: block; font-size: 24px; color: var(--suave); font-weight: 500; margin-bottom: 4px; }
+.notif b { display: block; font-family: var(--titulo); font-size: 36px; font-weight: 700; letter-spacing: -.02em; }
+.notif .v { margin-left: auto; font-family: var(--titulo); font-size: 40px; font-weight: 800; letter-spacing: -.03em; }
+
+.pill { position: absolute; left: 50%; transform-origin: center; display: inline-flex; align-items: center; gap: 18px; white-space: nowrap;
+  background: var(--lima); color: var(--ink); font-family: var(--titulo); font-weight: 800; font-size: 66px; letter-spacing: -.03em; padding: 32px 64px; border-radius: 999px;
+  box-shadow: 0 0 0 14px rgba(9,9,15,.85), 0 0 90px rgba(212,255,58,.45); }
+.pill svg { width: 56px; height: 56px; }
+.cadeado { font-size: 36px; }
+
+.barras { position: absolute; top: 200px; left: 80px; right: 80px; display: flex; gap: 12px; z-index: 30; }
+.barras div { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
+.barras i { display: block; height: 100%; width: 0; background: var(--txt); }
+.fato { position: absolute; inset: 0; opacity: 0; }
+.anel { position: absolute; left: 540px; top: 830px; width: 700px; height: 700px; margin: -350px 0 0 -350px; border-radius: 50%; border: 3px solid var(--lima); }
+
+.tel { position: absolute; left: 238px; top: 560px; width: 604px; height: 1300px; border-radius: 74px; padding: 12px; background: linear-gradient(160deg, #3a3554, #1a1828 40%, #2b2740);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.08), 0 60px 120px rgba(0,0,0,.7); z-index: 12; }
+.tel img { width: 100%; height: 100%; border-radius: 62px; display: block; object-fit: cover; object-position: top; }
+#d-leg { top: 230px; font-size: 74px; z-index: 20; }
+</style>
+</head>
+<body>
+<div id="luzes"></div>
+<div class="grade"></div>
+<div class="grao"></div>
+<div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+<div class="selo">DADOS FICTÍCIOS</div>
+
+<!-- ======================= reel: pingando ======================= -->
+<section class="reel" id="pingando">
+  <div class="cena">
+    <div class="b" id="p-notif" style="top:330px"><div class="notif"><div class="moeda"><span>R$</span></div><div><small>Cartão de crédito · agora</small><b>Compra aprovada: Academia</b></div><div class="v">R$ 129,90</div></div></div>
+    <h1 class="b h" data-w id="p-h1" style="top:640px;font-size:168px">R$ 129,90<br>por mês</h1>
+    <p class="b s" data-w id="p-s1" style="top:1010px;font-size:88px;color:var(--txt)">parece <span class="it">pouco</span>, né?</p>
+  </div>
+  <div class="cena">
+    <p class="b s" data-w id="p-k2" style="top:500px;font-size:56px">A academia que você não vai desde março…</p>
+    <p class="b h" id="p-x12" style="top:690px;font-size:116px;color:transparent;-webkit-text-stroke:3px var(--txt)">× 12 meses</p>
+    <p class="b h" id="p-n2" style="top:860px;font-size:144px;white-space:nowrap">R$ 0,00</p>
+    <p class="b h" data-w id="p-a2" style="top:1020px;font-size:120px"><span class="it">por ano</span></p>
+  </div>
+  <div class="cena">
+    <h2 class="b h" data-w id="p-h3" style="top:280px;font-size:124px">E era <span class="it">só uma</span>.</h2>
+    <div class="b ui" id="p-card" style="top:470px">
+      <div class="kick">COBRANÇAS QUE SE REPETEM</div>
+      <div id="p-linhas"></div>
+      <div class="total"><span>Todo mês</span><b id="p-soma">R$ 0,00</b></div>
+    </div>
+    <p class="b c s" id="p-s3" style="top:1440px;font-size:52px">todo mês, no cartão, sem você ver</p>
+  </div>
+  <div class="cena">
+    <p class="b s" data-w id="p-k4" style="top:600px;font-size:76px;color:var(--txt)">Juntas, por ano:</p>
+    <p class="b h" id="p-n4" style="top:720px;font-size:196px;white-space:nowrap;color:var(--lima);text-shadow:0 0 80px rgba(212,255,58,.45)">R$ 0</p>
+    <p class="b h" data-w id="p-s4" style="top:960px;font-size:96px">pingando sem você <span class="it">perceber</span>.</p>
+  </div>
+  <div class="cena cta">
+    <h2 class="b h cta-h" data-w style="top:470px;font-size:130px">O que tá pingando no <span class="it">seu</span> cartão?</h2>
+    <p class="b s cta-s" style="top:960px;font-size:48px">Grátis. Você solta a fatura do Nubank e vê em 2 minutos.</p>
+    <div class="pill cta-p" style="top:1210px">LINK NA BIO <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
+    <p class="b c s cta-l" style="top:1420px;font-size:38px"><span class="cadeado">🔒</span> o extrato não sai do seu celular</p>
+  </div>
+</section>
+
+<!-- ======================= reel: perfil ======================= -->
+<section class="reel" id="perfil">
+  <div class="cena">
+    <p class="b s" data-w id="f-s1" style="top:600px;font-size:64px">Soltei a fatura do Nubank</p>
+    <h1 class="b h" data-w id="f-h1" style="top:710px;font-size:146px">e descobri quem eu fui em <span class="it">2026</span>.</h1>
+  </div>
+  <div class="cena">
+    <div class="barras"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+    <div class="fato" data-cor="#ff8a3d"><p class="b kick" style="top:560px;font-size:36px;color:#ff8a3d">DELIVERY</p><p class="b h n" style="top:640px;font-size:330px">172</p><p class="b h l" data-w style="top:990px;font-size:92px">pedidos de delivery</p><p class="b s p" style="top:1220px;font-size:54px">3,4 por semana</p></div>
+    <div class="fato" data-cor="#4d7cff"><p class="b kick" style="top:560px;font-size:36px;color:#7d9dff">UBER, 99 E CIA</p><p class="b h n" style="top:640px;font-size:330px">126</p><p class="b h l" data-w style="top:990px;font-size:92px">corridas de app</p><p class="b s p" style="top:1220px;font-size:54px">R$ 3.876 rodando</p></div>
+    <div class="fato" data-cor="#9b7bff"><p class="b kick" style="top:560px;font-size:36px;color:#b39cff">TODO MÊS</p><p class="b h n" style="top:640px;font-size:330px">8</p><p class="b h l" data-w style="top:990px;font-size:92px">cobranças <span class="it">pingando</span></p><p class="b s p" style="top:1220px;font-size:54px">academia, streaming, clube do vinho…</p></div>
+    <div class="fato" data-cor="#ff5ba7"><p class="b kick" style="top:560px;font-size:36px;color:#ff8cc4">O MÊS MAIS CARO</p><p class="b h n" style="top:660px;font-size:230px"><span class="it">novembro</span></p><p class="b h l" data-w style="top:990px;font-size:92px">R$ 6.305 só nele</p><p class="b s p" style="top:1220px;font-size:54px">Black Friday manda lembranças</p></div>
+  </div>
+  <div class="cena">
+    <div class="anel"></div><div class="anel"></div><div class="anel"></div>
+    <p class="b c kick" id="f-k3" style="top:560px;font-size:40px;color:var(--lima)">MEU PERFIL DE 2026</p>
+    <h2 class="b c h" data-w id="f-h3" style="top:650px;font-size:196px">Assinante <span class="it">de tudo</span></h2>
+    <p class="b c s" id="f-s3" style="top:1090px;font-size:56px;color:#e6e1ff">Streaming, app, academia…<br>se tem plano mensal, eu tenho.</p>
+  </div>
+  <div class="cena cta">
+    <h2 class="b h cta-h" data-w style="top:520px;font-size:140px">E você, quem foi em <span class="it">2026</span>?</h2>
+    <p class="b s cta-s" style="top:960px;font-size:48px">Grátis. Você solta a fatura do Nubank e vê em 2 minutos.</p>
+    <div class="pill cta-p" style="top:1210px">LINK NA BIO <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
+    <p class="b c s cta-l" style="top:1420px;font-size:38px"><span class="cadeado">🔒</span> o extrato não sai do seu celular</p>
+  </div>
+</section>
+
+<!-- ======================= reels de demonstração (le / chuta) ======================= -->
+<section class="reel" id="demo">
+  <div class="cena" style="opacity:1">
+    <p class="b c h" id="d-leg"></p>
+    <div class="tel" id="d-tel"><img id="d-img" alt=""></div>
+    <div class="pill" id="d-pill" style="top:1600px;opacity:0;z-index:30">LINK NA BIO <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
+  </div>
+</section>
+
+<script>
+const R = new URLSearchParams(location.search).get("r") || "pingando";
+const DEMO = R === "le" || R === "chuta";
+const raiz = document.getElementById(DEMO ? "demo" : R);
+raiz.classList.add("ativo");
+const $ = s => raiz.querySelector(s), $$ = s => [...raiz.querySelectorAll(s)];
+
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - cl(x), 3);
+const mola = x => { x = cl(x); return x < 1 ? 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) : 1; };
+const brl = (v, c = 2) => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
+
+// quebra o texto em palavras, cada uma sobe de dentro de uma máscara
+function quebra(el) {
+  const nos = [...el.childNodes], ws = [];
+  el.innerHTML = "";
+  const add = (txt, cls) => txt.split(/(\s+)/).forEach(p => {
+    if (!p) return;
+    if (/^\s+$/.test(p)) { el.appendChild(document.createTextNode(" ")); return; }
+    const w = document.createElement("span"); w.className = "w";
+    const i = document.createElement("span"); if (cls) i.className = cls; i.textContent = p;
+    w.appendChild(i); el.appendChild(w); ws.push(i);
+  });
+  for (const n of nos) {
+    if (n.nodeType === 3) add(n.textContent, "");
+    else if (n.tagName === "BR") el.appendChild(document.createElement("br"));
+    else add(n.textContent, n.className);
+  }
+  el._w = ws;
+}
+function revela(el, l, d = 0, passo = 0.07, dur = 0.55) {
+  el._w.forEach((w, i) => { const e = ease((l - d - i * passo) / dur); w.style.transform = `translateY(${(1 - e) * 150}%)`; });
+}
+function entra(el, l, d = 0, { dur = 0.5, dy = 40, dx = 0, esc = 0 } = {}) {
+  const k = (l - d) / dur, e = ease(k);
+  el.style.opacity = e;
+  const s = esc ? (1 - esc) + esc * mola(k) : 1;
+  el.style.transform = `translate(${(1 - e) * dx}px, ${(1 - e) * dy}px) scale(${s})`;
+}
+function cena(el, t, ini, fim, ultima) {
+  let o = t < ini ? 0 : ease((t - ini) / 0.2);
+  if (!ultima) o *= t >= fim ? 0 : 1 - ease((t - (fim - 0.16)) / 0.16);
+  el.style.opacity = o;
+  return t - ini;
+}
+
+// luzes de fundo: cada cor é um círculo difuso; as cenas dizem quanto de cada uma
+const CORES = { violeta: [124, 92, 255], lima: [212, 255, 58], rosa: [255, 91, 167], laranja: [255, 138, 61], azul: [77, 124, 255] };
+const POS = { violeta: [880, 260], lima: [160, 1640], rosa: [540, 900], laranja: [540, 860], azul: [540, 860] };
+const luzEl = {};
+for (const [n, [r, g, b]] of Object.entries(CORES)) {
+  const d = document.createElement("div"); d.className = "luz";
+  d.style.background = `radial-gradient(circle, rgba(${r},${g},${b},.75) 0%, rgba(${r},${g},${b},.28) 34%, rgba(${r},${g},${b},0) 68%)`;
+  document.getElementById("luzes").appendChild(d); luzEl[n] = d;
+}
+function luzes(t, segs) {
+  let i = segs.findIndex(s => t < s[0]); i = i < 0 ? segs.length - 1 : Math.max(0, i - 1);
+  const atual = segs[i][1], antes = i > 0 ? segs[i - 1][1] : atual, k = ease((t - segs[i][0]) / 0.45);
+  for (const n in luzEl) {
+    const v = (antes[n] || 0) * (1 - k) + (atual[n] || 0) * k;
+    const [x, y] = POS[n], j = Object.keys(CORES).indexOf(n);
+    const dx = 70 * Math.sin(t * 0.55 + j * 1.7), dy = 60 * Math.cos(t * 0.45 + j);
+    const esc = 1 + 0.06 * Math.sin(t * 0.8 + j);
+    luzEl[n].style.opacity = v;
+    luzEl[n].style.transform = `translate(${x + dx}px, ${y + dy}px) scale(${esc})`;
+  }
+}
+const FUNDO = { violeta: .55, lima: .12 };
+
+function animaCta(c, l) {
+  revela(c.querySelector(".cta-h"), l, 0.05, 0.06);
+  entra(c.querySelector(".cta-s"), l, 0.75);
+  const p = c.querySelector(".cta-p");
+  const k = (l - 1.1) / 0.55, e = ease(k);
+  const pulso = l > 1.7 ? 1 + 0.03 * Math.sin((l - 1.7) * 6) : 1;
+  p.style.opacity = e;
+  p.style.transform = `translateX(-50%) translateY(${(1 - e) * 40}px) scale(${(0.6 + 0.4 * mola(k)) * pulso})`;
+  entra(c.querySelector(".cta-l"), l, 1.5);
+}
+
+const REELS = {};
+
+// ---------------------------------------------------------------- pingando
+const ITENS = [["Academia", 129.90], ["Clube do vinho", 99.90], ["Streaming 1", 44.90], ["Streaming 2", 43.90],
+  ["Streaming 3", 26.90], ["Música", 23.90], ["Frete grátis", 19.90], ["Nuvem do celular", 14.90]];
+REELS.pingando = {
+  dur: 15.6,
+  iniciar() {
+    $("#p-linhas").innerHTML = ITENS.map(([n, v]) => `<div class="linha-c"><b>${n}</b><span>${brl(v)}</span></div>`).join("");
+  },
+  render(t) {
+    const C = $$(".cena");
+    luzes(t, [[0, FUNDO], [2.6, { violeta: .75, lima: .1 }], [5.8, FUNDO], [9.6, { rosa: .7, violeta: .3 }], [12.4, { violeta: .5, lima: .25 }]]);
+    let l = cena(C[0], t, 0, 2.6);
+    entra($("#p-notif"), l, 0.1, { dur: 0.6, dy: -90, esc: 0.2 });
+    revela($("#p-h1"), l, 0.45, 0.08); revela($("#p-s1"), l, 1.25);
+    l = cena(C[1], t, 2.6, 5.8);
+    revela($("#p-k2"), l, 0.05, 0.05);
+    entra($("#p-x12"), l, 0.55, { esc: 0.3 });
+    const n2 = $("#p-n2"), k2 = ease((l - 0.9) / 1.3);
+    n2.textContent = brl(1558.8 * k2);
+    n2.style.color = l > 2.2 ? "var(--lima)" : "var(--txt)";
+    n2.style.textShadow = l > 2.2 ? "0 0 70px rgba(212,255,58,.45)" : "none";
+    n2.style.opacity = ease((l - 0.8) / 0.3);
+    n2.style.transform = `scale(${1 + 0.07 * Math.sin(cl((l - 2.2) / 0.35) * Math.PI)})`; n2.style.transformOrigin = "left center";
+    revela($("#p-a2"), l, 2.25);
+    l = cena(C[2], t, 5.8, 9.6);
+    revela($("#p-h3"), l, 0.05, 0.08);
+    entra($("#p-card"), l, 0.3, { dy: 80 });
+    let soma = 0;
+    $$("#p-linhas .linha-c").forEach((el, i) => { const d = 0.6 + i * 0.22; entra(el, l, d, { dur: 0.4, dy: 0, dx: 60 }); if (l > d + 0.2) soma += ITENS[i][1]; });
+    $("#p-soma").textContent = brl(soma);
+    entra($("#p-s3"), l, 2.6);
+    l = cena(C[3], t, 9.6, 12.4);
+    revela($("#p-k4"), l, 0.05);
+    const n4 = $("#p-n4"), k4 = ease((l - 0.35) / 1.4);
+    n4.textContent = brl(4850.4 * k4, 0);
+    n4.style.opacity = ease((l - 0.3) / 0.3);
+    n4.style.transform = `scale(${1 + 0.08 * Math.sin(cl((l - 1.75) / 0.4) * Math.PI)})`; n4.style.transformOrigin = "left center";
+    revela($("#p-s4"), l, 1.6);
+    l = cena(C[4], t, 12.4, 15.6, true);
+    animaCta(C[4], l);
+  },
+};
+
+// ---------------------------------------------------------------- perfil
+REELS.perfil = {
+  dur: 13.6,
+  render(t) {
+    const C = $$(".cena"), F = $$(".fato");
+    const corFato = F.map(f => f.dataset.cor);
+    luzes(t, [[0, FUNDO], [2.4, { laranja: .75 }], [3.65, { azul: .8 }], [4.9, { violeta: .85 }], [6.15, { rosa: .75 }], [7.4, { violeta: .55, lima: .3 }], [10.6, { violeta: .5, lima: .25 }]]);
+    let l = cena(C[0], t, 0, 2.4);
+    revela($("#f-s1"), l, 0.1, 0.06); revela($("#f-h1"), l, 0.55, 0.07);
+    l = cena(C[1], t, 2.4, 7.4);
+    $$(".barras i").forEach((b, j) => b.style.width = cl((l - j * 1.25) / 1.25) * 100 + "%");
+    F.forEach((f, j) => {
+      const lf = l - j * 1.25;
+      f.style.opacity = lf >= 0 && lf < 1.25 ? ease(lf / 0.12) : 0;
+      entra(f.querySelector(".kick"), lf, 0, { dur: 0.35, dy: 20 });
+      entra(f.querySelector(".n"), lf, 0.04, { dur: 0.5, dy: 70, esc: 0.35 });
+      revela(f.querySelector(".l"), lf, 0.22, 0.06, 0.4);
+      entra(f.querySelector(".p"), lf, 0.45, { dur: 0.4 });
+    });
+    l = cena(C[2], t, 7.4, 10.6);
+    entra($("#f-k3"), l, 0.1);
+    revela($("#f-h3"), l, 0.35, 0.12, 0.6);
+    entra($("#f-s3"), l, 1.2);
+    $$(".anel").forEach((a, i) => {
+      const f = ((l * 0.45) + i / 3) % 1;
+      a.style.transform = `scale(${0.55 + f * 0.95})`;
+      a.style.opacity = l > 0.3 ? 0.35 * (1 - f) : 0;
+    });
+    l = cena(C[3], t, 10.6, 13.6, true);
+    animaCta(C[3], l);
+  },
+};
+
+// ---------------------------------------------------------------- demonstração com a gravação do site
+let G, TRECHOS, LEGS, legAtual = -1, imgAtual = "";
+function marco(p) { return G.marcos.find(m => m.nome.startsWith(p)).t; }
+const GANCHOS = {
+  le: "Ele lê a fatura do Nubank…",
+  chuta: "Chuta: quanto você paga por ano em coisa que <span class='it'>cobra todo mês</span>?",
+};
+REELS.demo = {
+  iniciar(dados) {
+    G = dados;
+    TRECHOS = [[0.9, marco("slide:DELIVERY") + 1.2], [marco("slide:ACHEI") - 0.1, marco("oferta") - 0.1]];
+    this.dur = TRECHOS.reduce((s, [a, b]) => s + b - a, 0);
+    const a0 = TRECHOS[0][1] - TRECHOS[0][0], b = tf => a0 + (tf - TRECHOS[1][0]);
+    LEGS = [
+      [0, GANCHOS[R]],
+      [marco("subiu") - TRECHOS[0][0] + 0.2, "…soma o seu ano inteiro…"],
+      [marco("historia") - TRECHOS[0][0] + 0.4, "…mostra pra onde foi cada real…"],
+      [b(marco("slide:ACHEI")) + 0.2, "…e acha o que tá <span class='it'>pingando</span> no cartão todo mês."],
+      [b(marco("revisar")) - 0.1, "Você marca o que quer <span class='it'>cortar</span>."],
+      [b(marco("slide:SEU PERFIL")), "E ainda sai com um perfil pra postar."],
+      [b(marco("card")) + 0.6, "Grátis. E o extrato <span class='it'>não sai</span> do seu celular."],
+    ];
+    if (R === "chuta") LEGS[3][1] = "Deu R$ 4.850 por ano. <span class='it'>Acertou?</span> Vê o seu.";
+  },
+  async render(t) {
+    luzes(t, [[0, { violeta: .6, lima: .18 }]]);
+    // legenda
+    let i = 0; LEGS.forEach(([tt], j) => { if (t >= tt) i = j; });
+    const leg = $("#d-leg");
+    if (i !== legAtual) { leg.innerHTML = LEGS[i][1]; quebra(leg); legAtual = i; }
+    revela(leg, t - LEGS[i][0], 0, 0.045, 0.45);
+    // celular
+    let tf = t;
+    for (const [a, b] of TRECHOS) { if (tf < b - a) { tf = a + tf; break; } tf -= b - a; }
+    if (tf > TRECHOS[1][1]) tf = TRECHOS[1][1];
+    let q = G.quadros[0]; for (const x of G.quadros) { if (x.t <= tf) q = x; else break; }
+    const tel = $("#d-tel");
+    const e = ease(t / 0.6);
+    tel.style.transform = `translateY(${(1 - e) * 140 + 8 * Math.sin(t * 1.3)}px) rotate(${(1 - e) * -4}deg)`;
+    tel.style.opacity = e;
+    const pill = $("#d-pill"), dur = this.dur, kp = (t - (dur - 4.2)) / 0.55;
+    pill.style.opacity = ease(kp);
+    pill.style.transform = `translateX(-50%) scale(${(0.6 + 0.4 * mola(kp)) * (t > dur - 3.6 ? 1 + 0.03 * Math.sin((t - dur + 3.6) * 6) : 1)})`;
+    if (q.arquivo !== imgAtual) {
+      const img = $("#d-img"); img.src = "saida/gravacao/quadros/" + q.arquivo; imgAtual = q.arquivo;
+      await img.decode();
+    }
+  },
+};
+
+const ATUAL = DEMO ? REELS.demo : REELS[R];
+window.iniciar = dados => { raiz.querySelectorAll("[data-w]").forEach(quebra); if (ATUAL.iniciar) ATUAL.iniciar(dados); return ATUAL.dur; };
+window.render = async t => { await ATUAL.render(t); return 1; };
+</script>
+</body>
+</html>
