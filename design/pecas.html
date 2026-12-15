@@ -107,6 +107,17 @@ body.uma .peca { margin: 0; }
   background: radial-gradient(circle at 32% 26%, #f3ffa8 0%, var(--lima) 40%, #9fd800 100%); display: grid; place-items: center;
   box-shadow: 0 0 120px rgba(212,255,58,.25); }
 .dest svg { width: 300px; height: 300px; }
+
+/* ---------- topo do checkout ---------- */
+#topo { width: 1200px; height: 400px; }
+#topo .marca { position: absolute; top: 46px; left: 64px; font-size: 24px; }
+#topo .moeda { width: 38px; height: 38px; } #topo .moeda span { font-size: 15px; }
+#topo .titulo { position: absolute; top: 122px; left: 60px; font-size: 86px; }
+#topo .titulo .it { font-size: 98px; }
+#topo .sub { position: absolute; left: 64px; bottom: 44px; font-size: 22px; padding: 10px 18px; }
+#topo .ui { position: absolute; right: 52px; top: 60px; width: 360px; padding: 22px; transform: rotate(-3deg); }
+#topo .linha-c b { font-size: 20px; } #topo .linha-c small { font-size: 14px; } #topo .chip { font-size: 14px; padding: 8px 12px; }
+#topo .total b { font-size: 26px; } #topo .total span { font-size: 14px; }
 </style>
 </head>
 <body>
@@ -129,6 +140,22 @@ body.uma .peca { margin: 0; }
   <div class="flutua"><span class="n">8</span><span class="d">cobranças<br>todo mês</span></div>
   <div class="preco"><b>R$ 19,90</b><span>pagamento único<br>o extrato não sai do seu celular</span></div>
   <div class="ilustr" style="right:40px;bottom:30px">valores ilustrativos</div>
+</section>
+
+
+<!-- topo do checkout -->
+<section class="peca grao" id="topo">
+  <div class="grade"></div>
+  <div class="luz" style="width:560px;height:560px;right:-120px;top:-260px;background:rgba(124,92,255,.55)"></div>
+  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <h1 class="h titulo">Raio-X do <span class="it">cartão</span></h1>
+  <div class="sub pilula"><i class="ponto"></i>Plano de Corte 2027 · o extrato não sai do seu celular</div>
+  <div class="ui">
+    <div class="kick">COBRANÇAS QUE SE REPETEM</div>
+    <div class="linha-c"><div><b>Academia</b><small>R$ 1.559/ano</small></div><span class="chip on">Quero revisar</span></div>
+    <div class="linha-c"><div><b>Streaming</b><small>R$ 539/ano</small></div><span class="chip">Ainda uso</span></div>
+    <div class="total"><span>Sobra por ano</span><b>R$ 2.758</b></div>
+  </div>
 </section>
 
 <!-- foto de perfil -->
