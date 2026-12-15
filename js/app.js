@@ -60,6 +60,7 @@
     var problemas = [];
     Promise.all(arquivos.map(function (arq) {
       if (/\.pdf$/i.test(arq.name)) { problemas.push(arq.name + " é PDF. Exporta em CSV ou OFX que eu leio."); return null; }
+      if (/\.(xlsx?|docx?|png|jpe?g|heic|zip)$/i.test(arq.name)) { problemas.push(arq.name + " não é a fatura. Procura no seu e-mail o arquivo que o Nubank mandou, terminado em .csv (algo como Nubank_2026-11-15.csv)."); return null; }
       return lerTexto(arq, "utf-8").then(function (t) {
         return t.indexOf("�") > -1 ? lerTexto(arq, "iso-8859-1") : t;
       }).then(function (t) {
