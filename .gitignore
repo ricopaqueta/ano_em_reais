@@ -1,3 +1,8 @@
 teste/codigo_acesso.txt
 node_modules/
 reels/saida/
+teste/*.csv
+teste/*.ofx
+teste/*.CSV
+teste/*.OFX
+*.pdf

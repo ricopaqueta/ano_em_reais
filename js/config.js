@@ -1,7 +1,7 @@
 /* O que muda sem mexer no resto do código. */
 window.CONFIG = {
   // endereço que aparece no card (sem https). Vazio = usa o endereço da página.
-  SITE: "",
+  SITE: "ricopaqueta.github.io/ano_em_reais",
   // id do site no Umami Cloud (conta grátis) pra contar o funil. Vazio = não conta nada.
   UMAMI_ID: "",
   // link do checkout da plataforma de pagamento (Kiwify, Hotmart...). Vazio = botão "em breve".
