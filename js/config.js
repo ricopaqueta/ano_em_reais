@@ -1,7 +1,7 @@
 /* O que muda sem mexer no resto do código. */
 window.CONFIG = {
   // o que aparece no card e no texto de compartilhar. Quando tiver domínio próprio, troca pelo domínio (sem https).
-  SITE: "@anoemreais",
+  SITE: "ano.ringue.app",
   // id do site no Umami Cloud (conta grátis) pra contar o funil. Vazio = não conta nada.
   UMAMI_ID: "",
   // link do checkout da plataforma de pagamento (Kiwify, Hotmart...). Vazio = botão "em breve".
