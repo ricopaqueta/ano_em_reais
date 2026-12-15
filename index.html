@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ano em Reais · a retrospectiva do seu dinheiro</title>
+<meta name="description" content="Solta o extrato do Nubank e vê o seu 2026: quanto foi pro delivery, o mês mais caro, o seu perfil e o que ainda tá pingando no seu cartão todo mês. O extrato não sai do seu celular.">
+<meta property="og:title" content="Pra onde foi o seu dinheiro em 2026?">
+<meta property="og:description" content="A retrospectiva do seu ano em reais. Grátis, e o extrato não sai do seu celular.">
+<meta property="og:image" content="og.png">
+<meta name="theme-color" content="#0f0b1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c6f432'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%230f0b1a'>R$</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 1. começo -->
+  <section class="tela tela-inicio" id="inicio">
+    <div class="marca">ano em reais</div>
+    <p class="kicker">RETROSPECTIVA 2026</p>
+    <h1>Pra onde foi o seu dinheiro em 2026?</h1>
+    <p class="sub">Solta a fatura do Nubank e vê o seu ano: quanto foi pro delivery, o mês mais caro, o seu perfil e o que ainda tá pingando no seu cartão todo mês.</p>
+    <div class="selo">🔒 Seu extrato não sai do seu celular. A conta é feita aqui mesmo, nada é enviado.</div>
+    <button class="btn btn-grande" data-ir="arquivo">Ver o meu ano</button>
+    <button class="btn-link" data-exemplo>Ver um exemplo antes</button>
+  </section>
+
+  <!-- 2. o arquivo -->
+  <section class="tela tela-arquivo" id="arquivo" hidden>
+    <button class="voltar" data-ir="inicio" aria-label="Voltar">←</button>
+    <p class="kicker">PASSO ÚNICO</p>
+    <h2>Pega o extrato no app do Nubank</h2>
+    <div class="passos">
+      <div class="passo">
+        <b>💳 Cartão de crédito</b>
+        <p>Cartão de crédito → Faturas → escolhe o mês → Exportar. Faz isso com os meses que quiser.</p>
+      </div>
+      <div class="passo">
+        <b>🏦 Conta (Pix, boleto, débito)</b>
+        <p>Conta → Pedir extrato → de 01/01/2026 até hoje → Exportar em CSV.</p>
+      </div>
+      <p class="nota">Os arquivos chegam no seu e-mail. Baixa no celular e escolhe todos aqui de uma vez.</p>
+    </div>
+    <label class="soltar" id="soltar">
+      <input type="file" id="entrada" multiple>
+      <span class="soltar-icone">📄</span>
+      <span class="soltar-texto">Escolher os arquivos</span>
+      <span class="soltar-sub">CSV ou OFX · pode escolher vários</span>
+    </label>
+    <p class="erro" id="erro" hidden></p>
+    <div class="selo selo-claro">🔒 Os arquivos são lidos no seu aparelho. Nada sobe pra servidor nenhum. Quer ter certeza? Depois que esta página abrir, liga o modo avião e escolhe o arquivo: funciona igual.</div>
+  </section>
+
+  <!-- 3. lendo -->
+  <section class="tela tela-lendo" id="lendo" hidden>
+    <div class="contador" id="contador">R$ 0</div>
+    <p>Somando o seu ano…</p>
+  </section>
+
+  <!-- 4. a história, um slide por vez -->
+  <section class="tela tela-historia" id="historia" hidden>
+    <div class="barras" id="barras"></div>
+    <div class="slide" id="slide"></div>
+    <button class="toque toque-voltar" id="toque-voltar" aria-label="Anterior"></button>
+    <button class="toque toque-ir" id="toque-ir" aria-label="Próximo"></button>
+  </section>
+
+  <!-- 5. o card e a oferta -->
+  <section class="tela tela-card" id="card" hidden>
+    <div class="card-topo">
+      <button class="voltar" id="rever" aria-label="Rever">↺</button>
+      <p class="kicker">SEU CARD</p>
+    </div>
+    <img class="card-previa" id="card-previa" alt="Seu card da retrospectiva">
+    <p class="nota centro">O card não mostra valor em reais nem nome de loja.</p>
+    <button class="btn btn-grande" id="compartilhar">Postar nos stories</button>
+    <a class="btn-link" id="baixar" download="meu-ano-em-reais.png">Baixar a imagem</a>
+
+    <div class="oferta" id="oferta">
+      <p class="kicker">O PLANO DE CORTE</p>
+      <h2>Descubra tudo que ainda tá pingando no seu cartão</h2>
+      <p class="gancho" id="oferta-gancho"></p>
+      <ul>
+        <li><b>Cada cobrança que se repete</b>: você marca se ainda usa, vê quanto custa por ano e o caminho pra cancelar</li>
+        <li><b>Onde mais escapa</b>: juros, delivery, corridas, com quanto sobra se cortar um pouco</li>
+        <li><b>Orçamento de 2027</b> feito com o seu ano de verdade</li>
+        <li><b>A planilha</b> com todos os gastos do ano já separados por categoria</li>
+      </ul>
+      <p class="nota">Leva 5 minutos. Continua tudo no seu aparelho.</p>
+      <p class="preco"><span id="preco">R$ 19,90</span> · pagamento único</p>
+      <a class="btn btn-grande btn-oferta" id="comprar" target="_blank" rel="noopener">Quero o completo</a>
+      <button class="btn-link" id="ver-completo-exemplo" hidden>Ver o completo do exemplo</button>
+      <details class="ja-paguei">
+        <summary>Já paguei, tenho o código</summary>
+        <form id="form-codigo">
+          <input id="codigo" placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters">
+          <button class="btn" type="submit">Liberar</button>
+        </form>
+        <p class="erro" id="erro-codigo" hidden></p>
+        <p class="nota">Pode pagar sem fechar esta página: o código chega na tela de confirmação e no seu e-mail.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 6. o completo -->
+  <section class="tela tela-completo" id="completo" hidden></section>
+
+</main>
+<footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. Nenhum dado sai do seu aparelho.</footer>
+<script src="js/config.js"></script>
+<script src="js/nucleo.js"></script>
+<script src="js/completo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

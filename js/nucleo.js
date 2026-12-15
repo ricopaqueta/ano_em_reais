@@ -1,0 +1,458 @@
+/* Ano em Reais: leitura do extrato e análise. Roda inteiro no navegador (e no node, pros testes).
+   Nada aqui manda dado pra lugar nenhum. */
+(function (raiz) {
+  "use strict";
+
+  // ---------------- texto ----------------
+  function normalizar(s) {
+    return String(s || "")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function capitalizar(s) {
+    return String(s || "").toLowerCase().replace(/(^|[\s\-\/.*])([a-zà-ú])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+
+  // ---------------- CSV ----------------
+  function lerCSV(texto) {
+    texto = String(texto || "").replace(/^﻿/, "");
+    var primeira = texto.split(/\r?\n/)[0] || "";
+    var sep = (primeira.split(";").length > primeira.split(",").length) ? ";" : ",";
+    var linhas = [], campo = "", linha = [], aspas = false;
+    for (var i = 0; i < texto.length; i++) {
+      var c = texto[i];
+      if (aspas) {
+        if (c === '"') {
+          if (texto[i + 1] === '"') { campo += '"'; i++; } else aspas = false;
+        } else campo += c;
+      } else if (c === '"') aspas = true;
+      else if (c === sep) { linha.push(campo); campo = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && texto[i + 1] === "\n") i++;
+        linha.push(campo); campo = "";
+        if (linha.some(function (x) { return x.trim() !== ""; })) linhas.push(linha);
+        linha = [];
+      } else campo += c;
+    }
+    linha.push(campo);
+    if (linha.some(function (x) { return x.trim() !== ""; })) linhas.push(linha);
+    return linhas;
+  }
+
+  function lerValor(s) {
+    s = String(s == null ? "" : s).replace(/R\$|\s/g, "");
+    if (!s) return NaN;
+    var negativo = /^\(.*\)$/.test(s) || /^-/.test(s) || /-$/.test(s);
+    s = s.replace(/[()\-+]/g, "");
+    var virg = s.lastIndexOf(","), ponto = s.lastIndexOf(".");
+    if (virg > -1 && ponto > -1) {
+      if (virg > ponto) s = s.replace(/\./g, "").replace(",", ".");
+      else s = s.replace(/,/g, "");
+    } else if (virg > -1) s = s.replace(/\./g, "").replace(",", ".");
+    var n = parseFloat(s);
+    return negativo ? -n : n;
+  }
+
+  function lerData(s) {
+    s = String(s || "").trim();
+    var m;
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) {
+      var a = +m[3]; if (a < 100) a += 2000;
+      return new Date(a, +m[2] - 1, +m[1]);
+    }
+    if ((m = s.match(/^(\d{4})(\d{2})(\d{2})/))) return new Date(+m[1], +m[2] - 1, +m[3]);
+    return null;
+  }
+
+  // ---------------- arquivos ----------------
+  // Devolve {tipo: 'cartao'|'conta', lancamentos: [{data, desc, valor}]}; valor > 0 = dinheiro que saiu.
+  function lerArquivo(nome, texto) {
+    texto = String(texto || "");
+    if (/<STMTTRN>|<OFX>|OFXHEADER/i.test(texto)) return lerOFX(texto);
+    var linhas = lerCSV(texto);
+    if (!linhas.length) throw new Error("O arquivo " + nome + " está vazio.");
+    var cab = linhas[0].map(normalizar);
+    var idx = function (nomes) {
+      for (var i = 0; i < cab.length; i++) for (var j = 0; j < nomes.length; j++) if (cab[i] === nomes[j] || cab[i].indexOf(nomes[j]) === 0) return i;
+      return -1;
+    };
+    var iData = idx(["date", "data"]);
+    var iDesc = idx(["title", "descricao", "description", "historico", "estabelecimento", "lancamento"]);
+    var iValor = idx(["amount", "valor", "value", "quantia"]);
+    if (iData < 0 || iDesc < 0 || iValor < 0) {
+      throw new Error("Não reconheci as colunas de " + nome + ". Precisa ser o CSV ou OFX que o app do banco exporta.");
+    }
+    var cartao = cab[iData] === "date" && cab[iDesc] === "title";
+    var brutos = [];
+    for (var k = 1; k < linhas.length; k++) {
+      var l = linhas[k];
+      var data = lerData(l[iData]), valor = lerValor(l[iValor]), desc = (l[iDesc] || "").trim();
+      if (!data || isNaN(valor) || !desc) continue;
+      brutos.push({ data: data, desc: desc, valor: valor });
+    }
+    if (!cartao) {
+      // extrato de conta: saída vem negativa. Se quase tudo for positivo, é fatura de outro banco (gasto positivo).
+      var neg = brutos.filter(function (b) { return b.valor < 0; }).length;
+      if (neg >= brutos.length * 0.3) {
+        brutos.forEach(function (b) { b.valor = -b.valor; });
+      } else cartao = true;
+    }
+    return { tipo: cartao ? "cartao" : "conta", lancamentos: brutos };
+  }
+
+  function lerOFX(texto) {
+    var blocos = texto.split(/<STMTTRN>/i).slice(1);
+    var cartao = /<CCSTMTRS>|<CREDITCARDMSGSRSV1>/i.test(texto);
+    var tag = function (b, t) {
+      var m = b.match(new RegExp("<" + t + ">([^<\\r\\n]*)", "i"));
+      return m ? m[1].trim() : "";
+    };
+    var lanc = [];
+    blocos.forEach(function (b) {
+      var data = lerData(tag(b, "DTPOSTED")), valor = lerValor(tag(b, "TRNAMT"));
+      var desc = tag(b, "MEMO") || tag(b, "NAME");
+      if (!data || isNaN(valor) || !desc) return;
+      lanc.push({ data: data, desc: desc, valor: -valor }); // no OFX saída é negativa, no cartão também
+    });
+    return { tipo: cartao ? "cartao" : "conta", lancamentos: lanc };
+  }
+
+  // ---------------- categorias ----------------
+  var CATEGORIAS = {
+    delivery: { nome: "Delivery", emoji: "🛵", cor: "#ff5a36", superfluo: true },
+    restaurantes: { nome: "Bares e restaurantes", emoji: "🍻", cor: "#ffb020", superfluo: true },
+    mercado: { nome: "Mercado", emoji: "🛒", cor: "#2ec27e", superfluo: false },
+    transporte: { nome: "Uber, 99 e transporte", emoji: "🚗", cor: "#3d5afe", superfluo: true },
+    carro: { nome: "Carro (posto, estacionamento)", emoji: "⛽", cor: "#5c6bc0", superfluo: false },
+    assinaturas: { nome: "Assinaturas", emoji: "📺", cor: "#a259ff", superfluo: true },
+    compras: { nome: "Compras", emoji: "🛍️", cor: "#ff4fa3", superfluo: true },
+    farmacia: { nome: "Farmácia", emoji: "💊", cor: "#00b8d9", superfluo: false },
+    viagem: { nome: "Viagem", emoji: "✈️", cor: "#00a3a3", superfluo: true },
+    lazer: { nome: "Lazer e jogos", emoji: "🎟️", cor: "#e86bff", superfluo: true },
+    apostas: { nome: "Apostas e loteria", emoji: "🎰", cor: "#d7263d", superfluo: true },
+    contas: { nome: "Contas da casa", emoji: "🏠", cor: "#8d99ae", superfluo: false },
+    pix: { nome: "Pix e transferências", emoji: "💸", cor: "#06d6a0", superfluo: false },
+    tarifas: { nome: "Juros, IOF e tarifas", emoji: "🏦", cor: "#ef476f", superfluo: true },
+    fatura: { nome: "Fatura do cartão (sem detalhe)", emoji: "💳", cor: "#6c757d", superfluo: false },
+    outros: { nome: "Outros", emoji: "📦", cor: "#adb5bd", superfluo: false }
+  };
+
+  var REGRAS = [
+    ["tarifas", /\biof\b|juros|encargo|multa|anuidade|tarifa|rotativo|\bmora\b/],
+    ["assinaturas", /netflix|spotify|amazon ?prime|amazonprime|prime ?video|disney|star\+|hbo ?max|max\.com|globoplay|youtube ?premium|google ?youtube|youtubepremium|apple\.com|apple com bill|icloud|google ?one|google storage|deezer|paramount|crunchyroll|openai|chatgpt|claude\.ai|anthropic|canva|adobe|microsoft|xbox|game ?pass|playstation|nintendo|tinder|bumble|smart ?fit|gympass|wellhub|totalpass|kindle|audible|duolingo|ubook|skeelo|tidal|telecine|premiere|dazn|mubi|apple music/],
+    ["apostas", /betano|bet365|blaze|esportes ?da ?sorte|superbet|estrelabet|pixbet|sportingbet|betfair|novibet|\bkto\b|f12 ?bet|mcgames|apostas|\bbet\b|betnacional|vaidebet|br4bet|loteria|lotofacil|mega ?sena|esporte ?bet|bet ?da ?sorte|\bbets?\b/],
+    ["delivery", /ifood|ifd\*|\bifd\b|rappi|ze ?delivery|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery/],
+    ["transporte", /\buber\b|uber\*|uber trip|ubertrip|99 ?app|99 tecnologia|99\*|99 ?pop|99 ?taxi|cabify|indrive|in drive|\btaxi\b|\bmetro\b|bilhete unico|sptrans|riocard|\bjae\b|cptm|onibus/],
+    ["carro", /posto|combustiv|\bshell\b|ipiranga|petrobras|br mania|gasolina|estacionamento|estapar|sem parar|conectcar|veloe|pedagio|autopass|zul\+|zul digital/],
+    ["mercado", /supermerc|mercado(?! ?livre| ?pago|livre|pago)|atacad|assai|carrefour|pao de acucar|\bextra\b|hortifruti|\boba\b|sonda|zaffari|savegnago|st marche|mambo|condor|angeloni|bretas|guanabara|prezunic|sacolao|\bfeira\b|acougue|minuto pa|\bdia\b|oxxo|hirota|swift/],
+    ["restaurantes", /restaurante|lanchonete|padaria|panificadora|pizza|burger|burguer|mcdonald|mc donald|burger king|\bbk\b|outback|coco bambu|starbucks|\bcafe|cafeteria|sushi|churrasc|chopp|chope|choperia|boteco|\bbar\b|habib|spoleto|giraffas|subway|madero|cervejaria|\bpub\b|lanches|acai|sorvet|doceria|confeitaria|pastel|esfiha|temaki|bobs|\bkfc\b|popeyes|china in box|outback|paris 6|cantina|grill|petiscaria/],
+    ["compras", /mercado ?livre|mercadolivre|shopee|amazon|amzn|shein|aliexpress|magalu|magazine luiza|americanas|casas bahia|temu|netshoes|kabum|centauro|renner|riachuelo|\bc ?& ?a\b|zara|hering|pernambucanas|leroy|decathlon|nike|adidas|sephora|boticario|natura|o boticario|ikea|tok ?& ?stok|havaianas/],
+    ["farmacia", /drogasil|droga ?raia|drogaria|farmac|pague menos|panvel|drogasao|venancio|nissei|drogal/],
+    ["viagem", /latam|\bgol\b|azul linhas|voeazul|booking|airbnb|decolar|123 ?milhas|hotel|hoteis|hurb|maxmilhas|rodoviaria|buser|clickbus|pousada/],
+    ["lazer", /cinema|cinemark|kinoplex|ingresso|sympla|eventim|ticketmaster|steam|epic games|riot|blizzard|playstation store|google play|parque|teatro|museu|show/],
+    ["contas", /boleto|enel|cemig|copel|\blight\b|sabesp|cedae|comgas|naturgy|energia|\bvivo\b|\btim\b|\bclaro\b|\boi\b|net servicos|condominio|aluguel|iptu|ipva|detran|\bdarf\b|\bdas\b|seguro|internet|telefonica/],
+    ["pix", /enviada pelo pix|pix enviado|transferencia enviada|ted enviada|doc enviado|transferencia pix|pix -/]
+  ];
+
+  function categoria(desc) {
+    var n = normalizar(desc);
+    for (var i = 0; i < REGRAS.length; i++) if (REGRAS[i][1].test(n)) return REGRAS[i][0];
+    return "outros";
+  }
+
+  // linhas que não são gasto (pagar a fatura, guardar dinheiro, pagamento recebido no cartão)
+  function especial(desc, tipo) {
+    var n = normalizar(desc);
+    if (/pagamento (de|da) fatura|pagamento fatura/.test(n)) return "fatura";
+    if (/aplicacao|rdb|dinheiro guardado|guardado|caixinha|porquinho|investimento|tesouro|cdb/.test(n) && !/resgate/.test(n)) return "guardado";
+    if (tipo === "cartao" && /pagamento recebido|pagamento em|pagamento efetuado/.test(n)) return "ignorar";
+    return null;
+  }
+
+  // nome "limpo" do lugar pra agrupar (tira o prefixo do débito, parcelas e números)
+  function nomeLugar(desc) {
+    var s = String(desc || "");
+    s = s.replace(/^compra no d[eé]bito( via [^-]+)?\s*-\s*/i, "")
+      .replace(/^transfer[eê]ncia enviada pelo pix\s*-\s*/i, "")
+      .replace(/^pagamento de boleto efetuado\s*-\s*/i, "")
+      .replace(/\s*-\s*parcela\s*\d+\/\d+.*$/i, "")
+      .replace(/\s+\d{1,2}\/\d{1,2}$/, "")
+      .replace(/\s*-\s*[•*.\d\-]{6,}.*$/, "");
+    s = s.split(" - ")[0];
+    s = s.replace(/^(ifd|ifood|pg|pag|mp|ec|dl|ppro|pp|ebn|htm|paypal|zp|sumup|pagseguro|pagbank)\s*\*\s*/i, "")
+      .replace(/\*/g, " ").replace(/\d{3,}/g, " ").replace(/\s+/g, " ").trim();
+    s = s.split(" ").filter(function (w, i, a) { return i === 0 || w.toLowerCase() !== a[i - 1].toLowerCase(); }).join(" ");
+    return capitalizar(s).slice(0, 40) || "?";
+  }
+
+  function chave(desc) {
+    return normalizar(nomeLugar(desc)).replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  var SERVICOS = [
+    ["Netflix", /netflix/, "https://www.netflix.com/cancelplan"],
+    ["Spotify", /spotify/, "https://www.spotify.com/br-pt/account/subscription/"],
+    ["Amazon Prime", /amazon ?prime|amazonprime|prime ?video/, "https://www.amazon.com.br/gp/primecentral"],
+    ["Disney+", /disney|star\+/, "https://www.disneyplus.com/account"],
+    ["Max", /hbo ?max|max\.com/, "https://www.max.com"],
+    ["Globoplay", /globoplay/, "https://minhaconta.globo.com"],
+    ["YouTube Premium", /youtube/, "https://www.youtube.com/paid_memberships"],
+    ["Apple (iCloud, Music, apps)", /apple|icloud/, "https://apps.apple.com/account/subscriptions"],
+    ["Google One", /google ?one|google storage/, "https://one.google.com/storage/management"],
+    ["Deezer", /deezer/, "https://www.deezer.com/account/subscription"],
+    ["Paramount+", /paramount/, "https://www.paramountplus.com/account/"],
+    ["Crunchyroll", /crunchyroll/, "https://www.crunchyroll.com/account/membership"],
+    ["ChatGPT", /openai|chatgpt/, "https://chatgpt.com/#settings/Subscription"],
+    ["Claude", /claude\.ai|anthropic/, "https://claude.ai/settings/billing"],
+    ["Canva", /canva/, "https://www.canva.com/settings/billing-and-teams"],
+    ["Adobe", /adobe/, "https://account.adobe.com/plans"],
+    ["Microsoft 365", /microsoft/, "https://account.microsoft.com/services"],
+    ["Xbox Game Pass", /xbox|game ?pass/, "https://account.microsoft.com/services"],
+    ["PlayStation Plus", /playstation/, "https://www.playstation.com/pt-br/support/subscriptions/cancel-playstation-plus/"],
+    ["Tinder", /tinder/, ""],
+    ["Smart Fit", /smart ?fit/, ""],
+    ["Wellhub (Gympass)", /gympass|wellhub/, ""],
+    ["TotalPass", /totalpass/, ""],
+    ["Kindle Unlimited", /kindle/, "https://www.amazon.com.br/kindle-dbs/ku/ku-central"],
+    ["Audible", /audible/, "https://www.audible.com.br/account/overview"],
+    ["Duolingo", /duolingo/, ""]
+  ];
+
+  function servico(desc) {
+    var n = normalizar(desc);
+    for (var i = 0; i < SERVICOS.length; i++) if (SERVICOS[i][1].test(n)) return SERVICOS[i];
+    return null;
+  }
+
+  function mediana(v) {
+    var s = v.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+  // ---------------- análise ----------------
+  function analisar(arquivos) {
+    var temCartao = arquivos.some(function (a) { return a.tipo === "cartao"; });
+    var todos = [], vistos = {};
+    arquivos.forEach(function (a) {
+      a.lancamentos.forEach(function (l) {
+        var id = a.tipo + "|" + l.data.toISOString().slice(0, 10) + "|" + l.desc + "|" + l.valor.toFixed(2);
+        if (vistos[id]) return; // o mesmo arquivo subido duas vezes
+        vistos[id] = 1;
+        todos.push({ data: l.data, desc: l.desc, valor: l.valor, origem: a.tipo });
+      });
+    });
+    if (!todos.length) throw new Error("Não achei nenhum lançamento nos arquivos.");
+
+    // ano: o que tem mais lançamentos
+    var porAno = {};
+    todos.forEach(function (t) { porAno[t.data.getFullYear()] = (porAno[t.data.getFullYear()] || 0) + 1; });
+    var ano = +Object.keys(porAno).sort(function (a, b) { return porAno[b] - porAno[a]; })[0];
+
+    var gastos = [], guardado = 0;
+    todos.forEach(function (t) {
+      if (t.data.getFullYear() !== ano || t.valor <= 0) return;
+      var esp = especial(t.desc, t.origem);
+      if (esp === "ignorar") return;
+      if (esp === "guardado") { guardado += t.valor; return; }
+      var cat;
+      if (esp === "fatura") {
+        if (temCartao) return; // a fatura já está detalhada no arquivo do cartão
+        cat = "fatura";
+      } else cat = categoria(t.desc);
+      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem,
+        parcela: /parcela\s*\d+\/\d+|\s\d{1,2}\/\d{1,2}$/i.test(t.desc) });
+    });
+    if (!gastos.length) throw new Error("Achei os lançamentos, mas nenhum gasto em " + ano + ".");
+
+    // assinaturas que não estão na lista: mesma cobrança, mesmo valor, 3 meses ou mais
+    var grupos = {};
+    gastos.forEach(function (g) {
+      if (g.parcela) return;
+      (grupos[g.chave] = grupos[g.chave] || []).push(g);
+    });
+    Object.keys(grupos).forEach(function (k) {
+      var lista = grupos[k];
+      if (lista[0].categoria !== "outros" && lista[0].categoria !== "lazer") return;
+      var meses = {}; lista.forEach(function (g) { meses[g.data.getMonth()] = 1; });
+      var nMeses = Object.keys(meses).length;
+      if (nMeses < 3 || lista.length > nMeses + 1) return;
+      var med = mediana(lista.map(function (g) { return g.valor; }));
+      if (med > 250) return;
+      var parecidos = lista.every(function (g) { return Math.abs(g.valor - med) <= med * 0.12 + 0.5; });
+      if (parecidos) lista.forEach(function (g) { g.categoria = "assinaturas"; g.detectada = true; });
+    });
+
+    var total = 0, porCat = {}, porMes = [], porDia = [0, 0, 0, 0, 0, 0, 0], lojas = {};
+    for (var i = 0; i < 12; i++) porMes.push({ total: 0, porCat: {} });
+    var maior = null, parcelas = 0, primeiro = null, ultimo = null;
+    gastos.forEach(function (g) {
+      total += g.valor;
+      var c = porCat[g.categoria] = porCat[g.categoria] || { id: g.categoria, total: 0, n: 0 };
+      c.total += g.valor; c.n++;
+      var m = porMes[g.data.getMonth()];
+      m.total += g.valor; m.porCat[g.categoria] = (m.porCat[g.categoria] || 0) + g.valor;
+      porDia[g.data.getDay()]++;
+      if (g.parcela) parcelas++;
+      if (g.categoria !== "pix" && g.categoria !== "contas" && g.categoria !== "fatura") {
+        var l = lojas[g.chave] = lojas[g.chave] || { nome: g.lugar, n: 0, total: 0 };
+        l.n++; l.total += g.valor;
+      }
+      if (!maior || g.valor > maior.valor) maior = g;
+      if (!primeiro || g.data < primeiro) primeiro = g.data;
+      if (!ultimo || g.data > ultimo) ultimo = g.data;
+    });
+
+    var categorias = Object.keys(porCat).map(function (k) {
+      var c = porCat[k], info = CATEGORIAS[k];
+      return { id: k, nome: info.nome, emoji: info.emoji, cor: info.cor, superfluo: info.superfluo, total: c.total, n: c.n, pct: c.total / total * 100 };
+    }).sort(function (a, b) { return b.total - a.total; });
+
+    var mesesComGasto = porMes.map(function (m, i) { return m.total > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    var nMeses = mesesComGasto.length;
+    var dias = Math.max(1, Math.round((ultimo - primeiro) / 864e5) + 1);
+    var mesMais = porMes.reduce(function (a, m, i) { return m.total > porMes[a].total ? i : a; }, 0);
+    var diaMais = porDia.reduce(function (a, n, i) { return n > porDia[a] ? i : a; }, 0);
+
+    // assinaturas, por serviço
+    var subs = {};
+    gastos.filter(function (g) { return g.categoria === "assinaturas"; }).forEach(function (g) {
+      var s = servico(g.desc);
+      var nome = s ? s[0] : g.lugar;
+      var x = subs[nome] = subs[nome] || { nome: nome, link: s ? s[2] : "", valores: [], meses: {}, total: 0, ultima: g.data, primeira: g.data, detectada: !!g.detectada };
+      x.valores.push(g.valor); x.meses[g.data.getMonth()] = 1; x.total += g.valor;
+      if (g.data > x.ultima) x.ultima = g.data;
+      if (g.data < x.primeira) x.primeira = g.data;
+    });
+    var assinaturas = Object.keys(subs).map(function (k) {
+      var x = subs[k];
+      var nM = Object.keys(x.meses).length;
+      var mensal = mediana(x.valores);
+      // ainda ativa se cobrou nos últimos ~45 dias do período lido
+      var ativa = (ultimo - x.ultima) / 864e5 <= 45;
+      return { nome: x.nome, link: x.link, mensal: mensal, anual: mensal * 12, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada };
+    }).sort(function (a, b) { return b.total - a.total; });
+    var ativas = assinaturas.filter(function (a) { return a.ativa; });
+    var mensalAssin = ativas.reduce(function (s, a) { return s + a.mensal; }, 0);
+    // a descoberta grátis: a cobrança ativa que mais pesa no ano
+    var descoberta = ativas.slice().sort(function (a, b) { return b.anual - a.anual; })[0] || null;
+
+    var cat = function (id) { return porCat[id] || { total: 0, n: 0 }; };
+    var semanas = Math.max(1, dias / 7);
+
+    // Pix: pra quem mais foi
+    var pixPessoas = {};
+    gastos.filter(function (g) { return g.categoria === "pix"; }).forEach(function (g) {
+      pixPessoas[g.lugar] = (pixPessoas[g.lugar] || 0) + 1;
+    });
+    var pixFav = Object.keys(pixPessoas).sort(function (a, b) { return pixPessoas[b] - pixPessoas[a]; })[0];
+
+    var topLojas = Object.keys(lojas).map(function (k) { return lojas[k]; })
+      .sort(function (a, b) { return b.n - a.n || b.total - a.total; }).slice(0, 5);
+
+    var r = {
+      ano: ano, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
+      periodo: { de: primeiro, ate: ultimo, meses: nMeses, completo: nMeses >= 11 },
+      categorias: categorias, porMes: porMes.map(function (m, i) { return { mes: MESES[i], total: m.total, porCat: m.porCat }; }),
+      mesMaisCaro: { mes: MESES[mesMais], total: porMes[mesMais].total },
+      diaFavorito: DIAS[diaMais],
+      maiorGasto: maior ? { lugar: maior.lugar, valor: maior.valor, data: maior.data } : null,
+      topLojas: topLojas,
+      delivery: { total: cat("delivery").total, n: cat("delivery").n, porSemana: cat("delivery").n / semanas, ticket: cat("delivery").n ? cat("delivery").total / cat("delivery").n : 0 },
+      transporte: { total: cat("transporte").total, n: cat("transporte").n },
+      apostas: { total: cat("apostas").total, n: cat("apostas").n },
+      tarifas: { total: cat("tarifas").total, n: cat("tarifas").n },
+      restaurantes: { total: cat("restaurantes").total, n: cat("restaurantes").n },
+      compras: { total: cat("compras").total, n: cat("compras").n },
+      pix: { total: cat("pix").total, n: cat("pix").n, favorito: pixFav ? { nome: pixFav, n: pixPessoas[pixFav] } : null },
+      assinaturas: { lista: assinaturas, ativas: ativas.length, mensal: mensalAssin, anual: mensalAssin * 12, totalAno: cat("assinaturas").total, descoberta: descoberta },
+      guardado: guardado, parcelas: parcelas, semCartao: !temCartao && !!porCat.fatura
+    };
+    r.perfil = perfil(r);
+    r.orcamento = orcamento(r);
+    return r;
+  }
+
+  function perfil(r) {
+    var pct = function (id) { var c = r.categorias.filter(function (x) { return x.id === id; })[0]; return c ? c.pct : 0; };
+    var cands = [];
+    if (r.assinaturas.ativas >= 6) cands.push([100, "Assinante de tudo", "Streaming, app, academia… se tem plano mensal, você tem.", "#a259ff"]);
+    if (pct("apostas") >= 4) cands.push([pct("apostas") * 3, "Torcida da bet", "O seu ano teve mais palpite que muita mesa de bar.", "#d7263d"]);
+    if (pct("tarifas") >= 3) cands.push([pct("tarifas") * 3, "Patrocínio oficial do banco", "Juros, IOF e tarifa: o banco agradece a parceria.", "#ef476f"]);
+    if (r.guardado > r.total * 0.25) cands.push([60, "Formiguinha", "Gastou, mas guardou um bom pedaço. Raridade.", "#2ec27e"]);
+    cands.push([pct("delivery") * 2.2, "Lenda do delivery", "O motoboy já sabe o caminho da sua casa de olho fechado.", "#ff5a36"]);
+    cands.push([pct("transporte") * 2.4, "Cliente VIP do app de corrida", "Andar a pé? Só até a porta do carro.", "#3d5afe"]);
+    cands.push([pct("restaurantes") * 1.8, "Vida social em dia", "Bar, restaurante, padaria: você tem mesa cativa na cidade.", "#ffb020"]);
+    cands.push([pct("compras") * 1.6, "Carrinho sempre cheio", "Seu porteiro reconhece o barulho da sua encomenda.", "#ff4fa3"]);
+    cands.push([pct("viagem") * 1.6, "Passaporte carimbado", "Seu dinheiro também tirou férias. Várias.", "#00a3a3"]);
+    cands.push([pct("pix") * 0.9, "Banco Central dos amigos", "Pix pra cá, Pix pra lá. Metade da sua lista de contatos te deve um obrigado.", "#06d6a0"]);
+    cands.push([pct("mercado") * 1.1, "Despensa sempre cheia", "Mercado é com você: casa abastecida o ano inteiro.", "#2ec27e"]);
+    cands.sort(function (a, b) { return b[0] - a[0]; });
+    var c = cands[0][0] >= 18 ? cands[0] : [0, "No equilíbrio", "Nenhum gasto dominou o seu ano. Isso é mais raro do que parece.", "#7c5cff"];
+    return { titulo: c[1], frase: c[2], cor: c[3] };
+  }
+
+  // orçamento de 2027: média mensal real; corta 15% do que é supérfluo
+  function orcamento(r) {
+    var meses = Math.max(1, r.periodo.meses);
+    var linhas = r.categorias.map(function (c) {
+      var media = c.total / meses;
+      var meta = c.superfluo ? media * 0.85 : media;
+      if (c.id === "apostas") meta = 0;
+      return { id: c.id, nome: c.nome, emoji: c.emoji, media: media, meta: meta, corte: media - meta };
+    });
+    var economiaMes = linhas.reduce(function (s, l) { return s + l.corte; }, 0);
+    return { linhas: linhas, economiaMes: economiaMes, economiaAno: economiaMes * 12 };
+  }
+
+  // ---------------- exemplo ----------------
+  // Um ano inventado (pessoa fictícia), pra quem quer ver antes de soltar o próprio extrato.
+  function exemplo() {
+    var semente = 7;
+    var rnd = function () { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+    var entre = function (a, b) { return Math.round((a + rnd() * (b - a)) * 100) / 100; };
+    var cartao = [], conta = [];
+    var data = function (m, d) { return new Date(2026, m, Math.min(d, 28)); };
+    for (var m = 0; m < 12; m++) {
+      cartao.push({ data: data(m, 5), desc: "Netflix.Com", valor: 44.9 });
+      cartao.push({ data: data(m, 8), desc: "Spotify", valor: 23.9 });
+      cartao.push({ data: data(m, 12), desc: "Amazonprimebr", valor: 19.9 });
+      cartao.push({ data: data(m, 15), desc: "Apple.Com/Bill", valor: 14.9 });
+      cartao.push({ data: data(m, 3), desc: "Smart Fit", valor: 129.9 });
+      if (m >= 2) cartao.push({ data: data(m, 20), desc: "Disney Plus", valor: 43.9 });
+      if (m >= 4) cartao.push({ data: data(m, 22), desc: "Globoplay", valor: 26.9 });
+      cartao.push({ data: data(m, 25), desc: "Clube Do Vinho Mensal", valor: 99.9 });
+      var nDel = 9 + Math.floor(rnd() * 10) + (m === 11 ? 6 : 0);
+      for (var i = 0; i < nDel; i++) cartao.push({ data: data(m, 1 + Math.floor(rnd() * 28)), desc: ["Ifd*Burger Do Ze", "Ifd*Sushi Kyoto", "Ifd*Pizzaria Bella", "Ifd*Mc Donalds", "Ze Delivery"][Math.floor(rnd() * 5)], valor: entre(32, 98) });
+      var nUber = 6 + Math.floor(rnd() * 9);
+      for (i = 0; i < nUber; i++) cartao.push({ data: data(m, 1 + Math.floor(rnd() * 28)), desc: rnd() < 0.7 ? "Uber *Trip" : "99app *99app", valor: entre(14, 46) });
+      for (i = 0; i < 4; i++) cartao.push({ data: data(m, 2 + i * 7), desc: ["Supermercado Dia", "Carrefour", "Assai Atacadista", "Hortifruti"][i], valor: entre(90, 420) });
+      for (i = 0; i < 3; i++) cartao.push({ data: data(m, 5 + i * 8), desc: ["Bar Do Alemao", "Padaria Real", "Coco Bambu", "Starbucks"][Math.floor(rnd() * 4)], valor: entre(25, 210) });
+      if (rnd() < 0.7) cartao.push({ data: data(m, 18), desc: ["Mercadolivre*Loja", "Shopee *Shopee", "Amazon Marketplace", "Shein"][Math.floor(rnd() * 4)], valor: entre(40, 380) });
+      cartao.push({ data: data(m, 10), desc: "Drogasil", valor: entre(18, 120) });
+      cartao.push({ data: data(m, 14), desc: "Posto Shell", valor: entre(120, 260) });
+      if (m % 3 === 1) cartao.push({ data: data(m, 9), desc: "Iof Compra Internacional", valor: entre(4, 19) });
+      conta.push({ data: data(m, 10), desc: "Pagamento de boleto efetuado - Enel Distribuicao", valor: entre(160, 290) });
+      conta.push({ data: data(m, 5), desc: "Transferência enviada pelo Pix - Imobiliaria Lar Feliz - 12.345.678/0001-90", valor: 1650 });
+      conta.push({ data: data(m, 1 + Math.floor(rnd() * 28)), desc: "Transferência enviada pelo Pix - Marina Costa - •••.123.456-••", valor: entre(20, 150) });
+      if (rnd() < 0.5) conta.push({ data: data(m, 16), desc: "Transferência enviada pelo Pix - BETANO", valor: entre(20, 80) });
+      conta.push({ data: data(m, 6), desc: "Aplicação RDB", valor: entre(100, 400) });
+      conta.push({ data: data(m, 7), desc: "Pagamento de fatura", valor: 2500 });
+    }
+    cartao.push({ data: data(6, 12), desc: "Latam Airlines - Parcela 1/3", valor: 612.4 });
+    cartao.push({ data: data(7, 12), desc: "Latam Airlines - Parcela 2/3", valor: 612.4 });
+    cartao.push({ data: data(8, 12), desc: "Latam Airlines - Parcela 3/3", valor: 612.4 });
+    cartao.push({ data: data(10, 28), desc: "Magalu - Parcela 1/10", valor: 389.9 });
+    return [{ tipo: "cartao", lancamentos: cartao }, { tipo: "conta", lancamentos: conta }];
+  }
+
+  var Nucleo = { normalizar: normalizar, lerCSV: lerCSV, lerValor: lerValor, lerData: lerData, lerArquivo: lerArquivo,
+    categoria: categoria, nomeLugar: nomeLugar, analisar: analisar, exemplo: exemplo, CATEGORIAS: CATEGORIAS, MESES: MESES };
+  if (typeof module !== "undefined" && module.exports) module.exports = Nucleo;
+  else raiz.Nucleo = Nucleo;
+})(this);
