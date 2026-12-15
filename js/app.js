@@ -26,6 +26,7 @@
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
     document.body.classList.toggle("em-historia", id === "historia");
     window.scrollTo(0, 0);
+    if (id === "arquivo" && window.PrecarregarPDF) window.PrecarregarPDF();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ir]");
@@ -54,13 +55,27 @@
     });
   }
 
+  // PDF da fatura: o texto sai com o pdf.js (js/pdf.mjs), as compras com o Nucleo
+  function lerPDF(arq, senha) {
+    if (!window.LinhasDoPDF) return Promise.reject(new Error("Esse navegador não abre PDF aqui. Tenta pelo Chrome ou Safari atualizado, ou exporta em CSV."));
+    return arq.arrayBuffer().then(function (buf) { return window.LinhasDoPDF(new Uint8Array(buf), senha); })
+      .then(function (linhas) { return Nucleo.lerFaturaPDF(arq.name, linhas); }, function (e) {
+        if (e && e.name === "PasswordException") {
+          var s = window.prompt((senha ? "Senha errada. " : "") + arq.name + " tem senha. Digita a senha do PDF (ela fica só no seu aparelho):");
+          if (s) return lerPDF(arq, s);
+          throw new Error(arq.name + " tem senha. Sem ela não dá pra abrir.");
+        }
+        throw new Error("Não consegui abrir " + arq.name + ". Ele pode estar corrompido.");
+      });
+  }
+
   function lerArquivos(lista) {
     erro.hidden = true;
     var arquivos = Array.prototype.slice.call(lista);
     var problemas = [];
     Promise.all(arquivos.map(function (arq) {
-      if (/\.pdf$/i.test(arq.name)) { problemas.push(arq.name + " é PDF. Exporta em CSV ou OFX que eu leio."); return null; }
-      if (/\.(xlsx?|docx?|png|jpe?g|heic|zip)$/i.test(arq.name)) { problemas.push(arq.name + " não é a fatura. Procura no seu e-mail o arquivo que o Nubank mandou, terminado em .csv (algo como Nubank_2026-11-15.csv)."); return null; }
+      if (/\.pdf$/i.test(arq.name)) return lerPDF(arq).catch(function (e) { problemas.push(e.message); return null; });
+      if (/\.(xlsx?|docx?|png|jpe?g|heic|zip)$/i.test(arq.name)) { problemas.push(arq.name + " não é a fatura. Procura no seu e-mail o arquivo que o Nubank mandou, em PDF ou CSV."); return null; }
       return lerTexto(arq, "utf-8").then(function (t) {
         return t.indexOf("�") > -1 ? lerTexto(arq, "iso-8859-1") : t;
       }).then(function (t) {

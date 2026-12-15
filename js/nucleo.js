@@ -119,6 +119,49 @@
     return { tipo: cartao ? "cartao" : "conta", lancamentos: lanc };
   }
 
+
+  // ---------------- fatura em PDF ----------------
+  // Recebe as linhas de texto do PDF (js/pdf.mjs) e acha as compras: "05 OUT  Loja  R$ 45,90".
+  var MES_PDF = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
+  function lerFaturaPDF(nome, linhas) {
+    linhas = (linhas || []).map(function (l) { return String(l).replace(/[−–—]/g, "-").replace(/\s+/g, " ").trim(); });
+    var texto = linhas.join("\n"), tn = normalizar(texto);
+    if (/extrato/.test(tn) && !/fatura/.test(tn)) {
+      throw new Error(nome + " parece o extrato da conta. Esse em PDF eu ainda não leio: pede o da conta em CSV, e a fatura do cartão pode ser em PDF.");
+    }
+    // mês e ano de referência: o vencimento; sem ele, a data completa mais recente do arquivo
+    var reData = /(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s+(?:de\s+)?(20\d{2})/i;
+    var ref = null;
+    linhas.forEach(function (l) {
+      var m = l.match(reData);
+      if (!m) return;
+      var d = new Date(+m[3], MES_PDF[m[2].toLowerCase().slice(0, 3)], +m[1]);
+      if (/vencimento/i.test(normalizar(l))) { if (!ref || !ref.venc) ref = { d: d, venc: true }; }
+      else if (!ref || (!ref.venc && d > ref.d)) ref = { d: d, venc: false };
+    });
+    var refD = ref ? ref.d : new Date();
+    var reLinha = /^(\d{1,2})\s*(?:\/\s*(\d{1,2})|\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b\.?)\s+(.+?)\s+(-)?\s*(?:R\$)?\s*(-)?\s*(\d{1,3}(?:\.\d{3})*,\d{2})$/i;
+    var lanc = [];
+    linhas.forEach(function (l) {
+      var m = l.match(reLinha);
+      if (!m) return;
+      var dia = +m[1], mes = m[2] ? +m[2] - 1 : MES_PDF[m[3].toLowerCase()];
+      if (!(dia >= 1 && dia <= 31) || !(mes >= 0 && mes <= 11)) return;
+      var ano = refD.getFullYear() - (mes > refD.getMonth() ? 1 : 0);
+      var desc = m[4]
+        .replace(/[•·*]{2,}\s*\d{4}/g, " ")                       // final do cartão
+        .replace(/\s*(USD|US\$|EUR|€)\s*-?[\d.,]+/gi, " ")        // valor em moeda de fora
+        .replace(/\s*R\$\s*$/i, "")
+        .replace(/\s+/g, " ").trim();
+      if (!desc || /^(total|saldo|subtotal|pagamento minimo|limite)/i.test(normalizar(desc))) return;
+      var valor = lerValor(m[7]);
+      if (m[5] || m[6]) valor = -valor;
+      lanc.push({ data: new Date(ano, mes, dia), desc: desc, valor: valor });
+    });
+    if (!lanc.length) throw new Error("Não achei as compras dentro de " + nome + ". Precisa ser o PDF da fatura do cartão.");
+    return { tipo: "cartao", lancamentos: lanc };
+  }
+
   // ---------------- categorias ----------------
   var CATEGORIAS = {
     delivery: { nome: "Delivery", emoji: "🛵", cor: "#ff5a36", superfluo: true },
@@ -451,7 +494,7 @@
     return [{ tipo: "cartao", lancamentos: cartao }, { tipo: "conta", lancamentos: conta }];
   }
 
-  var Nucleo = { normalizar: normalizar, lerCSV: lerCSV, lerValor: lerValor, lerData: lerData, lerArquivo: lerArquivo,
+  var Nucleo = { normalizar: normalizar, lerCSV: lerCSV, lerValor: lerValor, lerData: lerData, lerArquivo: lerArquivo, lerFaturaPDF: lerFaturaPDF,
     categoria: categoria, nomeLugar: nomeLugar, analisar: analisar, exemplo: exemplo, CATEGORIAS: CATEGORIAS, MESES: MESES };
   if (typeof module !== "undefined" && module.exports) module.exports = Nucleo;
   else raiz.Nucleo = Nucleo;

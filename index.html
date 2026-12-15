@@ -34,7 +34,7 @@
     <div class="passos">
       <div class="passo">
         <b>💳 Cartão de crédito</b>
-        <p>Cartão de crédito → Faturas → escolhe o mês → Exportar. Faz isso com os meses que quiser.</p>
+        <p>Serve o PDF da fatura que chega todo mês no seu e-mail. Ou no app: Cartão de crédito → a fatura do mês → baixar ou mandar por e-mail. Quanto mais meses, melhor.</p>
       </div>
       <div class="passo">
         <b>🏦 Conta (Pix, boleto, débito)</b>
@@ -46,7 +46,7 @@
       <input type="file" id="entrada" multiple>
       <span class="soltar-icone">📄</span>
       <span class="soltar-texto">Escolher os arquivos</span>
-      <span class="soltar-sub">CSV ou OFX · pode escolher vários</span>
+      <span class="soltar-sub">PDF, CSV ou OFX · pode escolher vários</span>
     </label>
     <p class="erro" id="erro" hidden></p>
     <div class="selo selo-claro">🔒 Os arquivos são lidos no seu aparelho. Nada sobe pra servidor nenhum. Quer ter certeza? Depois que esta página abrir, liga o modo avião e escolhe o arquivo: funciona igual.</div>
@@ -112,5 +112,6 @@
 <script src="js/nucleo.js"></script>
 <script src="js/completo.js"></script>
 <script src="js/app.js"></script>
+<script type="module" src="js/pdf.mjs"></script>
 </body>
 </html>
