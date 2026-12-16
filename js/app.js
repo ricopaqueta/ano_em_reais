@@ -85,6 +85,7 @@
       lidos = lidos.filter(Boolean);
       if (!lidos.length) throw new Error(problemas[0] || "Não consegui ler esses arquivos.");
       estado.exemplo = false;
+      estado.lidos = lidos;
       marcar("subiu_extrato");
       comecar(Nucleo.analisar(lidos));
     }).catch(function (e) {
@@ -174,6 +175,10 @@
           '<p class="resposta" hidden></p></div>', descoberta: true });
     }
 
+    // o plano completo, oferecido no meio da história (com os números da pessoa)
+    var ofertaSlide = slideOferta(r);
+    if (ofertaSlide) S.push(ofertaSlide);
+
     S.push({ cor: r.perfil.cor, escuro: true, kicker: "SEU PERFIL DE " + r.ano, grande: r.perfil.titulo, texto: r.perfil.frase,
       extra: '<button class="btn acao" id="ver-card">Ver o meu card</button>' });
 
@@ -183,6 +188,90 @@
     estado.slides = S;
     $("#barras").innerHTML = S.map(function () { return "<span></span>"; }).join("");
   }
+
+  // ---------------- a oferta (mesmos números no slide e na tela do card) ----------------
+  var CHAVE_LIBERADO = "anoemreais_liberado", CHAVE_DADOS = "anoemreais_fatura";
+  function liberado() { try { return localStorage.getItem(CHAVE_LIBERADO) === "1"; } catch (e) { return false; } }
+
+  // as outras cobranças que se repetem (a descoberta grátis fica de fora)
+  function outrasCobrancas(r) {
+    var d = r.assinaturas.descoberta;
+    return r.assinaturas.lista.filter(function (a) { return a.ativa && !(d && a.nome === d.nome); })
+      .sort(function (a, b) { return b.anual - a.anual; });
+  }
+  function soma(l) { return l.reduce(function (t, a) { return t + a.anual; }, 0); }
+
+  // nome escondido de verdade: no lugar do nome vai uma barra, o nome nem entra na página
+  function linhasBorradas(lista, max) {
+    return '<div class="borrados">' + lista.slice(0, max).map(function (a, i) {
+      return '<div><i style="width:' + (46 + (a.nome.length * 7 + i * 13) % 70) + '%"></i><span>' + brl(a.mensal) + "/mês</span></div>";
+    }).join("") + (lista.length > max ? '<p class="mais">e mais ' + (lista.length - max) + "…</p>" : "") + "</div>";
+  }
+
+  function botaoOferta() {
+    if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver o plano do exemplo</button>';
+    if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir meu plano completo</button>';
+    if (!C.CHECKOUT_URL) return '<span class="btn btn-grande desligado">Em breve</span>';
+    return '<a class="btn btn-grande btn-oferta acao" data-comprar href="' + esc(C.CHECKOUT_URL) + '" target="_blank" rel="noopener">Quero meu plano · ' + esc(C.PRECO || "R$ 19,90") + "</a>";
+  }
+
+  function slideOferta(r) {
+    var outras = outrasCobrancas(r), eco = r.orcamento.economiaAno;
+    if (!outras.length && eco < 100) return null;
+    var grande, texto;
+    if (outras.length) {
+      grande = "+" + outras.length;
+      texto = (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: " + brl0(soma(outras)) + " por ano.";
+    } else {
+      grande = brl0(eco);
+      texto = "é o que dá pra sobrar em 2027, com um plano feito do seu ano de verdade.";
+    }
+    return { cor: "#14102a", escuro: true, oferta: true, kicker: "SEU PLANO DE CORTE", grande: grande, texto: texto,
+      extra: (outras.length ? linhasBorradas(outras, 3) : "") +
+        '<p class="inclui">+ onde mais escapa, orçamento de 2027 e a planilha do ano</p>' + botaoOferta() +
+        '<p class="garantia">Pagamento único · 7 dias de garantia · abre na hora</p>' };
+  }
+
+  // a oferta da tela do card: tudo que o plano tem, com os números da pessoa
+  function ofertaCompleta(r) {
+    var outras = outrasCobrancas(r), itens = [];
+    if (outras.length) itens.push(["🔁", (outras.length > 1 ? outras.length + " cobranças que se repetem" : "1 cobrança que se repete"), "nome, quanto custa e o caminho pra cancelar", brl0(soma(outras)) + "/ano", linhasBorradas(outras, 4)]);
+    if (r.tarifas.total >= 30) itens.push(["🏦", "Juros, IOF e tarifas", "e como parar de pagar", brl0(r.tarifas.total) + "/ano"]);
+    if (r.delivery.n >= 12) itens.push(["🛵", "Delivery", "um pedido a menos por semana", brl0(r.delivery.ticket * 52) + "/ano"]);
+    if (r.transporte.n >= 12) itens.push(["🚗", "Corridas de app", "uma em cada 4 a menos", brl0(r.transporte.total / 4) + "/ano"]);
+    itens.push(["📅", "Orçamento de 2027", "meta por categoria, feita do seu ano", "sobra " + brl0(r.orcamento.economiaAno)]);
+    itens.push(["📊", "A planilha", r.n + " gastos já separados por categoria", "Excel"]);
+    var maior = outras.length ? outras[0] : r.assinaturas.descoberta;
+    var argumento = maior && maior.anual > 25 ? "Cancelando só uma cobrança, o plano já se paga." : "Custa menos que um delivery.";
+    return { titulo: outras.length ? "Tem mais " + brl0(soma(outras)) + " por ano pingando aí" : "Seu plano de 2027 tá pronto",
+      corpo: '<ul class="itens-oferta">' + itens.map(function (it) {
+        return "<li><span class=\"ico\">" + it[0] + "</span><div><b>" + esc(it[1]) + "</b><small>" + esc(it[2]) + "</small></div><strong>" + esc(it[3]) + "</strong>" + (it[4] ? '<div class="largura">' + it[4] + "</div>" : "") + "</li>";
+      }).join("") + "</ul>", argumento: argumento };
+  }
+
+  function ligarBotaoOferta(el) {
+    el.querySelectorAll("[data-comprar]").forEach(function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); guardarParaDepois(); marcar("clicou_comprar"); });
+    });
+    el.querySelectorAll("[data-abrir-completo]").forEach(function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); marcar("viu_completo"); abrirCompleto(); });
+    });
+  }
+
+  // antes de ir pro pagamento: a análise fica guardada só neste aparelho, pra abrir sozinha quando voltar
+  function guardarParaDepois() {
+    if (estado.exemplo || !estado.lidos) return;
+    try { localStorage.setItem(CHAVE_DADOS, JSON.stringify({ lidos: estado.lidos, marcas: estado.marcas })); } catch (e) {}
+  }
+  function recuperarGuardado() {
+    try {
+      var j = JSON.parse(localStorage.getItem(CHAVE_DADOS) || "null");
+      if (!j || !j.lidos) return null;
+      j.lidos.forEach(function (a) { a.lancamentos.forEach(function (l) { l.data = new Date(l.data); }); });
+      return j;
+    } catch (e) { return null; }
+  }
+  function apagarGuardado() { try { localStorage.removeItem(CHAVE_DADOS); } catch (e) {} }
 
   function mostrar(i) {
     var S = estado.slides;
@@ -197,6 +286,7 @@
     var verCard = $("#ver-card");
     if (verCard) verCard.addEventListener("click", function () { abrirCard(); });
     if (s.descoberta) ligarDescoberta(el);
+    if (s.oferta) { ligarBotaoOferta(el); marcar("viu_oferta_historia"); }
     if (estado.i === S.length - 1) marcar("terminou_analise");
   }
 
@@ -305,16 +395,14 @@
       $("#baixar").href = url;
     }, "image/png");
     $("#preco").textContent = C.PRECO || "R$ 19,90";
-    var comprar = $("#comprar");
-    if (C.CHECKOUT_URL) { comprar.href = C.CHECKOUT_URL; comprar.textContent = "Quero o plano completo"; comprar.classList.remove("desligado"); }
-    else { comprar.removeAttribute("href"); comprar.textContent = "Em breve"; comprar.classList.add("desligado"); }
-    $("#ver-completo-exemplo").hidden = !estado.exemplo;
-    var r = estado.r, extra = Math.max(0, r.assinaturas.ativas - 1);
-    $("#oferta-gancho").textContent = r.assinaturas.ativas
-      ? "Você viu uma de " + r.assinaturas.ativas + ". Juntas, elas custam " + brl0(r.assinaturas.anual) + " por ano." + (extra ? " O plano completo mostra as outras " + extra + " e o que fazer com cada uma." : "")
-      : "Veja onde mais o dinheiro escapa e comece 2027 com um orçamento feito do seu ano de verdade.";
+    var of = ofertaCompleta(estado.r);
+    $("#oferta-titulo").textContent = of.titulo;
+    $("#oferta-corpo").innerHTML = of.corpo;
+    $("#oferta-argumento").textContent = of.argumento;
+    $("#oferta-botao").innerHTML = botaoOferta();
+    ligarBotaoOferta($("#oferta-botao"));
     ir("card");
-    if (localStorage.getItem("anoemreais_liberado") === "1" && !estado.exemplo) abrirCompleto();
+    if (liberado() && !estado.exemplo) abrirCompleto();
   }
 
   $("#compartilhar").addEventListener("click", function () {
@@ -327,14 +415,35 @@
     } else $("#baixar").click();
   });
   $("#baixar").addEventListener("click", function () { marcar("baixou_card"); });
-  $("#comprar").addEventListener("click", function () { marcar("clicou_comprar"); });
 
   // ---------------- completo ----------------
-  function abrirCompleto() {
+  function abrirCompleto(confirmado) {
     Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas });
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado neste aparelho.</p>');
     ir("completo");
+    if (!estado.exemplo) apagarGuardado();
   }
-  $("#ver-completo-exemplo").addEventListener("click", function () { marcar("viu_completo"); abrirCompleto(); });
+
+  // liberou (pagamento ou código): abre o plano com o que tiver à mão
+  function liberar(doPagamento) {
+    try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (e) {}
+    marcar(doPagamento ? "liberou_pagamento" : "liberou_completo");
+    if (estado.r && !estado.exemplo) return abrirCompleto(doPagamento);
+    var g = recuperarGuardado();
+    if (g) {
+      estado.exemplo = false; estado.lidos = g.lidos; estado.marcas = g.marcas || {};
+      try { estado.r = Nucleo.analisar(g.lidos); return abrirCompleto(doPagamento); } catch (e) {}
+    }
+    // pagou em outro aparelho (ou limpou o navegador): escolhe as faturas de novo e o plano abre direto
+    estado.exemplo = false;
+    ir("arquivo");
+    var av = $("#aviso-pago"); av.hidden = false;
+  }
+
+  // a outra aba (a do pagamento) liberou: esta abre o plano sozinha
+  window.addEventListener("storage", function (e) {
+    if (e.key === CHAVE_LIBERADO && e.newValue === "1" && estado.r && !estado.exemplo) abrirCompleto(true);
+  });
 
   function sha256(t) {
     return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) {
@@ -347,12 +456,19 @@
     if (!cod) return;
     sha256(cod).then(function (h) {
       if ((C.CODIGOS || []).indexOf(h) > -1) {
-        localStorage.setItem("anoemreais_liberado", "1");
         aviso.hidden = true;
-        marcar("liberou_completo");
-        if (estado.exemplo) { aviso.textContent = "Código certo! Agora solta o seu extrato pra ver o seu completo."; aviso.hidden = false; }
-        else abrirCompleto();
+        if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu plano."; aviso.hidden = false; }
+        else liberar(false);
       } else { aviso.textContent = "Esse código não bateu. Confere no e-mail da compra."; aviso.hidden = false; }
     });
   });
+
+  (function voltaDoPagamento() {
+    var m = (location.search + location.hash).match(/liberar=([A-Za-z0-9-]+)/);
+    if (!m) return;
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    sha256(m[1].trim().toUpperCase()).then(function (h) {
+      if ((C.CODIGOS || []).indexOf(h) > -1) liberar(true);
+    });
+  })();
 })();

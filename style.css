@@ -148,3 +148,27 @@ body.em-historia .rodape { display: none; }
 /* os botões dentro do slide ficam acima das faixas de toque; o resto do slide continua passando pro próximo */
 .slide .extra { position: relative; z-index: 4; pointer-events: none; }
 .slide .extra .acao, .slide .extra a, .slide .extra button { pointer-events: auto; }
+
+/* a oferta: no meio da história e na tela do card */
+.borrados { display: grid; gap: 7px; margin: 0 0 12px; }
+.borrados div { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 10px 12px; }
+.borrados i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.38), rgba(255,255,255,.16)); filter: blur(2.5px); }
+.borrados span { font-weight: 800; white-space: nowrap; color: #fff; font-size: 15px; }
+.borrados .mais { margin: 2px 0 0; color: var(--suave); font-size: 13px; }
+.slide .inclui { margin: 0 0 4px; color: rgba(255, 255, 255, 0.75); font-size: 15px; font-weight: 600; }
+.slide .extra .btn-grande { width: 100%; margin-top: 14px; background: var(--lima); color: #12101c; }
+.garantia { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--suave); }
+.slide .garantia { color: rgba(255, 255, 255, 0.6); }
+.itens-oferta { list-style: none; padding: 0 !important; margin: 14px 0 16px !important; display: grid; gap: 10px; }
+.itens-oferta li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; background: rgba(0, 0, 0, 0.22); border-radius: 14px; padding: 12px; margin: 0 !important; }
+.itens-oferta .ico { font-size: 20px; line-height: 1.2; }
+.itens-oferta b { display: block; color: var(--tinta); font-size: 15px; }
+.itens-oferta small { display: block; color: var(--suave); font-size: 13px; line-height: 1.35; }
+.itens-oferta strong { color: var(--lima); font-size: 14px; white-space: nowrap; }
+.itens-oferta .largura { grid-column: 1 / -1; }
+.itens-oferta .borrados { margin: 2px 0 0; }
+.itens-oferta .borrados div { padding: 7px 10px; }
+.itens-oferta .borrados span { font-size: 13px; }
+#oferta-botao .btn { width: 100%; }
+.confirmado { background: rgba(198, 244, 50, 0.14); border: 1px solid var(--lima); color: var(--lima); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 0 0 12px; }
+.ok-pago { background: rgba(198, 244, 50, 0.14); border: 1px solid var(--lima); color: var(--lima); border-radius: 12px; padding: 12px; font-weight: 700; line-height: 1.4; }

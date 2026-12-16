@@ -10,7 +10,7 @@
 <meta property="og:image" content="og.png">
 <meta name="theme-color" content="#0f0b1a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c6f432'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%230f0b1a'>R$</text></svg>">
-<link rel="stylesheet" href="style.css?v=202612151829">
+<link rel="stylesheet" href="style.css?v=202612161300">
 </head>
 <body>
 <main id="app">
@@ -48,6 +48,7 @@
       <span class="soltar-texto">Escolher os arquivos</span>
       <span class="soltar-sub">PDF, CSV ou OFX · pode escolher vários</span>
     </label>
+    <p class="ok-pago" id="aviso-pago" hidden>✓ Pagamento confirmado! Escolhe as faturas de novo e o seu plano abre direto no final.</p>
     <p class="erro" id="erro" hidden></p>
     <div class="selo selo-claro">🔒 Os arquivos são lidos no seu aparelho. Nada sobe pra servidor nenhum. Quer ter certeza? Depois que esta página abrir, liga o modo avião e escolhe o arquivo: funciona igual.</div>
   </section>
@@ -79,26 +80,20 @@
 
     <div class="oferta" id="oferta">
       <p class="kicker">RAIO-X DO CARTÃO · PLANO DE CORTE 2027</p>
-      <h2>Descubra tudo que ainda tá pingando no seu cartão</h2>
-      <p class="gancho" id="oferta-gancho"></p>
-      <ul>
-        <li><b>Cada cobrança que se repete</b>: você marca se ainda usa, vê quanto custa por ano e o caminho pra cancelar</li>
-        <li><b>Onde mais escapa</b>: juros, delivery, corridas, com quanto sobra se cortar um pouco</li>
-        <li><b>Orçamento de 2027</b> feito com o seu ano de verdade</li>
-        <li><b>A planilha</b> com todos os gastos do ano já separados por categoria</li>
-      </ul>
-      <p class="nota">Leva 5 minutos. Continua tudo no seu aparelho.</p>
+      <h2 id="oferta-titulo">Seu plano de 2027 tá pronto</h2>
+      <p class="nota">Já tá tudo calculado com a sua fatura. É só liberar:</p>
+      <div id="oferta-corpo"></div>
+      <p class="gancho" id="oferta-argumento"></p>
       <p class="preco"><span id="preco">R$ 19,90</span> · pagamento único</p>
-      <a class="btn btn-grande btn-oferta" id="comprar" target="_blank" rel="noopener">Quero o completo</a>
-      <button class="btn-link" id="ver-completo-exemplo" hidden>Ver o completo do exemplo</button>
+      <div id="oferta-botao"></div>
+      <p class="garantia">Pix ou cartão · 7 dias de garantia · depois do pagamento, o plano abre sozinho aqui</p>
       <details class="ja-paguei">
-        <summary>Já paguei, tenho o código</summary>
+        <summary>Pagou e não abriu? Usa o código do e-mail</summary>
         <form id="form-codigo">
           <input id="codigo" placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters">
           <button class="btn" type="submit">Liberar</button>
         </form>
         <p class="erro" id="erro-codigo" hidden></p>
-        <p class="nota">Pode pagar sem fechar esta página: o código chega na tela de confirmação e no seu e-mail.</p>
       </details>
     </div>
   </section>
@@ -108,10 +103,10 @@
 
 </main>
 <footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. Nenhum dado sai do seu aparelho.</footer>
-<script src="js/config.js?v=202612151829"></script>
-<script src="js/nucleo.js?v=202612151829"></script>
-<script src="js/completo.js?v=202612151829"></script>
-<script src="js/app.js?v=202612151829"></script>
-<script type="module" src="js/pdf.mjs?v=202612151829"></script>
+<script src="js/config.js?v=202612161300"></script>
+<script src="js/nucleo.js?v=202612161300"></script>
+<script src="js/completo.js?v=202612161300"></script>
+<script src="js/app.js?v=202612161300"></script>
+<script type="module" src="js/pdf.mjs?v=202612161300"></script>
 </body>
 </html>
