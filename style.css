@@ -360,3 +360,22 @@ body.com-folha { overflow: hidden; }
 /* postar um slide */
 .slide .partilhar { position: absolute; top: 24px; right: 18px; z-index: 4; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; border-radius: 999px; padding: 8px 13px; font: 800 13px var(--display); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .slide .partilhar:active { background: var(--lima); color: #09090f; }
+
+/* ============ o que é do plano fica com cadeado (o valor e as lojas nem entram na página) ============ */
+.rx-fechada { opacity: 0.78; }
+.rx-fechada .rx-e { filter: grayscale(1); }
+.rx-fechada .rx-m small { color: var(--suave); }
+.rx-fechada .rx-m i u { background: rgba(255, 255, 255, 0.28); }
+.rx-oculto { color: var(--suave); letter-spacing: 0.04em; filter: blur(0.6px); }
+.rx-tranca { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: rgba(124, 92, 255, 0.16); border: 1px dashed rgba(124, 92, 255, 0.6); display: grid; gap: 3px; }
+.rx-tranca b { font: 800 15px var(--display); }
+.rx-tranca span { font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.78); }
+.p-demo { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(212, 255, 58, 0.07); border: 1px solid rgba(212, 255, 58, 0.22); }
+.p-dest[data-p] { cursor: pointer; }
+div.p-loja-topo { cursor: default; }
+.p-tranca { margin-top: 12px; padding: 16px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, rgba(124, 92, 255, 0.26), rgba(255, 255, 255, 0.03)); border: 1px solid rgba(124, 92, 255, 0.5); }
+.p-tranca b { display: block; font: 800 16px var(--display); }
+.p-tranca small { display: block; margin: 6px 0 14px; font-size: 13px; line-height: 1.45; color: var(--suave); }
+.rx.rx-fechada { padding-top: 9px; padding-bottom: 9px; }
+.rx-fechada .rx-m i { display: none; }
+.rx-fechada .rx-e { width: 34px; height: 34px; font-size: 16px; }

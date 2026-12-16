@@ -527,7 +527,9 @@
     });
 
     var ultRef = faturas.length && faturas[faturas.length - 1].venc ? faturas[faturas.length - 1].venc.getFullYear() + "-" + (faturas[faturas.length - 1].venc.getMonth() + 1) : null;
-    var parc = { total: 0, n: 0, futuro: 0, abertas: 0, maior: null };
+    var parc = { total: 0, n: 0, futuro: 0, abertas: 0, maior: null, lista: [] };
+    // a última parcela cai na fatura de (vencimento da fatura lida + parcelas que faltam)
+    var baseParc = faturas.length && faturas[faturas.length - 1].venc ? faturas[faturas.length - 1].venc : ultimo;
     gastos.forEach(function (g) {
       if (!g.parcela) return;
       parc.total += g.valor; parc.n++;
@@ -539,8 +541,10 @@
       if (falta > 0 && falta < 48) {
         parc.futuro += falta * g.valor; parc.abertas++;
         if (!parc.maior || falta * g.valor > parc.maior.resta) parc.maior = { nome: g.lugar, resta: falta * g.valor, faltam: falta, valor: g.valor };
+        parc.lista.push({ nome: g.lugar, valor: g.valor, atual: +m[1], de: +m[2], faltam: falta, resta: falta * g.valor, acaba: new Date(baseParc.getFullYear(), baseParc.getMonth() + falta, 1) });
       }
     });
+    parc.lista.sort(function (a, b) { return b.resta - a.resta; });
 
     var r = {
       ano: ano, faturas: porFatura, parcelado: parc, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,

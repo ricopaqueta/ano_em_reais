@@ -190,9 +190,11 @@
     var top = r.categorias.filter(function (c) { return c.id !== "pix" && c.id !== "fatura" && c.id !== "outros"; });
     var naoId = r.categorias.filter(function (c) { return c.id === "outros"; })[0];
     var linhasRx = r.categorias.filter(function (c) { return c.id !== "outros" && c.id !== "fatura"; });
-    var visiveis = linhasRx.slice(0, naoId ? 5 : 6), menores = linhasRx.slice(visiveis.length);
+    var aberto = liberado() || estado.exemplo; // sem o plano: as 3 maiores de graça, o resto fica pro raio-x completo
+    var visiveis = linhasRx.slice(0, aberto ? (naoId ? 5 : 6) : 3), menores = linhasRx.slice(visiveis.length);
     if (visiveis.length) {
-      var maxRx = Math.max.apply(null, visiveis.concat(naoId ? [naoId] : []).map(function (c) { return c.total; }));
+      var maxRx = Math.max.apply(null, visiveis.concat(aberto && naoId ? [naoId] : []).map(function (c) { return c.total; }));
+      var fechadas = menores.concat(naoId ? [naoId] : []);
       var linhaRx = function (c) {
         var nomes = c.id === "assinaturas" && !liberado() && !estado.exemplo ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no plano de corte"
           : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
@@ -201,8 +203,12 @@
           '<div class="rx-v"><b>' + brl0(c.total) + "</b><small>" + (c.pct < 1 ? "<1" : Math.round(c.pct)) + "%</small></div></div>";
       };
       S.push({ cor: visiveis[0].cor, medio: true, kicker: "O RAIO-X " + (F.length === 1 ? "DA SUA FATURA" : "DOS SEUS GASTOS"), grande: "Pra onde foi cada real",
-        extra: '<div class="raiox">' + visiveis.map(linhaRx).join("") + (naoId ? linhaRx(naoId) : "") + "</div>" +
-          (menores.length ? '<p class="rx-mais">+ ' + menores.length + (menores.length > 1 ? " categorias menores" : " categoria menor") + ": " + brl0(menores.reduce(function (t, c) { return t + c.total; }, 0)) + "</p>" : "") });
+        extra: aberto
+          ? '<div class="raiox">' + visiveis.map(linhaRx).join("") + (naoId ? linhaRx(naoId) : "") + "</div>" +
+            (menores.length ? '<p class="rx-mais">+ ' + menores.length + (menores.length > 1 ? " categorias menores" : " categoria menor") + ": " + brl0(menores.reduce(function (t, c) { return t + c.total; }, 0)) + "</p>" : "")
+          : '<div class="raiox">' + visiveis.map(linhaRx).join("") + "</div>" +
+            (fechadas.length ? '<div class="rx-tranca"><b>🔒 Mais ' + fechadas.length + (fechadas.length > 1 ? " categorias" : " categoria") + " · " + brl0(fechadas.reduce(function (t, c) { return t + c.total; }, 0)) + "</b><span>" +
+              fechadas.slice(0, 4).map(function (c) { return esc(c.nome); }).join(", ") + (fechadas.length > 4 ? "…" : "") + ". Abre no raio-x completo, compra por compra.</span></div>" : "") });
     }
 
     // parcelas: quanto já chegou comprometido e quanto ainda vem
@@ -212,7 +218,7 @@
         texto: Math.round(pc.total / r.total * 100) + "% " + (F.length === 1 ? "dessa fatura" : "do que passou no cartão") + " são parcelas. Foram " + pc.n + " no período.",
         zoeira: "O você do passado mandou a conta. 🧾",
         extra: pc.futuro > 0 ? '<div class="descoberta"><span>Ainda vêm pela frente</span><b>' + brl0(pc.futuro) + "</b><span>em parcelas de " + pc.abertas + (pc.abertas > 1 ? " compras" : " compra") + " nas próximas faturas." +
-          (pc.maior ? " A maior: " + esc(pc.maior.nome) + ", faltam " + pc.maior.faltam + "× de " + brl(pc.maior.valor) + "." : "") + "</span></div>" : "" });
+          (aberto ? (pc.maior ? " A maior: " + esc(pc.maior.nome) + ", faltam " + pc.maior.faltam + "× de " + brl(pc.maior.valor) + "." : "") : " 🔒 Quais são e até quando cada uma vai: no raio-x completo.") + "</span></div>" : "" });
     }
 
     if (r.delivery.n >= 12) S.push({ cor: "#ff5a36", kicker: "DELIVERY", grande: r.delivery.n + " pedidos",
@@ -254,7 +260,7 @@
     if (ofertaSlide) S.push(ofertaSlide);
 
     S.push({ cor: r.perfil.cor, escuro: true, medio: r.perfil.titulo.length > 16, kicker: r.periodo.completo ? "SEU PERFIL DE " + r.ano : "SEU PERFIL DE GASTOS", grande: r.perfil.titulo, texto: r.perfil.frase,
-      extra: '<button class="btn btn-grande acao" id="ver-card">Ver o meu card</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra</button>' });
+      extra: '<button class="btn btn-grande acao" id="ver-card">Ver o meu card</button><button class="btn-fantasma acao" id="ver-painel">' + (aberto ? "Ver compra por compra" : "Abrir o meu raio-x") + "</button>" });
 
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
       texto: "Você mandou só o extrato da conta. O que foi no cartão aparece como \"pagamento de fatura\", sem detalhe. Manda também os PDFs das faturas do cartão que aí eu vejo tudo." });
@@ -290,26 +296,35 @@
   }
 
   function slideOferta(r) {
-    var outras = outrasCobrancas(r), eco = r.orcamento.economiaAno;
-    if (!outras.length && eco < 100) return null;
+    var outras = outrasCobrancas(r), eco = r.orcamento.economiaAno, pc = r.parcelado || {};
+    var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
     var grande, texto;
     if (outras.length) {
       grande = "+" + outras.length;
       texto = (r.periodo.meses < 3 ? (outras.length > 1 ? "assinaturas" : "assinatura") + " no seu cartão que eu ainda não te mostrei. Se cobram todo mês, dão "
         : (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: ") + brl0(soma(outras)) + " por ano.";
-    } else {
+    } else if (pc.futuro > 0) {
+      grande = brl0(pc.futuro);
+      texto = "ainda vêm em parcelas nas próximas faturas. No raio-x completo: quais são e até quando cada uma vai.";
+    } else if (eco >= 100) {
       grande = brl0(eco);
       texto = "é o que dá pra sobrar em 2027, com um plano feito do seu ano de verdade.";
+    } else {
+      grande = r.n + " compras";
+      texto = "abertas uma por uma no raio-x completo, em " + nCats + " categorias.";
     }
     return { cor: "#14102a", escuro: true, oferta: true, kicker: "SEU PLANO DE CORTE", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
-        '<p class="inclui">+ onde mais escapa, orçamento de 2027 e a planilha do ano</p>' + botaoOferta() +
+        '<p class="inclui">+ as ' + nCats + " categorias abertas compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", orçamento de 2027 e a planilha</p>" + botaoOferta() +
         '<p class="garantia">Pagamento único · 7 dias de garantia · abre na hora</p>' };
   }
 
   // a oferta da tela do card: tudo que o plano tem, com os números da pessoa
   function ofertaCompleta(r) {
-    var outras = outrasCobrancas(r), itens = [];
+    var outras = outrasCobrancas(r), itens = [], pc = r.parcelado || {};
+    var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
+    itens.push(["🔎", "Raio-x completo", "as " + nCats + " categorias abertas, compra por compra, e você corrige o que cair errado", r.n + " compras"]);
+    if (pc.futuro > 0) itens.push(["🧾", "Parcelas que ainda vêm", "quais são e até quando cada uma vai", brl0(pc.futuro)]);
     if (outras.length) itens.push(["🔁", (outras.length > 1 ? outras.length + " cobranças que se repetem" : "1 cobrança que se repete"), "nome, quanto custa e o caminho pra cancelar", brl0(soma(outras)) + "/ano", linhasBorradas(outras, 4)]);
     if (r.tarifas.total >= 30) itens.push(["🏦", "Juros, IOF e tarifas", "e como parar de pagar", brl0(r.tarifas.total) + "/ano"]);
     if (r.delivery.n >= 12) itens.push(["🛵", "Delivery", "um pedido a menos por semana", brl0(r.delivery.ticket * 52) + "/ano"]);
@@ -583,7 +598,7 @@
     setTimeout(function () { var o = $("#oferta"); window.scrollTo({ top: o.offsetTop - 16, behavior: "smooth" }); }, 60);
   }
   function abrirPainel(categoria) {
-    Painel.render($("#painel"), estado.r, { exemplo: estado.exemplo, liberado: liberado() || estado.exemplo, abrirCategoria: categoria,
+    Painel.render($("#painel"), estado.r, { exemplo: estado.exemplo, liberado: liberado() || estado.exemplo, abrirCategoria: categoria, preco: C.PRECO,
       aoPedirPlano: irProPlano, aoPedirFaturas: pedirMaisFaturas,
       aoAjustar: function (chave, para, nome) {
         estado.ajustes[chave] = para;
@@ -608,8 +623,9 @@
 
   // ---------------- completo ----------------
   function abrirCompleto(confirmado) {
-    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas });
-    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado neste aparelho.</p>');
+    montarHistoria(); // quem liberou vê a história e o raio-x sem cadeado
+    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, aoAbrirRaioX: function () { abrirPainel(); } });
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu raio-x completo e o plano tão liberados neste aparelho.</p>');
     ir("completo");
     if (!estado.exemplo) apagarGuardado();
   }

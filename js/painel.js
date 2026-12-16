@@ -43,8 +43,14 @@
     var titulo = F.length === 1 && F[0].mes ? "Fatura de " + F[0].mes : r.periodo.completo ? "Seu " + r.ano : F.length > 1 ? F.length + " faturas" : "Seus gastos";
     var periodo = (F.length && F[0].de && F[F.length - 1].ate ? dm(F[0].de) + " a " + dm(F[F.length - 1].ate) : dm(r.periodo.de) + " a " + dm(r.periodo.ate));
     var trancada = function (c) { return c.id === "assinaturas" && !o.liberado; };
+    // sem o plano: só as 3 maiores categorias abrem, e dentro delas só os 3 maiores lugares
+    var GRATIS = 3, livre = {};
+    ordenadas.slice(0, GRATIS).forEach(function (c) { livre[c.id] = true; });
+    var fechada = function (c) { return !o.liberado && !livre[c.id]; };
+    var preco = o.preco || "R$ 19,90";
 
     var h = '<header class="p-topo"><div class="marca">ano em reais</div>' + (o.exemplo ? '<span class="p-chip">exemplo</span>' : '<button class="p-chip" data-p="mais">+ faturas</button>') + "</header>";
+    if (o.exemplo) h += '<p class="nota p-demo">No exemplo tá tudo aberto, pra você ver o raio-x completo. Com a sua fatura, as 3 maiores categorias são grátis e o resto abre com o plano.</p>';
 
     // o resumo
     h += '<section class="p-hero"><div class="p-rosca">' + rosca(ordenadas, r.total) +
@@ -53,12 +59,12 @@
 
     // pra revisar: o que eu não reconheci vira tarefa de um toque, em vez de ficar escondido no fim da lista
     var semNome = cats.filter(function (c) { return c.id === "outros"; })[0];
-    if (semNome && semNome.n) h += '<button class="p-revisar" data-cat="outros"><span>❔</span><div><b>' + semNome.n + (semNome.n > 1 ? " compras pra você revisar" : " compra pra você revisar") + "</b><small>" + brl0(semNome.total) + " que eu não reconheci. Me diz o que é com um toque.</small></div><em>Revisar</em></button>";
+    if (semNome && semNome.n) h += '<button class="p-revisar" data-cat="outros"><span>❔</span><div><b>' + semNome.n + (semNome.n > 1 ? " compras pra você revisar" : " compra pra você revisar") + "</b><small>" + brl0(semNome.total) + (o.liberado ? " que eu não reconheci. Me diz o que é com um toque." : " que eu não reconheci. No raio-x completo você diz o que é com um toque.") + "</small></div><em>" + (o.liberado ? "Revisar" : "🔒 Liberar") + "</em></button>";
 
     // destaques (cada um é um cartão; novos entram aqui)
     var D = [];
     var pc = r.parcelado;
-    if (pc && pc.futuro > 0) D.push(["🧾", "Parcelas que ainda vêm", brl0(pc.futuro), pc.abertas + (pc.abertas > 1 ? " compras parceladas" : " compra parcelada")]);
+    if (pc && pc.futuro > 0) D.push(["🧾", "Parcelas que ainda vêm", brl0(pc.futuro), o.liberado ? pc.abertas + (pc.abertas > 1 ? " compras parceladas" : " compra parcelada") : "🔒 quais e até quando", "plano"]);
     if (r.assinaturas.ativas) D.push(["💧", "Pingando todo mês", brl0(r.assinaturas.mensal) + "/mês", r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura")]);
     if (r.maiorGasto) D.push(["🏔️", "Maior compra", brl0(r.maiorGasto.valor), r.maiorGasto.lugar]);
     if (r.transporte.n >= 4) D.push(["🚗", "Corridas de app", String(r.transporte.n), brl0(r.transporte.total) + " no total"]);
@@ -66,13 +72,18 @@
     D.push(["📅", "Dia de gastar", r.diaFavorito.charAt(0).toUpperCase() + r.diaFavorito.slice(1), "quando o cartão mais trabalha"]);
     if (r.tarifas.total >= 1) D.push(["🏦", "Juros, IOF e tarifas", brl(r.tarifas.total), "dinheiro que não virou nada"]);
     h += '<div class="p-destaques">' + D.map(function (d) {
-      return '<div class="p-dest"><span>' + d[0] + "</span><small>" + esc(d[1]) + "</small><b>" + esc(d[2]) + "</b><em>" + esc(d[3]) + "</em></div>";
+      return '<div class="p-dest"' + (d[4] ? ' data-p="' + d[4] + '"' : "") + "><span>" + d[0] + "</span><small>" + esc(d[1]) + "</small><b>" + esc(d[2]) + "</b><em>" + esc(d[3]) + "</em></div>";
     }).join("") + "</div>";
 
     // categorias
     var maxC = Math.max.apply(null, ordenadas.map(function (c) { return c.total; })) || 1;
-    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque.</p><div class="raiox">';
+    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">' + (o.liberado ? "Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque." : "As " + GRATIS + " maiores tão abertas: toca pra ver. As outras abrem no raio-x completo.") + '</p><div class="raiox">';
     ordenadas.forEach(function (c) {
+      if (fechada(c)) {
+        // o valor e as lojas nem entram na página: só o nome da categoria e o cadeado
+        h += '<button class="rx rx-fechada" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>🔒 abre no raio-x completo</small><i><u style=\"width:" + Math.max(8, Math.min(70, c.total / maxC * 100)) + '%"></u></i></div><div class="rx-v"><b class="rx-oculto">R$ •••</b></div></button>';
+        return;
+      }
       var nomes = trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no plano de corte"
         : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
       h += '<button class="rx" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
@@ -82,8 +93,8 @@
     h += "</div>";
 
     // o plano (pago)
-    h += '<h3 class="p-h">Seu plano</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>Plano de corte 2027</b><small>" +
-      (o.exemplo ? "Toca pra ver como fica o plano do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Cada cobrança que se repete, onde mais escapa, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
+    h += '<h3 class="p-h">Seu plano</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>Raio-x completo + plano de corte</b><small>" +
+      (o.exemplo ? "Toca pra ver como fica o plano do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Todas as categorias compra por compra, cada cobrança que se repete, as parcelas que ainda vêm, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
 
     h += '<div class="p-folha" id="p-folha" hidden><div class="p-folha-fundo" data-p="fechar"></div><div class="p-folha-corpo" id="p-folha-corpo"></div></div>';
     el.innerHTML = h;
@@ -95,7 +106,8 @@
     function abrir(id) {
       var c = cats.filter(function (x) { return x.id === id; })[0];
       if (!c) return;
-      if (trancada(c)) { if (o.aoPedirPlano) o.aoPedirPlano(); return; }
+      if (trancada(c) || fechada(c)) { if (o.aoPedirPlano) o.aoPedirPlano(); return; }
+      var soAmostra = !o.liberado;
       var lojas = {};
       r.gastos.filter(function (g) { return g.categoria === id; }).forEach(function (g) {
         var l = lojas[g.chave] = lojas[g.chave] || { chave: g.chave, nome: g.lugar, total: 0, itens: [] };
@@ -106,6 +118,11 @@
       if (id === "outros") x += '<p class="nota p-ajuda">Não reconheci esses nomes. Toca em um e me diz o que é: eu aprendo e não erro mais.</p>';
       x += '<div class="p-lojas">';
       lista.forEach(function (l, i) {
+        if (soAmostra) {
+          // amostra: os 3 maiores lugares, só com o total. O resto (e cada compra) não entra na página.
+          if (i < GRATIS) x += '<div class="p-loja"><div class="p-loja-topo">' + avatar(l.nome, c.cor) + "<div><b>" + esc(l.nome) + "</b><small>" + l.itens.length + (l.itens.length > 1 ? " compras" : " compra") + "</small></div><strong>" + brl0(l.total) + "</strong></div></div>";
+          return;
+        }
         l.itens.sort(function (a, b) { return b.data - a.data; });
         x += '<div class="p-loja" data-i="' + i + '"><button class="p-loja-topo">' + avatar(l.nome, c.cor) + "<div><b>" + esc(l.nome) + "</b><small>" + (l.itens.length > 1 ? l.itens.length + " compras" : dm(l.itens[0].data)) + "</small></div><strong>" + brl(l.total) + "</strong></button>" +
           '<div class="p-loja-mais" hidden>' + l.itens.map(function (g) {
@@ -117,12 +134,18 @@
             return '<button data-para="' + k + '">' + CATS[k].emoji + " " + esc(CATS[k].nome) + "</button>";
           }).join("") + "</div></div></div>";
       });
-      x += '</div><button class="btn btn-grande p-fechar" data-p="fechar">Fechar</button>';
+      x += "</div>";
+      if (soAmostra) {
+        var resto = Math.max(0, lista.length - GRATIS);
+        x += '<div class="p-tranca"><b>🔒 ' + (resto ? "Mais " + resto + (resto > 1 ? " lugares" : " lugar") + " e as " : "As ") + c.n + " compras, uma por uma</b><small>No raio-x completo você abre cada compra com data e parcela, e corrige a categoria do que caiu errado.</small>" +
+          '<button class="btn btn-grande" data-p="plano">Liberar tudo · ' + esc(preco) + "</button></div>" +
+          '<button class="btn-link" data-p="fechar">Fechar</button>';
+      } else x += '<button class="btn btn-grande p-fechar" data-p="fechar">Fechar</button>';
       corpo.innerHTML = x;
       corpo.scrollTop = 0;
       folha.hidden = false;
       document.body.classList.add("com-folha");
-      corpo.querySelectorAll(".p-loja").forEach(function (ljEl) {
+      corpo.querySelectorAll(".p-loja[data-i]").forEach(function (ljEl) {
         var l = lista[+ljEl.getAttribute("data-i")];
         ljEl.querySelector(".p-loja-topo").addEventListener("click", function () {
           var m = ljEl.querySelector(".p-loja-mais"); m.hidden = !m.hidden; ljEl.classList.toggle("aberta", !m.hidden);
@@ -139,7 +162,7 @@
       if (!p) return;
       var a = p.getAttribute("data-p");
       if (a === "fechar") fechar();
-      if (a === "plano" && o.aoPedirPlano) o.aoPedirPlano();
+      if (a === "plano" && o.aoPedirPlano) { fechar(); o.aoPedirPlano(); }
       if (a === "mais" && o.aoPedirFaturas) o.aoPedirFaturas();
     };
     if (o.abrirCategoria) abrir(o.abrirCategoria);

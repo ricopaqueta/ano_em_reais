@@ -19,9 +19,14 @@
 
     var h = "";
     h += '<button class="voltar" data-ir="card" aria-label="Voltar">←</button>';
-    if (opcoes.exemplo) h += '<p class="aviso-exemplo">Este é o completo de um ano inventado, pra você ver como fica. Com o seu extrato, aparecem os seus números.</p>';
+    if (opcoes.exemplo) h += '<p class="aviso-exemplo">Este é o plano de um ano inventado, pra você ver o que libera. Com a sua fatura, aparecem os seus números.</p>';
     h += '<p class="kicker">SEU PLANO DE CORTE</p>';
     h += "<h2>O que está pingando no seu cartão todo mês</h2>";
+
+    // 0. o raio-x completo (o painel com tudo aberto)
+    var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
+    h += '<div class="bloco"><p class="destaque" style="margin-top:0">🔎 <b>Raio-x completo liberado.</b> As ' + nCats + " categorias abertas, " + r.n + " compras uma por uma, e você corrige o que cair no lugar errado.</p>" +
+      '<button class="btn btn-grande" id="abrir-raiox">Abrir o raio-x completo</button></div>';
 
     // 1. cobranças que se repetem
     h += "<h3>COBRANÇAS QUE SE REPETEM</h3>";
@@ -44,6 +49,18 @@
     }
     if (paradas.length) {
       h += '<p class="nota" style="margin-top:12px">Pararam de cobrar no meio do ano: ' + paradas.map(function (a) { return esc(a.nome) + " (último em " + mesCurto(a.ultima) + ")"; }).join(", ") + ".</p>";
+    }
+
+    // 1b. parcelas que ainda vêm
+    var pc = r.parcelado || {};
+    if (pc.lista && pc.lista.length) {
+      h += "<h3>PARCELAS QUE AINDA VÊM</h3>";
+      h += '<p class="nota">' + brl0(pc.futuro) + " já comprometidos nas próximas faturas, em " + pc.lista.length + (pc.lista.length > 1 ? " compras" : " compra") + ". Antes de parcelar de novo, olha quando cada uma acaba.</p>";
+      h += '<div class="bloco"><table class="tabela"><tr><th>Compra</th><th class="num">Falta</th><th class="num">Última fatura</th></tr>';
+      pc.lista.forEach(function (p) {
+        h += "<tr><td><b>" + esc(p.nome) + '</b><br><small class="apagada">parcela ' + p.atual + " de " + p.de + " · " + brl(p.valor) + '/mês</small></td><td class="num">' + brl0(p.resta) + '<br><small class="apagada">' + p.faltam + '×</small></td><td class="num">' + mesCurto(p.acaba) + "/" + String(p.acaba.getFullYear()).slice(2) + "</td></tr>";
+      });
+      h += "</table></div>";
     }
 
     // 2. o resto que dá pra cortar
@@ -72,7 +89,9 @@
     // 4. planilha
     h += "<h3>A PLANILHA</h3>";
     h += '<div class="bloco"><p class="destaque" style="margin-top:0">Todos os ' + r.n + " gastos do ano, já separados por categoria. Abre no Excel e no Google Planilhas.</p>";
-    h += '<button class="btn btn-grande" id="baixar-planilha">Baixar a planilha</button></div>';
+    h += opcoes.exemplo
+      ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera o seu plano.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button></div>'
+      : '<button class="btn btn-grande" id="baixar-planilha">Baixar a planilha</button></div>';
     h += '<button class="btn-link" data-ir="card">Voltar pro meu card</button>';
 
     el.innerHTML = h;
@@ -105,7 +124,10 @@
       });
     });
 
-    el.querySelector("#baixar-planilha").addEventListener("click", function () { baixarPlanilha(r, marcas); });
+    var bp = el.querySelector("#baixar-planilha");
+    if (bp) bp.addEventListener("click", function () { baixarPlanilha(r, marcas); });
+    var rx = el.querySelector("#abrir-raiox");
+    if (rx) rx.addEventListener("click", function () { if (opcoes.aoAbrirRaioX) opcoes.aoAbrirRaioX(); });
   }
 
   function baixarPlanilha(r, marcas) {
