@@ -315,7 +315,7 @@ REELS.demo = {
   iniciar(dados) {
     G = dados;
     // a história agora abre com o raio-x, o chute e a assinatura achada; depois pula pro plano, perfil e card
-    TRECHOS = [[0.9, marco("revisar") + 2.6], [marco("slide:SEU PLANO") - 0.1, marco("oferta") - 0.1]];
+    TRECHOS = [[0.9, marco("revisar") + 2.6], [marco("slide:SEU PLANO") + 0.2, marco("oferta") - 0.1]];
     this.dur = TRECHOS.reduce((s, [a, b]) => s + b - a, 0);
     const pos = tf => { let ac = 0; for (const [a, b] of TRECHOS) { if (tf <= b) return ac + Math.max(0, tf - a); ac += b - a; } return ac; };
     LEGS = [
