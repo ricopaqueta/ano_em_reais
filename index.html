@@ -15,9 +15,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ano em Reais">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c6f432'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%230f0b1a'>R$</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d4ff3a'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2309090f'>R$</text></svg>">
 <link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612161830">
+<link rel="stylesheet" href="style.css?v=202612161930">
 </head>
 <body>
 <main id="app">
@@ -27,10 +27,16 @@
     <div class="marca">ano em reais</div>
     <p class="kicker">RETROSPECTIVA 2026</p>
     <h1>Pra onde foi o seu <em>dinheiro</em> em 2026?</h1>
-    <p class="sub">Solta a fatura do seu cartão, de qualquer banco, e vê o seu ano: quanto foi pro delivery, quanto o Uber levou, o mês mais caro e o que ainda tá pingando no seu cartão todo mês.</p>
-    <div class="selo">🔒 Seu extrato não sai do seu celular. A conta é feita aqui mesmo, nada é enviado.</div>
-    <button class="btn btn-grande" data-ir="arquivo">Ver o meu ano</button>
-    <button class="btn-link" data-exemplo>Ver um exemplo antes</button>
+    <p class="sub">Solta a fatura do cartão e vê na hora: pra onde foi cada real, quanto o delivery e o Uber levaram e o que tá pingando todo mês.</p>
+    <button class="btn btn-grande" data-ir="arquivo">Ver o meu, grátis</button>
+    <p class="sob-botao">Sem cadastro · fatura de qualquer banco</p>
+    <button class="previa" id="previa" data-exemplo aria-label="Ver um exemplo"></button>
+    <button class="btn-link" data-exemplo>Ver o exemplo completo</button>
+    <ul class="confia">
+      <li><b>A fatura não sai do seu celular</b>A conta é feita aqui no navegador. Nada é enviado pra servidor nenhum.</li>
+      <li><b>Sem senha de banco, sem cadastro</b>Você só escolhe o PDF que o banco já te manda por e-mail.</li>
+      <li><b>Dá pra conferir</b>Abre esta página, liga o modo avião e escolhe a fatura: funciona igual.</li>
+    </ul>
   </section>
 
   <!-- 2. o arquivo -->
@@ -57,7 +63,10 @@
     </label>
     <p class="ok-pago" id="aviso-pago" hidden>✓ Pagamento confirmado! Escolhe as faturas de novo e o seu plano abre direto no final.</p>
     <p class="erro" id="erro" hidden></p>
-    <div class="selo selo-claro">🔒 Os arquivos são lidos no seu aparelho. Nada sobe pra servidor nenhum. Quer ter certeza? Depois que esta página abrir, liga o modo avião e escolhe o arquivo: funciona igual.</div>
+    <ul class="confia">
+      <li><b>Os arquivos são lidos no seu aparelho</b>Nada sobe pra servidor nenhum.</li>
+      <li><b>Quer ter certeza?</b>Com esta página aberta, liga o modo avião e escolhe o arquivo: funciona igual.</li>
+    </ul>
   </section>
 
   <!-- 3. lendo -->
@@ -119,11 +128,11 @@
 </nav>
 <div class="toast" id="toast" hidden></div>
 <footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. Nenhum dado sai do seu aparelho.</footer>
-<script src="js/config.js?v=202612161830"></script>
-<script src="js/nucleo.js?v=202612161830"></script>
-<script src="js/painel.js?v=202612161830"></script>
-<script src="js/completo.js?v=202612161830"></script>
-<script src="js/app.js?v=202612161830"></script>
-<script type="module" src="js/pdf.mjs?v=202612161830"></script>
+<script src="js/config.js?v=202612161930"></script>
+<script src="js/nucleo.js?v=202612161930"></script>
+<script src="js/painel.js?v=202612161930"></script>
+<script src="js/completo.js?v=202612161930"></script>
+<script src="js/app.js?v=202612161930"></script>
+<script type="module" src="js/pdf.mjs?v=202612161930"></script>
 </body>
 </html>

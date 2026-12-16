@@ -11,6 +11,15 @@
   // rosca em SVG: um arco por categoria
   function rosca(cats, total) {
     var R = 80, C = 2 * Math.PI * R, pos = 0, arcos = "";
+    // as famílias ficam juntas na rosca (a maior primeiro), pra cor virar bloco e não confete
+    var peso = {};
+    cats.forEach(function (c) { peso[c.familia] = (peso[c.familia] || 0) + c.total; });
+    cats = cats.slice().sort(function (a, b) {
+      if (a.familia === b.familia) return b.total - a.total;
+      if (a.familia === "neutro") return 1;
+      if (b.familia === "neutro") return -1;
+      return peso[b.familia] - peso[a.familia];
+    });
     cats.forEach(function (c) {
       var t = c.total / total * C;
       if (t < 1.5) return;
@@ -41,6 +50,10 @@
     h += '<section class="p-hero"><div class="p-rosca">' + rosca(ordenadas, r.total) +
       '<div class="p-centro"><small>' + esc(titulo) + "</small><b>" + brl0(r.total) + "</b><small>" + r.n + " compras</small></div></div>" +
       '<p class="p-periodo">' + esc(periodo) + " · " + brl0(r.porDia) + " por dia</p></section>";
+
+    // pra revisar: o que eu não reconheci vira tarefa de um toque, em vez de ficar escondido no fim da lista
+    var semNome = cats.filter(function (c) { return c.id === "outros"; })[0];
+    if (semNome && semNome.n) h += '<button class="p-revisar" data-cat="outros"><span>❔</span><div><b>' + semNome.n + (semNome.n > 1 ? " compras pra você revisar" : " compra pra você revisar") + "</b><small>" + brl0(semNome.total) + " que eu não reconheci. Me diz o que é com um toque.</small></div><em>Revisar</em></button>";
 
     // destaques (cada um é um cartão; novos entram aqui)
     var D = [];
@@ -132,5 +145,17 @@
     if (o.abrirCategoria) abrir(o.abrirCategoria);
   }
 
-  window.Painel = { render: render };
+  // a prévia da capa: o mesmo desenho do painel, pequeno, com os dados que vierem (lá é o exemplo)
+  function previa(el, r) {
+    var cats = r.categorias.filter(function (c) { return c.id !== "fatura"; });
+    var maxC = cats[0] ? cats[0].total : 1;
+    el.innerHTML = '<div class="pv-topo"><i></i><span>exemplo</span></div><div class="p-rosca">' + rosca(cats, r.total) +
+      '<div class="p-centro"><small>Seu ' + r.ano + "</small><b>" + brl0(r.total) + "</b><small>" + r.n + " compras</small></div></div>" +
+      '<div class="raiox">' + cats.filter(function (c) { return c.id !== "outros"; }).slice(0, 3).map(function (c) {
+        return '<div class="rx"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + "</small>" +
+          '<i><u style="width:' + Math.max(4, c.total / maxC * 100) + "%;background:" + c.cor + '"></u></i></div><div class="rx-v"><b>' + brl0(c.total) + "</b><small>" + pct(c.pct) + "</small></div></div>";
+      }).join("") + "</div>";
+  }
+
+  window.Painel = { render: render, previa: previa };
 })();

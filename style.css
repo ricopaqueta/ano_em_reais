@@ -203,9 +203,6 @@ h1 em, h2 em, .grande em { font-family: var(--serif); font-style: italic; font-w
 @supports (background: color-mix(in srgb, red 50%, transparent)) {
   .slide::before { background: radial-gradient(85% 50% at 0% 8%, color-mix(in srgb, var(--c) 46%, transparent), transparent 70%), radial-gradient(75% 45% at 100% 100%, color-mix(in srgb, var(--c) 24%, transparent), transparent 72%); }
 }
-.slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px); background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(80% 60% at 50% 40%, #000, transparent); mask-image: radial-gradient(80% 60% at 50% 40%, #000, transparent); }
 .slide > * { position: relative; z-index: 1; }
 .slide .topo-slide { position: absolute; top: 30px; left: 26px; margin: 0; display: flex; align-items: center; gap: 8px; font: 800 14px var(--display); color: rgba(255, 255, 255, 0.85); letter-spacing: -0.01em; }
 .slide .topo-slide b { width: 22px; height: 22px; border-radius: 7px; font-size: 9.5px; }
@@ -327,3 +324,39 @@ body.com-folha { overflow: hidden; }
 .p-fechar { margin-top: 16px; }
 .btn-fantasma { display: block; width: 100%; margin-top: 10px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; border-radius: 18px; padding: 15px; font: 700 16px var(--display); cursor: pointer; }
 .slide .extra .btn-grande#ver-card { margin-top: 6px; }
+
+/* ============ depois do estudo das referências (Apple Card, Copilot, Nubank, Wrapped) ============ */
+/* capa: o produto aparece antes do pedido, um botão só, e a privacidade em lista */
+.tela-inicio .marca { margin-bottom: 4vh; }
+.tela-inicio .sub { font-size: 17px; margin-bottom: 20px; }
+.sob-botao { margin: 10px 0 0; text-align: center; color: var(--suave); font-size: 13.5px; }
+.previa { display: block; width: 100%; margin: 26px 0 0; padding: 14px 14px 0; text-align: left; color: inherit; font: inherit; cursor: pointer; position: relative; overflow: hidden; max-height: 392px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); border: 1px solid rgba(255, 255, 255, 0.12); border-bottom: 0; border-radius: 28px 28px 0 0; }
+.previa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, transparent, var(--fundo)); pointer-events: none; }
+.pv-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.pv-topo i { width: 44px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.18); }
+.pv-topo span { font: 700 11px var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--suave); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 9px; }
+.previa .p-rosca { width: 170px; margin: 0 auto 12px; }
+.previa .p-centro { text-align: center; }
+.previa .p-centro b { font-size: 23px; }
+.previa .p-centro small { font-size: 10.5px; }
+.previa .rx { pointer-events: none; }
+.tela-inicio .btn-link { margin-top: 2px; }
+.confia { list-style: none; margin: 18px 0 0; padding: 4px 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; }
+.confia li { position: relative; padding: 13px 0 13px 30px; font-size: 13.5px; line-height: 1.4; color: var(--suave); border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.confia li:first-child { border-top: 0; }
+.confia li::before { content: "✓"; position: absolute; left: 0; top: 13px; width: 20px; height: 20px; border-radius: 50%; background: var(--lima); color: #09090f; font: 900 12px var(--display); display: grid; place-items: center; }
+.confia li b { display: block; color: var(--tinta); font: 700 14.5px var(--display); margin-bottom: 1px; }
+
+/* painel: o que falta revisar vem primeiro */
+.p-revisar { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; text-align: left; color: inherit; font: inherit; cursor: pointer; margin-top: 18px; padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; }
+.p-revisar span { width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; font-size: 19px; }
+.p-revisar b { display: block; font: 800 15px var(--display); }
+.p-revisar small { display: block; color: var(--suave); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.p-revisar em { font: 800 13px var(--display); font-style: normal; color: #09090f; background: var(--lima); border-radius: 999px; padding: 8px 12px; }
+.p-revisar + .p-destaques { margin-top: 12px; }
+
+/* postar um slide */
+.slide .partilhar { position: absolute; top: 24px; right: 18px; z-index: 4; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; border-radius: 999px; padding: 8px 13px; font: 800 13px var(--display); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.slide .partilhar:active { background: var(--lima); color: #09090f; }

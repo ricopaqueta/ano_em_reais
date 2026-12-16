@@ -228,27 +228,30 @@
   }
 
   // ---------------- categorias ----------------
+  // Cores por família (comida, compras, diversão, transporte, serviços, saúde, viagem): poucas cores, cada uma um assunto.
+  // Categoria nova entra numa família que já existe e herda o tom.
   var CATEGORIAS = {
-    delivery: { nome: "Delivery", emoji: "🛵", cor: "#ff5a36", superfluo: true },
-    restaurantes: { nome: "Bares e restaurantes", emoji: "🍻", cor: "#ffb020", superfluo: true },
-    mercado: { nome: "Supermercado e feira", emoji: "🛒", cor: "#2ec27e", superfluo: false },
-    transporte: { nome: "Uber, 99 e transporte", emoji: "🚗", cor: "#3d5afe", superfluo: true },
-    carro: { nome: "Carro e estacionamento", emoji: "⛽", cor: "#5c6bc0", superfluo: false },
-    assinaturas: { nome: "Assinaturas", emoji: "📺", cor: "#a259ff", superfluo: true },
-    compras: { nome: "Lojas online", emoji: "🛍️", cor: "#ff4fa3", superfluo: true },
-    roupas: { nome: "Roupas e calçados", emoji: "👟", cor: "#ff8fab", superfluo: true },
-    casa: { nome: "Casa e eletrônicos", emoji: "🛋️", cor: "#ff9f43", superfluo: true },
-    digital: { nome: "Serviços online e anúncios", emoji: "💻", cor: "#4cc9f0", superfluo: false },
-    farmacia: { nome: "Saúde e beleza", emoji: "💊", cor: "#00b8d9", superfluo: false },
-    viagem: { nome: "Viagem", emoji: "✈️", cor: "#00a3a3", superfluo: true },
-    lazer: { nome: "Ingressos e lazer", emoji: "🎟️", cor: "#e86bff", superfluo: true },
-    apostas: { nome: "Apostas e loteria", emoji: "🎰", cor: "#d7263d", superfluo: true },
-    contas: { nome: "Contas e seguros", emoji: "🏠", cor: "#8d99ae", superfluo: false },
-    pix: { nome: "Pix e transferências", emoji: "💸", cor: "#06d6a0", superfluo: false },
-    tarifas: { nome: "Juros, IOF e tarifas", emoji: "🏦", cor: "#ef476f", superfluo: true },
-    fatura: { nome: "Fatura do cartão (sem detalhe)", emoji: "💳", cor: "#6c757d", superfluo: false },
-    outros: { nome: "Não identifiquei", emoji: "❔", cor: "#adb5bd", superfluo: false }
+    delivery: { nome: "Delivery", emoji: "🛵", familia: "comida", cor: "#ff7a2f", superfluo: true },
+    restaurantes: { nome: "Bares e restaurantes", emoji: "🍻", familia: "comida", cor: "#ff9d5c", superfluo: true },
+    mercado: { nome: "Supermercado e feira", emoji: "🛒", familia: "comida", cor: "#ffc08a", superfluo: false },
+    transporte: { nome: "Uber, 99 e transporte", emoji: "🚗", familia: "transporte", cor: "#3d8bff", superfluo: true },
+    carro: { nome: "Carro e estacionamento", emoji: "⛽", familia: "transporte", cor: "#86b6ff", superfluo: false },
+    assinaturas: { nome: "Assinaturas", emoji: "📺", familia: "diversao", cor: "#ff7ac0", superfluo: true },
+    compras: { nome: "Lojas online", emoji: "🛍️", familia: "compras", cor: "#ffc93c", superfluo: true },
+    roupas: { nome: "Roupas e calçados", emoji: "👟", familia: "compras", cor: "#ffdd7a", superfluo: true },
+    casa: { nome: "Casa e eletrônicos", emoji: "🛋️", familia: "compras", cor: "#e0a800", superfluo: true },
+    digital: { nome: "Serviços online e anúncios", emoji: "💻", familia: "servicos", cor: "#8b6cff", superfluo: false },
+    farmacia: { nome: "Saúde e beleza", emoji: "💊", familia: "saude", cor: "#ff5a5f", superfluo: false },
+    viagem: { nome: "Viagem", emoji: "✈️", familia: "viagem", cor: "#30d158", superfluo: true },
+    lazer: { nome: "Ingressos e lazer", emoji: "🎟️", familia: "diversao", cor: "#ff4fa3", superfluo: true },
+    apostas: { nome: "Apostas e loteria", emoji: "🎰", familia: "diversao", cor: "#d6336c", superfluo: true },
+    contas: { nome: "Contas e seguros", emoji: "🏠", familia: "servicos", cor: "#b39dff", superfluo: false },
+    pix: { nome: "Pix e transferências", emoji: "💸", familia: "servicos", cor: "#d3c6ff", superfluo: false },
+    tarifas: { nome: "Juros, IOF e tarifas", emoji: "🏦", familia: "servicos", cor: "#6d5bd0", superfluo: true },
+    fatura: { nome: "Fatura do cartão (sem detalhe)", emoji: "💳", familia: "neutro", cor: "#6c757d", superfluo: false },
+    outros: { nome: "Não identifiquei", emoji: "❔", familia: "neutro", cor: "#8e8e99", superfluo: false }
   };
+
 
   var REGRAS = [
     ["tarifas", /\biof\b|juros|encargo|multa|anuidade|tarifa|rotativo|\bmora\b/],
@@ -466,7 +469,7 @@
     var categorias = Object.keys(porCat).map(function (k) {
       var c = porCat[k], info = CATEGORIAS[k];
       var lj = Object.keys(c.lojas).map(function (x) { return c.lojas[x]; }).sort(function (a, b) { return b.total - a.total; });
-      return { id: k, nome: info.nome, emoji: info.emoji, cor: info.cor, superfluo: info.superfluo, total: c.total, n: c.n, pct: c.total / total * 100, lojas: lj.slice(0, 4), nLojas: lj.length };
+      return { id: k, nome: info.nome, emoji: info.emoji, familia: info.familia, cor: info.cor, superfluo: info.superfluo, total: c.total, n: c.n, pct: c.total / total * 100, lojas: lj.slice(0, 4), nLojas: lj.length };
     }).sort(function (a, b) { return b.total - a.total; });
 
     var mesesComGasto = porMes.map(function (m, i) { return m.total > 0 ? i : -1; }).filter(function (i) { return i >= 0; });

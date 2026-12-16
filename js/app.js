@@ -44,11 +44,16 @@
   });
 
   // ---------------- exemplo ----------------
-  document.querySelector("[data-exemplo]").addEventListener("click", function () {
-    estado.exemplo = true; estado.ajustes = {};
-    estado.lidos = Nucleo.exemplo();
-    comecar(analisar(estado.lidos));
+  document.querySelectorAll("[data-exemplo]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      estado.exemplo = true; estado.ajustes = {};
+      estado.lidos = Nucleo.exemplo();
+      marcar("abriu_exemplo");
+      comecar(analisar(estado.lidos));
+    });
   });
+  // a capa mostra o produto antes de pedir a fatura: é o painel de verdade, com o ano inventado do exemplo
+  try { if ($("#previa") && window.Painel) Painel.previa($("#previa"), Nucleo.analisar(Nucleo.exemplo())); } catch (e) {}
 
   // ---------------- arquivos ----------------
   var entrada = $("#entrada"), soltar = $("#soltar"), erro = $("#erro");
@@ -372,7 +377,7 @@
     el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "");
     el.style.setProperty("--c", s.oferta ? "#d4ff3a" : s.cor);
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
-    el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais</p>' + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + (estado.exemplo ? '<p class="selo-exemplo">EXEMPLO · ano inventado, não é a sua fatura</p>' : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
+    el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais</p>' + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + (estado.exemplo ? '<p class="selo-exemplo">EXEMPLO · ano inventado, não é a sua fatura</p>' : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "") +
       (estado.i < S.length - 1 ? '<p class="dica">toque pra continuar</p>' : "");
     document.querySelectorAll("#barras span").forEach(function (b, k) { b.className = k <= estado.i ? "feita" : ""; });
@@ -380,6 +385,11 @@
     if (verCard) verCard.addEventListener("click", function () { if (liberado() && !estado.exemplo) abrirCompleto(); else abrirCard(); });
     var verPainel = $("#ver-painel");
     if (verPainel) verPainel.addEventListener("click", function () { abrirPainel(); });
+    var post = $("#partilhar-slide");
+    if (post) post.addEventListener("click", function (e) {
+      e.stopPropagation(); marcar("compartilhou_slide");
+      desenharSlide(s, icone).toBlob(function (b) { compartilharImagem(b, "meu-cartao-em-reais.png", s.grande + ". " + convite()); }, "image/png");
+    });
     if (s.descoberta) ligarDescoberta(el);
     if (s.oferta) { ligarBotaoOferta(el); marcar("viu_oferta_historia"); }
     contar(el.querySelector(".grande"), s.grande);
@@ -429,29 +439,69 @@
     return linhas;
   }
 
-  // o card não leva valor em reais nem nome de loja: só porcentagem, contagem e perfil
-  function desenharCard() {
-    var r = estado.r, W = 1080, H = 1920;
+  var FONTE = '"Inter Tight", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  function caixa(ctx, x, y, w, h, raio) { if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); } else { ctx.beginPath(); ctx.rect(x, y, w, h); } }
+  function telaDeImagem(cor) {
+    var W = 1080, H = 1920, M = 90;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
-    var FONTE = '"Inter Tight", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
     var rgba = function (hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
     ctx.fillStyle = "#09090f"; ctx.fillRect(0, 0, W, H);
     var g1 = ctx.createRadialGradient(80, 120, 0, 80, 120, 1250);
-    g1.addColorStop(0, rgba(r.perfil.cor, 0.85)); g1.addColorStop(0.55, rgba(r.perfil.cor, 0.18)); g1.addColorStop(1, "rgba(9,9,15,0)");
+    g1.addColorStop(0, rgba(cor, 0.85)); g1.addColorStop(0.55, rgba(cor, 0.18)); g1.addColorStop(1, "rgba(9,9,15,0)");
     ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
     var g2 = ctx.createRadialGradient(W, H, 0, W, H, 1000);
-    g2.addColorStop(0, "rgba(124,92,255,0.5)"); g2.addColorStop(1, "rgba(9,9,15,0)");
+    g2.addColorStop(0, rgba(cor, 0.38)); g2.addColorStop(1, "rgba(9,9,15,0)");
     ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 2;
-    for (var gx = 0; gx <= W; gx += 120) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-    for (var gy = 0; gy <= H; gy += 120) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    ctx.fillStyle = "#d4ff3a"; caixa(ctx, M, 128, 76, 76, 22); ctx.fill();
+    ctx.fillStyle = "#09090f"; ctx.font = "900 32px " + FONTE; ctx.fillText("R$", M + 15, 178);
+    ctx.fillStyle = "#fff"; ctx.font = "800 44px " + FONTE; ctx.fillText("ano em reais", M + 98, 182);
+    ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "600 34px " + FONTE;
+    ctx.fillText("Descobre o seu, grátis:", M, H - 190);
+    ctx.fillStyle = "#d4ff3a"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 120);
+    ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 28px " + FONTE;
+    ctx.fillText(EH_PERFIL ? "link na bio · o extrato não sai do seu celular" : "o extrato não sai do seu celular", M, H - 70);
+    return { cv: cv, ctx: ctx, W: W, H: H, M: M };
+  }
+  function compartilharImagem(blob, nome, texto) {
+    var arq = new File([blob], nome, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) { navigator.share({ files: [arq], text: texto }).catch(function () {}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    aviso("Imagem baixada. É só postar nos stories.");
+  }
+  var convite = function () { return "Descobre o seu: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE); };
 
-    var M = 90, y = 190;
-    ctx.fillStyle = "#d4ff3a";
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(M, y - 62, 76, 76, 22); ctx.fill(); } else ctx.fillRect(M, y - 62, 76, 76);
-    ctx.fillStyle = "#09090f"; ctx.font = "900 32px " + FONTE; ctx.fillText("R$", M + 15, y - 12);
-    ctx.fillStyle = "#fff"; ctx.font = "800 44px " + FONTE; ctx.fillText("ano em reais", M + 98, y - 8);
+  // um slide vira imagem de stories: só o número e a frase. Slide com valor em reais ou nome de loja não entra.
+  var PARTILHAVEL = /DELIVERY|UBER|DIA DE GASTAR|MAIS CAR/;
+  function partilhavel(s) { return !estado.exemplo && PARTILHAVEL.test(s.kicker) && !/R\$/.test(s.grande); }
+  function desenharSlide(s, icone) {
+    var t = telaDeImagem(s.cor), ctx = t.ctx, W = t.W, M = t.M, y = 640;
+    if (icone) { ctx.fillStyle = "#fff"; ctx.font = '230px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; ctx.fillText(icone, W - M - 250, 520); }
+    ctx.font = "800 30px " + FONTE;
+    var lk = ctx.measureText(s.kicker).width;
+    ctx.fillStyle = "rgba(255,255,255,0.1)"; caixa(ctx, M, y, lk + 86, 68, 34); ctx.fill();
+    ctx.fillStyle = s.cor; ctx.beginPath(); ctx.arc(M + 34, y + 34, 10, 0, 6.3); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillText(s.kicker, M + 58, y + 45);
+    y += 110;
+    var tam = 200; ctx.font = "900 " + tam + "px " + FONTE;
+    var linhas = quebrar(ctx, s.grande, W - 2 * M);
+    while ((linhas.length > 2 || ctx.measureText(linhas[0]).width > W - 2 * M) && tam > 90) { tam -= 10; ctx.font = "900 " + tam + "px " + FONTE; linhas = quebrar(ctx, s.grande, W - 2 * M); }
+    ctx.fillStyle = "#fff";
+    linhas.forEach(function (l) { y += tam * 0.98; ctx.fillText(l, M, y); });
+    if (s.zoeira) {
+      y += 90; ctx.font = "700 46px " + FONTE;
+      var lz = quebrar(ctx, s.zoeira, W - 2 * M - 90), hz = lz.length * 62 + 64;
+      ctx.fillStyle = "rgba(255,255,255,0.08)"; caixa(ctx, M, y, W - 2 * M, hz, 30); ctx.fill();
+      ctx.fillStyle = s.cor; caixa(ctx, M, y, 10, hz, 5); ctx.fill();
+      ctx.fillStyle = "#fff";
+      lz.forEach(function (l, i) { ctx.fillText(l, M + 46, y + 78 + i * 62); });
+    }
+    return t.cv;
+  }
+
+  // o card não leva valor em reais nem nome de loja: só porcentagem, contagem e perfil
+  function desenharCard() {
+    var r = estado.r, t = telaDeImagem(r.perfil.cor), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 190;
     y += 110;
     ctx.fillStyle = "#d4ff3a"; ctx.font = "800 34px " + FONTE; ctx.fillText(r.periodo.completo ? "MEU " + r.ano + " EM REAIS" : "MEU CARTÃO EM REAIS", M, y);
     y += 20;
@@ -482,18 +532,13 @@
     fatos.forEach(function (f, i) {
       var yy = by + i * (bh + gap);
       ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 2;
-      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(M, yy, W - 2 * M, bh, 32); ctx.fill(); ctx.stroke(); } else ctx.fillRect(M, yy, W - 2 * M, bh);
+      caixa(ctx, M, yy, W - 2 * M, bh, 32); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#d4ff3a"; ctx.font = "900 66px " + FONTE; ctx.fillText(f[0], M + 40, yy + 89);
       var w = ctx.measureText(f[0]).width;
       ctx.fillStyle = "#fff"; ctx.font = "700 36px " + FONTE; ctx.fillText(f[1], M + 40 + w + 26, yy + 82);
     });
 
-    ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "600 34px " + FONTE;
-    ctx.fillText("Descobre o seu, grátis:", M, H - 190);
-    ctx.fillStyle = "#d4ff3a"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 120);
-    ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 28px " + FONTE;
-    ctx.fillText(EH_PERFIL ? "link na bio · o extrato não sai do seu celular" : "o extrato não sai do seu celular", M, H - 70);
-    return cv;
+    return t.cv;
   }
 
   var cardBlob = null;
@@ -518,11 +563,7 @@
   $("#compartilhar").addEventListener("click", function () {
     marcar("compartilhou");
     if (!cardBlob) return;
-    var arq = new File([cardBlob], "meu-ano-em-reais.png", { type: "image/png" });
-    var texto = "Meu " + estado.r.ano + " em reais. Descobre o seu: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE);
-    if (navigator.canShare && navigator.canShare({ files: [arq] })) {
-      navigator.share({ files: [arq], text: texto }).catch(function () {});
-    } else $("#baixar").click();
+    compartilharImagem(cardBlob, "meu-ano-em-reais.png", "Meu " + estado.r.ano + " em reais. " + convite());
   });
   $("#baixar").addEventListener("click", function () { marcar("baixou_card"); });
 
