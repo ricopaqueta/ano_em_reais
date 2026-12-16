@@ -173,3 +173,5 @@ body.em-historia .rodape { display: none; }
 .confirmado { background: rgba(198, 244, 50, 0.14); border: 1px solid var(--lima); color: var(--lima); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 0 0 12px; }
 .ok-pago { background: rgba(198, 244, 50, 0.14); border: 1px solid var(--lima); color: var(--lima); border-radius: 12px; padding: 12px; font-weight: 700; line-height: 1.4; }
 .slide .selo-exemplo { position: absolute; top: 28px; left: 12px; right: 12px; margin: 0; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #fff; background: rgba(16, 12, 28, 0.55); border-radius: 999px; padding: 7px 10px; z-index: 3; }
+.slide:not(.escuro) .inclui { color: #1d1530; }
+.ranking small { font-weight: 600; opacity: 0.7; font-size: 13px; }

@@ -84,6 +84,9 @@
     })).then(function (lidos) {
       lidos = lidos.filter(Boolean);
       if (!lidos.length) throw new Error(problemas[0] || "Não consegui ler esses arquivos.");
+      if (estado.acumular && estado.lidos && !estado.exemplo) lidos = estado.lidos.concat(lidos);
+      estado.acumular = false;
+      $("#aviso-pago").hidden = true;
       estado.exemplo = false;
       estado.lidos = lidos;
       marcar("subiu_extrato");
@@ -100,6 +103,7 @@
   function comecar(r) {
     estado.r = r; estado.marcas = {}; estado.i = 0;
     ir("lendo");
+    $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
     (function passo(t) {
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
@@ -136,9 +140,33 @@
   function montarHistoria() {
     var r = estado.r, S = [];
     var meses = Math.max(1, r.periodo.meses || 1);
-    var periodo = r.periodo.completo ? "em " + r.ano : "de " + Nucleo.MESES[r.periodo.de.getMonth()] + " a " + Nucleo.MESES[r.periodo.ate.getMonth()];
-    S.push({ cor: "#c6f432", kicker: "SEU " + r.ano + " EM REAIS", grande: brl0(r.total),
-      texto: "saíram da sua conta e do seu cartão " + periodo + ". Dá " + brl0(r.porDia) + " por dia.",
+    var F = r.faturas || [], curto = meses < 3;
+    var dm = function (d) { return d.getDate() + "/" + Nucleo.MESES[d.getMonth()].slice(0, 3); };
+    var periodo = r.periodo.completo ? "em " + r.ano
+      : F.length && F[0].de && F[F.length - 1].ate ? "de " + dm(F[0].de) + " a " + dm(F[F.length - 1].ate)
+      : "de " + Nucleo.MESES[r.periodo.de.getMonth()] + " a " + Nucleo.MESES[r.periodo.ate.getMonth()];
+
+    // primeiro: o que eu li, com o período de cada fatura e se bateu com o total do banco
+    if (F.length) {
+      var bateTudo = F.every(function (f) { return f.bate !== false; });
+      var nomeF = function (f) { return f.mes ? "Fatura de " + f.mes : "Fatura"; };
+      var maisFaturas = curto ? '<p class="inclui">Com ' + (F.length > 1 ? F.length + " faturas" : "uma fatura só") + " eu te mostro esse período. Pra ver o ano todo e o que se repete todo mês, junta mais faturas.</p>" +
+        '<button class="btn acao" data-mais-faturas>+ Adicionar mais faturas</button>' : "";
+      S.push({ cor: "#f6f2ff", kicker: "CONFERI " + (F.length > 1 ? "SUAS FATURAS" : "SUA FATURA"),
+        grande: F.length > 1 ? F.length + " faturas" : nomeF(F[0]),
+        texto: F.length > 1 ? "Do cartão, " + periodo + "." : "Do cartão, com as compras " + periodo + (F[0].total != null ? ": " + brl(F[0].total) : "") + ".",
+        zoeira: bateTudo ? "✓ Bate com o total que o banco cobrou." : "O total ficou um pouco diferente do que o banco cobrou. Pode ser juros ou ajuste que não entra como compra.",
+        extra: (F.length > 1 ? '<ol class="ranking">' + F.map(function (f) {
+          return "<li><span>" + esc(nomeF(f)) + (f.de && f.ate ? " <small>(" + dm(f.de) + " a " + dm(f.ate) + ")</small>" : "") + "</span><span>" + (f.total != null ? brl0(f.total) : brl0(f.soma)) + (f.bate === false ? "" : " ✓") + "</span></li>";
+        }).join("") + "</ol>" : "") + maisFaturas });
+    }
+
+    var temConta = r.gastos.some(function (g) { return g.origem === "conta"; });
+    var kickerTotal = r.periodo.completo ? "SEU " + r.ano + " EM REAIS" : F.length === 1 && F[0].mes ? "SUA FATURA DE " + F[0].mes.toUpperCase() : "SEUS ÚLTIMOS " + meses + " MESES";
+    // uma fatura que bateu com o banco: mostra o mesmo número do banco, com centavos
+    var totalBanco = F.length && F.every(function (f) { return f.bate && f.total != null; }) ? F.reduce(function (t, f) { return t + f.total; }, 0) : null;
+    S.push({ cor: "#c6f432", kicker: kickerTotal, grande: totalBanco !== null && F.length === 1 ? brl(totalBanco) : brl0(totalBanco !== null ? totalBanco : r.total),
+      texto: (temConta ? "saíram da sua conta e do seu cartão " : "passaram no seu cartão ") + periodo + ". Dá " + brl0(r.porDia) + " por dia.",
       zoeira: r.porDia >= 100 ? "É um jantar fora por dia. Todo santo dia. 🍝" : r.porDia >= 50 ? "Um rodízio por dia, mais ou menos. 🍣" : "Até que tá tranquilo. Até." });
 
     var top = r.categorias.filter(function (c) { return c.id !== "pix" && c.id !== "fatura" && c.id !== "outros"; });
@@ -150,14 +178,17 @@
       texto: "Dá " + r.delivery.porSemana.toFixed(1).replace(".", ",") + " por semana. No total, " + brl0(r.delivery.total) + " de comida chegando na porta.",
       zoeira: r.delivery.porSemana >= 4 ? "Já pensou em aprender a fritar um ovo? 🍳" : r.delivery.porSemana >= 2 ? "O motoboy já sabe o caminho de cor. 🛵" : "Delivery de fim de semana. Respeito." });
     if (r.transporte.n >= 12) S.push({ cor: "#3d5afe", escuro: true, kicker: "UBER, 99 E CIA", grande: r.transporte.n + " corridas",
-      texto: brl0(r.transporte.total) + " rodando de carro de aplicativo. Dá " + brl0(r.transporte.total / meses) + " por mês.",
+      texto: brl0(r.transporte.total) + " rodando de carro de aplicativo. " + (meses > 1 ? "Dá " + brl0(r.transporte.total / meses) + " por mês." : "Dá " + r.transporte.porSemana.toFixed(1).replace(".", ",") + " corridas por semana."),
       zoeira: r.transporte.total / meses >= 500 ? "É parcela de carro, só que sem o carro. 🚗💸" : r.transporte.porSemana >= 3 ? "Tá gastando muito com Uber, hein? O motorista já te chama de chefe. 👀" : "Corrida de vez em quando, sem drama." });
 
     if (r.topLojas.length >= 3) S.push({ cor: "#ffb020", kicker: "OS LUGARES QUE MAIS TE VIRAM", grande: "Top 5",
       zoeira: "Se tivesse cartão fidelidade, já tinha ganhado brinde. 🎁", extra: '<ol class="ranking">' + r.topLojas.map(function (l) { return "<li><span>" + esc(l.nome) + "</span><span>" + l.n + "×</span></li>"; }).join("") + "</ol>" });
 
     var max = Math.max.apply(null, r.porMes.map(function (m) { return m.total; })) || 1;
-    S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele.", zoeira: zoeiraMes(r.mesMaisCaro.mes),
+    if (F.length >= 2) {
+      var fm = F.filter(function (f) { return f.mes; }).sort(function (a, b) { return b.gastos - a.gastos; })[0];
+      if (fm) S.push({ cor: "#ff4fa3", kicker: "A FATURA MAIS CARA", grande: fm.mes, texto: brl0(fm.gastos) + " só nela.", zoeira: zoeiraMes(fm.mes) });
+    } else if (!F.length && meses >= 2) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele.", zoeira: zoeiraMes(r.mesMaisCaro.mes),
       extra: '<div class="meses">' + r.porMes.map(function (m) { return '<div class="' + (m.mes === r.mesMaisCaro.mes ? "top" : "") + '" style="height:' + Math.max(3, m.total / max * 100) + '%"><i>' + m.mes[0].toUpperCase() + "</i></div>"; }).join("") + "</div>" });
 
     S.push({ cor: "#00b8d9", kicker: "SEU DIA DE GASTAR", grande: r.diaFavorito, texto: "É " + PLURAL[r.diaFavorito] + " que o cartão mais trabalha.", zoeira: zoeiraDia(r.diaFavorito) });
@@ -169,7 +200,9 @@
     var d = r.assinaturas.descoberta;
     if (d) {
       S.push({ cor: "#a259ff", escuro: true, kicker: "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
-        texto: r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
+        texto: curto
+          ? r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura") + " no seu cartão. Se cobram todo mês, dão isso no ano. A que mais pesa:"
+          : r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
         extra: '<div class="descoberta"><b>' + esc(d.nome) + "</b><span>" + brl(d.mensal) + " por mês = <strong>" + brl0(d.anual) + " por ano</strong></span>" +
           '<p class="pergunta">Você ainda usa?</p><div class="escolha acao"><button data-d="uso">Ainda uso</button><button data-d="revisar">Quero revisar</button></div>' +
           '<p class="resposta" hidden></p></div>', descoberta: true });
@@ -221,7 +254,8 @@
     var grande, texto;
     if (outras.length) {
       grande = "+" + outras.length;
-      texto = (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: " + brl0(soma(outras)) + " por ano.";
+      texto = (r.periodo.meses < 3 ? (outras.length > 1 ? "assinaturas" : "assinatura") + " no seu cartão que eu ainda não te mostrei. Se cobram todo mês, dão "
+        : (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: ") + brl0(soma(outras)) + " por ano.";
     } else {
       grande = brl0(eco);
       texto = "é o que dá pra sobrar em 2027, com um plano feito do seu ano de verdade.";
@@ -267,7 +301,10 @@
     try {
       var j = JSON.parse(localStorage.getItem(CHAVE_DADOS) || "null");
       if (!j || !j.lidos) return null;
-      j.lidos.forEach(function (a) { a.lancamentos.forEach(function (l) { l.data = new Date(l.data); }); });
+      j.lidos.forEach(function (a) {
+        a.lancamentos.forEach(function (l) { l.data = new Date(l.data); });
+        if (a.fatura) ["venc", "de", "ate"].forEach(function (k) { if (a.fatura[k]) a.fatura[k] = new Date(a.fatura[k]); });
+      });
       return j;
     } catch (e) { return null; }
   }
@@ -287,6 +324,11 @@
     if (verCard) verCard.addEventListener("click", function () { abrirCard(); });
     if (s.descoberta) ligarDescoberta(el);
     if (s.oferta) { ligarBotaoOferta(el); marcar("viu_oferta_historia"); }
+    var mais = el.querySelector("[data-mais-faturas]");
+    if (mais) mais.addEventListener("click", function (e) {
+      e.stopPropagation(); estado.acumular = true; marcar("mais_faturas"); ir("arquivo");
+      var av = $("#aviso-pago"); av.textContent = "Escolhe as outras faturas. A que você já mandou continua aqui."; av.hidden = false;
+    });
     if (estado.i === S.length - 1) marcar("terminou_analise");
   }
 

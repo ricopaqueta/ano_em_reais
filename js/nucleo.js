@@ -150,6 +150,30 @@
     });
     var refD = ref ? ref.d : new Date();
 
+    // período da fatura ("27 OUT a 26 NOV", "27/10 a 26/11") e o total que o banco informa
+    var reDM = "(\\d{1,2})\\s*(?:/\\s*(\\d{1,2})|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?)";
+    var rePer = new RegExp(reDM + "(?:\\s*/?\\s*20\\d{2})?\\s+(?:a|ate|-)\\s+" + reDM, "i");
+    var de = null, ate = null, totaisCand = [];
+    linhas.forEach(function (l) {
+      var n = normalizar(l);
+      if (!de && /periodo|transacoes de|lancamentos de|compras de|movimentacoes de/.test(n)) {
+        var p = n.match(rePer);
+        if (p) {
+          var m1 = p[2] ? +p[2] - 1 : MES_PDF[p[3].slice(0, 3)], m2 = p[5] ? +p[5] - 1 : MES_PDF[p[6].slice(0, 3)];
+          if (m1 >= 0 && m1 <= 11 && m2 >= 0 && m2 <= 11) {
+            var a2 = refD.getFullYear() - (m2 > refD.getMonth() ? 1 : 0);
+            ate = new Date(a2, m2, +p[4]);
+            de = new Date(a2 - (m1 > m2 ? 1 : 0), m1, +p[1]);
+          }
+        }
+      }
+      if (/^(total a pagar|total da fatura|total desta fatura|valor total da fatura|valor da fatura|total da sua fatura|fatura no valor de)/.test(n)) {
+        (l.match(new RegExp(RE_DINHEIRO, "g")) || []).forEach(function (v) { totaisCand.push(lerValor(v)); });
+      }
+    });
+    var vencD = ref && ref.venc ? ref.d : null;
+    var refMes = vencD ? vencD.getFullYear() + "-" + (vencD.getMonth() + 1) : null;
+
     var reData = new RegExp("(?:^|\\s)(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{4}|\\d{2}))?|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?(?:\\s+(20\\d{2}))?)(?=\\s)", "gi");
     var reFim = new RegExp("(-)?\\s*(?:R\\$)?\\s*(-)?\\s*(" + RE_DINHEIRO + ")\\s*(-|D|C)?$", "i");
     var lanc = [], futuro = false;
@@ -175,7 +199,7 @@
       var valor = lerValor(v[3]);
       if (!(valor > 0 && valor < 1e6)) return;
       if (v[1] || v[2] || v[4] === "-" || /^c$/i.test(v[4] || "")) valor = -valor;
-      lanc.push({ data: new Date(ano, mes, dia), desc: desc, valor: valor });
+      lanc.push({ data: new Date(ano, mes, dia), desc: desc, valor: valor, ref: refMes });
     }
 
     linhas.forEach(function (l) {
@@ -196,7 +220,11 @@
       }
     });
     if (!lanc.length) throw new Error("Não achei as compras dentro de " + nome + ". Precisa ser o PDF da fatura do cartão (se for foto ou print, não dá pra ler).");
-    return { tipo: "cartao", lancamentos: lanc };
+    var soma = lanc.reduce(function (t, x) { return especial(x.desc, "cartao") === "ignorar" ? t : t + x.valor; }, 0);
+    // a fatura tem vários "total a pagar" (parcelamento, simulações): fica o que mais se aproxima das compras lidas
+    var totalInf = totaisCand.length ? totaisCand.reduce(function (a, b) { return Math.abs(b - soma) < Math.abs(a - soma) ? b : a; }) : null;
+    return { tipo: "cartao", lancamentos: lanc,
+      fatura: { venc: vencD, de: de, ate: ate, total: totalInf, soma: Math.round(soma * 100) / 100 } };
   }
 
   // ---------------- categorias ----------------
@@ -221,18 +249,18 @@
 
   var REGRAS = [
     ["tarifas", /\biof\b|juros|encargo|multa|anuidade|tarifa|rotativo|\bmora\b/],
-    ["assinaturas", /netflix|spotify|amazon ?prime|amazonprime|prime ?video|disney|star\+|hbo ?max|max\.com|globoplay|youtube ?premium|google ?youtube|youtubepremium|apple\.com|apple com bill|icloud|google ?one|google storage|deezer|paramount|crunchyroll|openai|chatgpt|claude\.ai|anthropic|canva|adobe|microsoft|xbox|game ?pass|playstation|nintendo|tinder|bumble|smart ?fit|gympass|wellhub|totalpass|kindle|audible|duolingo|ubook|skeelo|tidal|telecine|premiere|dazn|mubi|apple music/],
+    ["assinaturas", /netflix|spotify|amazon ?prime|amazonprime|prime ?video|disney|star\+|hbo ?max|max\.com|globoplay|youtube ?premium|google ?youtube|youtubepremium|apple\.com|apple com bill|icloud|google ?\*? ?one|google storage|amazon ad free|deezer|paramount|crunchyroll|openai|chatgpt|claude\.ai|anthropic|canva|adobe|microsoft|xbox|game ?pass|playstation|nintendo|tinder|bumble|smart ?fit|gympass|wellhub|totalpass|kindle|audible|duolingo|ubook|skeelo|tidal|telecine|premiere|dazn|mubi|apple music/],
     ["apostas", /betano|bet365|blaze|esportes ?da ?sorte|superbet|estrelabet|pixbet|sportingbet|betfair|novibet|\bkto\b|f12 ?bet|mcgames|apostas|\bbet\b|betnacional|vaidebet|br4bet|loteria|lotofacil|mega ?sena|esporte ?bet|bet ?da ?sorte|\bbets?\b/],
     ["delivery", /ifood|ifd\*|\bifd\b|rappi|ze ?delivery|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery/],
-    ["transporte", /\buber\b|uber\*|uber trip|ubertrip|99 ?app|99 tecnologia|99\*|99 ?pop|99 ?taxi|cabify|indrive|in drive|\btaxi\b|\bmetro\b|bilhete unico|sptrans|riocard|\bjae\b|cptm|onibus/],
-    ["carro", /posto|combustiv|\bshell\b|ipiranga|petrobras|br mania|gasolina|estacionamento|estapar|sem parar|conectcar|veloe|pedagio|autopass|zul\+|zul digital/],
+    ["transporte", /uberrides|\buber\b|uber\*|uber trip|ubertrip|99 ?app|99 tecnologia|99\*|99 ?pop|99 ?taxi|cabify|indrive|in drive|\btaxi\b|\bmetro\b|bilhete unico|sptrans|riocard|\bjae\b|cptm|onibus/],
+    ["carro", /garagem|estacionamento|estapar|posto|combustiv|\bshell\b|ipiranga|petrobras|br mania|gasolina|estacionamento|estapar|sem parar|conectcar|veloe|pedagio|autopass|zul\+|zul digital/],
     ["mercado", /supermerc|mercado(?! ?livre| ?pago|livre|pago)|atacad|assai|carrefour|pao de acucar|\bextra\b|hortifruti|\boba\b|sonda|zaffari|savegnago|st marche|mambo|condor|angeloni|bretas|guanabara|prezunic|sacolao|\bfeira\b|acougue|minuto pa|\bdia\b|oxxo|hirota|swift/],
     ["restaurantes", /restaurante|lanchonete|padaria|panificadora|pizza|burger|burguer|mcdonald|mc donald|burger king|\bbk\b|outback|coco bambu|starbucks|\bcafe|cafeteria|sushi|churrasc|chopp|chope|choperia|boteco|\bbar\b|habib|spoleto|giraffas|subway|madero|cervejaria|\bpub\b|lanches|acai|sorvet|doceria|confeitaria|pastel|esfiha|temaki|bobs|\bkfc\b|popeyes|china in box|outback|paris 6|cantina|grill|petiscaria/],
-    ["compras", /mercado ?livre|mercadolivre|shopee|amazon|amzn|shein|aliexpress|magalu|magazine luiza|americanas|casas bahia|temu|netshoes|kabum|centauro|renner|riachuelo|\bc ?& ?a\b|zara|hering|pernambucanas|leroy|decathlon|nike|adidas|sephora|boticario|natura|o boticario|ikea|tok ?& ?stok|havaianas/],
-    ["farmacia", /drogasil|droga ?raia|drogaria|farmac|pague menos|panvel|drogasao|venancio|nissei|drogal/],
+    ["compras", /inditex|zara|renner|riachuelo|fisia|nike|centauro|netshoes|pichau|kabum|terabyte|ortobom|emma ?sleep|lentes ?plus|minimalclub|moda mundial|hnt loja|\bpecas\b|mercado ?livre|mercadolivre|shopee|amazon|amzn|shein|aliexpress|magalu|magazine luiza|americanas|casas bahia|temu|netshoes|kabum|centauro|renner|riachuelo|\bc ?& ?a\b|zara|hering|pernambucanas|leroy|decathlon|nike|adidas|sephora|boticario|natura|o boticario|ikea|tok ?& ?stok|havaianas/],
+    ["farmacia", /\bfarma\b|drogasil|droga ?raia|drogaria|farmac|pague menos|panvel|drogasao|venancio|nissei|drogal/],
     ["viagem", /latam|\bgol\b|azul linhas|voeazul|booking|airbnb|decolar|123 ?milhas|hotel|hoteis|hurb|maxmilhas|rodoviaria|buser|clickbus|pousada/],
-    ["lazer", /cinema|cinemark|kinoplex|ingresso|sympla|eventim|ticketmaster|steam|epic games|riot|blizzard|playstation store|google play|parque|teatro|museu|show/],
-    ["contas", /boleto|enel|cemig|copel|\blight\b|sabesp|cedae|comgas|naturgy|energia|\bvivo\b|\btim\b|\bclaro\b|\boi\b|net servicos|condominio|aluguel|iptu|ipva|detran|\bdarf\b|\bdas\b|seguro|internet|telefonica/],
+    ["lazer", /ticketm|tkt360|zig ?tickets?|cinema|cinemark|kinoplex|ingresso|sympla|eventim|ticketmaster|steam|epic games|riot|blizzard|playstation store|google play|parque|teatro|museu|show/],
+    ["contas", /allianz|seguros?\b|boleto|enel|cemig|copel|\blight\b|sabesp|cedae|comgas|naturgy|energia|\bvivo\b|\btim\b|\bclaro\b|\boi\b|net servicos|condominio|aluguel|iptu|ipva|detran|\bdarf\b|\bdas\b|seguro|internet|telefonica/],
     ["pix", /enviada pelo pix|pix enviado|transferencia enviada|ted enviada|doc enviado|transferencia pix|pix -/]
   ];
 
@@ -262,7 +290,7 @@
       .replace(/\s*-\s*[•*.\d\-]{6,}.*$/, "");
     s = s.split(" - ")[0];
     s = s.replace(/^(ifd|ifood|pg|pag|mp|ec|dl|ppro|pp|ebn|htm|paypal|zp|sumup|pagseguro|pagbank)\s*\*\s*/i, "")
-      .replace(/\*/g, " ").replace(/\d{3,}/g, " ").replace(/\s+/g, " ").trim();
+      .replace(/\*/g, " ").replace(/\d{3,}/g, " ").replace(/\s+help\.u.*$/i, "").replace(/\s+/g, " ").trim();
     s = s.split(" ").filter(function (w, i, a) { return i === 0 || w.toLowerCase() !== a[i - 1].toLowerCase(); }).join(" ");
     return capitalizar(s).slice(0, 40) || "?";
   }
@@ -280,7 +308,7 @@
     ["Globoplay", /globoplay/, "https://minhaconta.globo.com"],
     ["YouTube Premium", /youtube/, "https://www.youtube.com/paid_memberships"],
     ["Apple (iCloud, Music, apps)", /apple|icloud/, "https://apps.apple.com/account/subscriptions"],
-    ["Google One", /google ?one|google storage/, "https://one.google.com/storage/management"],
+    ["Google One", /google ?\*? ?one|google storage/, "https://one.google.com/storage/management"],
     ["Deezer", /deezer/, "https://www.deezer.com/account/subscription"],
     ["Paramount+", /paramount/, "https://www.paramountplus.com/account/"],
     ["Crunchyroll", /crunchyroll/, "https://www.crunchyroll.com/account/membership"],
@@ -319,14 +347,25 @@
   function analisar(arquivos) {
     var temCartao = arquivos.some(function (a) { return a.tipo === "cartao"; });
     var todos = [], vistos = {};
+    var faturas = [], faturaVista = {};
     arquivos.forEach(function (a) {
+      // duas compras iguais no mesmo dia (dois metrôs, por exemplo) contam as duas; o mesmo arquivo subido duas vezes, não
+      var nesteArquivo = {};
       a.lancamentos.forEach(function (l) {
-        var id = a.tipo + "|" + l.data.toISOString().slice(0, 10) + "|" + l.desc + "|" + l.valor.toFixed(2);
-        if (vistos[id]) return; // o mesmo arquivo subido duas vezes
+        var base = a.tipo + "|" + l.data.toISOString().slice(0, 10) + "|" + l.desc + "|" + l.valor.toFixed(2);
+        var k = nesteArquivo[base] = (nesteArquivo[base] || 0) + 1;
+        var id = base + "#" + k;
+        if (vistos[id]) return;
         vistos[id] = 1;
-        todos.push({ data: l.data, desc: l.desc, valor: l.valor, origem: a.tipo });
+        todos.push({ data: l.data, desc: l.desc, valor: l.valor, origem: a.tipo, ref: l.ref || null });
       });
+      var f = a.fatura;
+      if (f && (f.venc || f.de)) {
+        var chaveF = f.venc ? f.venc.toDateString() : f.de.toDateString();
+        if (!faturaVista[chaveF]) { faturaVista[chaveF] = 1; faturas.push(f); }
+      }
     });
+    faturas.sort(function (a, b) { return (a.venc || a.de) - (b.venc || b.de); });
     if (!todos.length) throw new Error("Não achei nenhum lançamento nos arquivos.");
 
     // ano: o que tem mais lançamentos
@@ -345,7 +384,7 @@
         if (temCartao) return; // a fatura já está detalhada no arquivo do cartão
         cat = "fatura";
       } else cat = categoria(t.desc);
-      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem,
+      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem, ref: t.ref,
         parcela: /parcela\s*\d+\/\d+|\s\d{1,2}\/\d{1,2}$/i.test(t.desc) });
     });
     if (!gastos.length) throw new Error("Achei os lançamentos, mas nenhum gasto em " + ano + ".");
@@ -396,6 +435,11 @@
     var mesesComGasto = porMes.map(function (m, i) { return m.total > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     var nMeses = mesesComGasto.length;
     var dias = Math.max(1, Math.round((ultimo - primeiro) / 864e5) + 1);
+    var soCartaoPDF = faturas.length > 0 && arquivos.every(function (a) { return a.fatura || a.tipo !== "cartao"; });
+    if (soCartaoPDF && faturas.every(function (f) { return f.de && f.ate; })) {
+      dias = faturas.reduce(function (t, f) { return t + Math.round((f.ate - f.de) / 864e5) + 1; }, 0);
+    } else if (soCartaoPDF) dias = Math.max(dias, faturas.length * 30);
+    var mesesEquiv = soCartaoPDF ? faturas.length : Math.max(1, Math.min(12, Math.round(dias / 30.4)));
     var mesMais = porMes.reduce(function (a, m, i) { return m.total > porMes[a].total ? i : a; }, 0);
     var diaMais = porDia.reduce(function (a, n, i) { return n > porDia[a] ? i : a; }, 0);
 
@@ -405,14 +449,14 @@
       var s = servico(g.desc);
       var nome = s ? s[0] : g.lugar;
       var x = subs[nome] = subs[nome] || { nome: nome, link: s ? s[2] : "", valores: [], meses: {}, total: 0, ultima: g.data, primeira: g.data, detectada: !!g.detectada };
-      x.valores.push(g.valor); x.meses[g.data.getMonth()] = 1; x.total += g.valor;
+      x.valores.push(g.valor); x.meses[g.ref || g.data.getMonth()] = 1; x.total += g.valor;
       if (g.data > x.ultima) x.ultima = g.data;
       if (g.data < x.primeira) x.primeira = g.data;
     });
     var assinaturas = Object.keys(subs).map(function (k) {
       var x = subs[k];
       var nM = Object.keys(x.meses).length;
-      var mensal = mediana(x.valores);
+      var mensal = x.total / Math.max(1, nM);
       // ainda ativa se cobrou nos últimos ~45 dias do período lido
       var ativa = (ultimo - x.ultima) / 864e5 <= 45;
       return { nome: x.nome, link: x.link, mensal: mensal, anual: mensal * 12, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada };
@@ -435,9 +479,16 @@
     var topLojas = Object.keys(lojas).map(function (k) { return lojas[k]; })
       .sort(function (a, b) { return b.n - a.n || b.total - a.total; }).slice(0, 5);
 
+    var porFatura = faturas.map(function (f) {
+      var refF = f.venc ? f.venc.getFullYear() + "-" + (f.venc.getMonth() + 1) : null;
+      var tot = refF ? gastos.filter(function (g) { return g.ref === refF; }).reduce(function (t, g) { return t + g.valor; }, 0) : 0;
+      return { mes: f.venc ? MESES[f.venc.getMonth()] : null, ano: f.venc ? f.venc.getFullYear() : null, de: f.de, ate: f.ate,
+        total: f.total, soma: f.soma, gastos: tot, bate: f.total == null ? null : Math.abs(f.total - f.soma) <= Math.max(1, f.total * 0.01) };
+    });
+
     var r = {
-      ano: ano, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
-      periodo: { de: primeiro, ate: ultimo, meses: nMeses, completo: nMeses >= 11 },
+      ano: ano, faturas: porFatura, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
+      periodo: { de: primeiro, ate: ultimo, meses: mesesEquiv, mesesCalendario: nMeses, dias: dias, completo: mesesEquiv >= 11 },
       categorias: categorias, porMes: porMes.map(function (m, i) { return { mes: MESES[i], total: m.total, porCat: m.porCat }; }),
       mesMaisCaro: { mes: MESES[mesMais], total: porMes[mesMais].total },
       diaFavorito: DIAS[diaMais],
