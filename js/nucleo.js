@@ -231,20 +231,23 @@
   var CATEGORIAS = {
     delivery: { nome: "Delivery", emoji: "🛵", cor: "#ff5a36", superfluo: true },
     restaurantes: { nome: "Bares e restaurantes", emoji: "🍻", cor: "#ffb020", superfluo: true },
-    mercado: { nome: "Mercado", emoji: "🛒", cor: "#2ec27e", superfluo: false },
+    mercado: { nome: "Supermercado e feira", emoji: "🛒", cor: "#2ec27e", superfluo: false },
     transporte: { nome: "Uber, 99 e transporte", emoji: "🚗", cor: "#3d5afe", superfluo: true },
-    carro: { nome: "Carro (posto, estacionamento)", emoji: "⛽", cor: "#5c6bc0", superfluo: false },
+    carro: { nome: "Carro e estacionamento", emoji: "⛽", cor: "#5c6bc0", superfluo: false },
     assinaturas: { nome: "Assinaturas", emoji: "📺", cor: "#a259ff", superfluo: true },
-    compras: { nome: "Compras", emoji: "🛍️", cor: "#ff4fa3", superfluo: true },
-    farmacia: { nome: "Farmácia", emoji: "💊", cor: "#00b8d9", superfluo: false },
+    compras: { nome: "Lojas online", emoji: "🛍️", cor: "#ff4fa3", superfluo: true },
+    roupas: { nome: "Roupas e calçados", emoji: "👟", cor: "#ff8fab", superfluo: true },
+    casa: { nome: "Casa e eletrônicos", emoji: "🛋️", cor: "#ff9f43", superfluo: true },
+    digital: { nome: "Serviços online e anúncios", emoji: "💻", cor: "#4cc9f0", superfluo: false },
+    farmacia: { nome: "Saúde e beleza", emoji: "💊", cor: "#00b8d9", superfluo: false },
     viagem: { nome: "Viagem", emoji: "✈️", cor: "#00a3a3", superfluo: true },
-    lazer: { nome: "Lazer e jogos", emoji: "🎟️", cor: "#e86bff", superfluo: true },
+    lazer: { nome: "Ingressos e lazer", emoji: "🎟️", cor: "#e86bff", superfluo: true },
     apostas: { nome: "Apostas e loteria", emoji: "🎰", cor: "#d7263d", superfluo: true },
-    contas: { nome: "Contas da casa", emoji: "🏠", cor: "#8d99ae", superfluo: false },
+    contas: { nome: "Contas e seguros", emoji: "🏠", cor: "#8d99ae", superfluo: false },
     pix: { nome: "Pix e transferências", emoji: "💸", cor: "#06d6a0", superfluo: false },
     tarifas: { nome: "Juros, IOF e tarifas", emoji: "🏦", cor: "#ef476f", superfluo: true },
     fatura: { nome: "Fatura do cartão (sem detalhe)", emoji: "💳", cor: "#6c757d", superfluo: false },
-    outros: { nome: "Outros", emoji: "📦", cor: "#adb5bd", superfluo: false }
+    outros: { nome: "Não identifiquei", emoji: "❔", cor: "#adb5bd", superfluo: false }
   };
 
   var REGRAS = [
@@ -254,10 +257,14 @@
     ["delivery", /ifood|ifd\*|\bifd\b|rappi|ze ?delivery|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery/],
     ["transporte", /uberrides|\buber\b|uber\*|uber trip|ubertrip|99 ?app|99 tecnologia|99\*|99 ?pop|99 ?taxi|cabify|indrive|in drive|\btaxi\b|\bmetro\b|bilhete unico|sptrans|riocard|\bjae\b|cptm|onibus/],
     ["carro", /garagem|estacionamento|estapar|posto|combustiv|\bshell\b|ipiranga|petrobras|br mania|gasolina|estacionamento|estapar|sem parar|conectcar|veloe|pedagio|autopass|zul\+|zul digital/],
-    ["mercado", /supermerc|mercado(?! ?livre| ?pago|livre|pago)|atacad|assai|carrefour|pao de acucar|\bextra\b|hortifruti|\boba\b|sonda|zaffari|savegnago|st marche|mambo|condor|angeloni|bretas|guanabara|prezunic|sacolao|\bfeira\b|acougue|minuto pa|\bdia\b|oxxo|hirota|swift/],
+    ["compras", /mercado ?livre|mercadolivre|mercado ?pago/],
+    ["mercado", /hortifruti|natural da terra|\bhnt\b|supermerc|mercado(?! ?livre| ?pago|livre|pago)|atacad|assai|carrefour|pao de acucar|\bextra\b|hortifruti|\boba\b|sonda|zaffari|savegnago|st marche|mambo|condor|angeloni|bretas|guanabara|prezunic|sacolao|\bfeira\b|acougue|minuto pa|\bdia\b|oxxo|hirota|swift/],
     ["restaurantes", /restaurante|lanchonete|padaria|panificadora|pizza|burger|burguer|mcdonald|mc donald|burger king|\bbk\b|outback|coco bambu|starbucks|\bcafe|cafeteria|sushi|churrasc|chopp|chope|choperia|boteco|\bbar\b|habib|spoleto|giraffas|subway|madero|cervejaria|\bpub\b|lanches|acai|sorvet|doceria|confeitaria|pastel|esfiha|temaki|bobs|\bkfc\b|popeyes|china in box|outback|paris 6|cantina|grill|petiscaria/],
-    ["compras", /inditex|zara|renner|riachuelo|fisia|nike|centauro|netshoes|pichau|kabum|terabyte|ortobom|emma ?sleep|lentes ?plus|minimalclub|moda mundial|hnt loja|\bpecas\b|mercado ?livre|mercadolivre|shopee|amazon|amzn|shein|aliexpress|magalu|magazine luiza|americanas|casas bahia|temu|netshoes|kabum|centauro|renner|riachuelo|\bc ?& ?a\b|zara|hering|pernambucanas|leroy|decathlon|nike|adidas|sephora|boticario|natura|o boticario|ikea|tok ?& ?stok|havaianas/],
-    ["farmacia", /\bfarma\b|drogasil|droga ?raia|drogaria|farmac|pague menos|panvel|drogasao|venancio|nissei|drogal/],
+    ["digital", /facebk|facebook|meta ?ads|google ?ads|render\.com|neon\.tech|vercel|heroku|digitalocean|\baws\b|amazon web|hostinger|godaddy|namecheap|github|cloudflare|registro\.br|locaweb|hotmart|kiwify/],
+    ["roupas", /inditex|\bzara\b|renner|riachuelo|\bc ?& ?a\b|hering|fisia|\bnike\b|adidas|centauro|netshoes|minimalclub|moda mundial|youcom|arezzo|havaianas|pernambucanas|shein|dafiti|decathlon|\bpuma\b|osklen|farm rio|calcados|\bmoda\b/],
+    ["casa", /pichau|kabum|terabyte|fast ?shop|ortobom|emma ?sleep|emmasleep|colch|leroy|tok ?& ?stok|tokstok|madeira ?madeira|mobly|camicado|casas bahia|magalu|magazine luiza|ponto ?frio|westwing|telhanorte|polishop|\bikea\b|samsung|\bdell\b/],
+    ["compras", /shopee|amazon|amzn|aliexpress|\btemu\b|americanas|submarino|shoptime|\bolx\b|enjoei/],
+    ["farmacia", /lentes ?plus|\botica|sephora|boticario|\bnatura\b|odonto|dentista|laboratorio|clinica|hospital|\bfarma\b|drogasil|droga ?raia|drogaria|farmac|pague menos|panvel|drogasao|venancio|nissei|drogal/],
     ["viagem", /latam|\bgol\b|azul linhas|voeazul|booking|airbnb|decolar|123 ?milhas|hotel|hoteis|hurb|maxmilhas|rodoviaria|buser|clickbus|pousada/],
     ["lazer", /ticketm|tkt360|zig ?tickets?|cinema|cinemark|kinoplex|ingresso|sympla|eventim|ticketmaster|steam|epic games|riot|blizzard|playstation store|google play|parque|teatro|museu|show/],
     ["contas", /allianz|seguros?\b|boleto|enel|cemig|copel|\blight\b|sabesp|cedae|comgas|naturgy|energia|\bvivo\b|\btim\b|\bclaro\b|\boi\b|net servicos|condominio|aluguel|iptu|ipva|detran|\bdarf\b|\bdas\b|seguro|internet|telefonica/],
@@ -280,8 +287,30 @@
   }
 
   // nome "limpo" do lugar pra agrupar (tira o prefixo do débito, parcelas e números)
+  // nomes de marca como a pessoa conhece (a fatura traz "Amazonmktplc*Albhastor", "Inditex Brasil", "Hnt Loja"...)
+  var MARCAS = [
+    [/^iof\b/, "IOF de compra internacional"],
+    [/amazon ?prime|amazonprime|prime ?video/, "Amazon Prime"], [/amazon ad free/, "Amazon Prime sem anúncios"], [/amazon|amzn/, "Amazon"],
+    [/mercado ?\*? ?mercado ?livre|mercado ?livre|mercadolivre/, "Mercado Livre"], [/shopee/, "Shopee"], [/shein/, "Shein"], [/aliexpress/, "AliExpress"], [/\btemu\b/, "Temu"],
+    [/magalu|magazine luiza/, "Magalu"], [/casas bahia/, "Casas Bahia"], [/americanas/, "Americanas"],
+    [/uber ?eats/, "Uber Eats"], [/uber/, "Uber"], [/^99\b|99 ?app|99 ?pop|99 ?taxi|99 tecnologia/, "99"], [/ifood club/, "iFood Club"], [/rappi/, "Rappi"], [/ze ?delivery/, "Zé Delivery"],
+    [/pichau/, "Pichau"], [/kabum/, "KaBuM!"], [/emma ?sleep/, "Emma Colchões"], [/ortobom/, "Ortobom"], [/leroy/, "Leroy Merlin"],
+    [/inditex|\bzara\b/, "Zara"], [/fisia|\bnike\b/, "Nike"], [/minimalclub|minimal club/, "Minimal Club"], [/renner/, "Renner"], [/riachuelo/, "Riachuelo"], [/centauro/, "Centauro"], [/netshoes/, "Netshoes"],
+    [/ticketm/, "Ticketmaster"], [/tkt360/, "Ticket360"], [/zig ?tickets?/, "Zig Tickets"], [/sympla/, "Sympla"], [/ingresso\.com/, "Ingresso.com"],
+    [/\bhnt\b|natural da terra|hortifruti/, "Hortifruti"], [/carrefour/, "Carrefour"], [/pao de acucar/, "Pão de Açúcar"], [/assai/, "Assaí"],
+    [/mc ?donald/, "McDonald's"], [/burger king/, "Burger King"], [/starbucks/, "Starbucks"], [/outback/, "Outback"],
+    [/facebk|facebook/, "Facebook Ads"], [/google ?ads/, "Google Ads"], [/google ?\*? ?one/, "Google One"], [/apple\.com|apple com bill/, "Apple"],
+    [/netflix/, "Netflix"], [/spotify/, "Spotify"], [/disney/, "Disney+"], [/hbo ?max|max\.com/, "Max"], [/globoplay/, "Globoplay"], [/youtube/, "YouTube Premium"],
+    [/smart ?fit/, "Smart Fit"], [/gympass|wellhub/, "Wellhub"], [/allianz/, "Allianz Seguros"], [/porto seguro/, "Porto Seguro"],
+    [/metro ?rj|metrorio/, "Metrô Rio"], [/drogasil/, "Drogasil"], [/droga ?raia/, "Droga Raia"], [/pague menos/, "Pague Menos"],
+    [/lentes ?plus/, "Lentes Plus"], [/booking/, "Booking"], [/airbnb/, "Airbnb"], [/latam/, "Latam"], [/\bgol\b/, "Gol"], [/azul linhas|voeazul/, "Azul"]
+  ];
+
   function nomeLugar(desc) {
     var s = String(desc || "");
+    var bruto = normalizar(s);
+    for (var i = 0; i < MARCAS.length; i++) if (MARCAS[i][0].test(bruto)) return MARCAS[i][1];
+    s = s.replace(/^parcelamento de compra\s*/i, "").replace(/"/g, "");
     s = s.replace(/^compra no d[eé]bito( via [^-]+)?\s*-\s*/i, "")
       .replace(/^transfer[eê]ncia enviada pelo pix\s*-\s*/i, "")
       .replace(/^pagamento de boleto efetuado\s*-\s*/i, "")
@@ -296,7 +325,7 @@
   }
 
   function chave(desc) {
-    return normalizar(nomeLugar(desc)).replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+    return normalizar(nomeLugar(desc)).replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
   }
 
   var SERVICOS = [
@@ -344,7 +373,9 @@
   var DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
   // ---------------- análise ----------------
-  function analisar(arquivos) {
+  // opcoes.ajustes: { chave da loja: id da categoria } — as correções que a própria pessoa fez
+  function analisar(arquivos, opcoes) {
+    var ajustes = (opcoes && opcoes.ajustes) || {};
     var temCartao = arquivos.some(function (a) { return a.tipo === "cartao"; });
     var todos = [], vistos = {};
     var faturas = [], faturaVista = {};
@@ -383,8 +414,11 @@
       if (esp === "fatura") {
         if (temCartao) return; // a fatura já está detalhada no arquivo do cartão
         cat = "fatura";
-      } else cat = categoria(t.desc);
-      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem, ref: t.ref,
+      } else {
+        var aj = ajustes[chave(t.desc)];
+        cat = aj && CATEGORIAS[aj] ? aj : categoria(t.desc);
+      }
+      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem, ref: t.ref, ajustada: !!(aj && CATEGORIAS[aj]),
         parcela: /parcela\s*\d+\/\d+|\s\d{1,2}\/\d{1,2}$/i.test(t.desc) });
     });
     if (!gastos.length) throw new Error("Achei os lançamentos, mas nenhum gasto em " + ano + ".");
@@ -412,8 +446,10 @@
     var maior = null, parcelas = 0, primeiro = null, ultimo = null;
     gastos.forEach(function (g) {
       total += g.valor;
-      var c = porCat[g.categoria] = porCat[g.categoria] || { id: g.categoria, total: 0, n: 0 };
+      var c = porCat[g.categoria] = porCat[g.categoria] || { id: g.categoria, total: 0, n: 0, lojas: {} };
       c.total += g.valor; c.n++;
+      var lc = c.lojas[g.chave] = c.lojas[g.chave] || { nome: g.lugar, total: 0, n: 0 };
+      lc.total += g.valor; lc.n++;
       var m = porMes[g.data.getMonth()];
       m.total += g.valor; m.porCat[g.categoria] = (m.porCat[g.categoria] || 0) + g.valor;
       porDia[g.data.getDay()]++;
@@ -429,7 +465,8 @@
 
     var categorias = Object.keys(porCat).map(function (k) {
       var c = porCat[k], info = CATEGORIAS[k];
-      return { id: k, nome: info.nome, emoji: info.emoji, cor: info.cor, superfluo: info.superfluo, total: c.total, n: c.n, pct: c.total / total * 100 };
+      var lj = Object.keys(c.lojas).map(function (x) { return c.lojas[x]; }).sort(function (a, b) { return b.total - a.total; });
+      return { id: k, nome: info.nome, emoji: info.emoji, cor: info.cor, superfluo: info.superfluo, total: c.total, n: c.n, pct: c.total / total * 100, lojas: lj.slice(0, 4), nLojas: lj.length };
     }).sort(function (a, b) { return b.total - a.total; });
 
     var mesesComGasto = porMes.map(function (m, i) { return m.total > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
@@ -486,8 +523,24 @@
         total: f.total, soma: f.soma, gastos: tot, bate: f.total == null ? null : Math.abs(f.total - f.soma) <= Math.max(1, f.total * 0.01) };
     });
 
+    var ultRef = faturas.length && faturas[faturas.length - 1].venc ? faturas[faturas.length - 1].venc.getFullYear() + "-" + (faturas[faturas.length - 1].venc.getMonth() + 1) : null;
+    var parc = { total: 0, n: 0, futuro: 0, abertas: 0, maior: null };
+    gastos.forEach(function (g) {
+      if (!g.parcela) return;
+      parc.total += g.valor; parc.n++;
+      // as parcelas que ainda vêm: só das compras da fatura mais recente (ou do último mês lido)
+      var recente = ultRef ? g.ref === ultRef : (ultimo - g.data) / 864e5 <= 31;
+      var m = g.desc.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*$/);
+      if (!recente || !m) return;
+      var falta = +m[2] - +m[1];
+      if (falta > 0 && falta < 48) {
+        parc.futuro += falta * g.valor; parc.abertas++;
+        if (!parc.maior || falta * g.valor > parc.maior.resta) parc.maior = { nome: g.lugar, resta: falta * g.valor, faltam: falta, valor: g.valor };
+      }
+    });
+
     var r = {
-      ano: ano, faturas: porFatura, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
+      ano: ano, faturas: porFatura, parcelado: parc, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
       periodo: { de: primeiro, ate: ultimo, meses: mesesEquiv, mesesCalendario: nMeses, dias: dias, completo: mesesEquiv >= 11 },
       categorias: categorias, porMes: porMes.map(function (m, i) { return { mes: MESES[i], total: m.total, porCat: m.porCat }; }),
       mesMaisCaro: { mes: MESES[mesMais], total: porMes[mesMais].total },
@@ -499,7 +552,7 @@
       apostas: { total: cat("apostas").total, n: cat("apostas").n },
       tarifas: { total: cat("tarifas").total, n: cat("tarifas").n },
       restaurantes: { total: cat("restaurantes").total, n: cat("restaurantes").n },
-      compras: { total: cat("compras").total, n: cat("compras").n },
+      compras: { total: cat("compras").total + cat("roupas").total + cat("casa").total, n: cat("compras").n + cat("roupas").n + cat("casa").n },
       pix: { total: cat("pix").total, n: cat("pix").n, favorito: pixFav ? { nome: pixFav, n: pixPessoas[pixFav] } : null },
       assinaturas: { lista: assinaturas, ativas: ativas.length, mensal: mensalAssin, anual: mensalAssin * 12, totalAno: cat("assinaturas").total, descoberta: descoberta },
       guardado: guardado, parcelas: parcelas, semCartao: !temCartao && !!porCat.fatura
@@ -519,7 +572,7 @@
     cands.push([pct("delivery") * 2.2, "Lenda do delivery", "O motoboy já sabe o caminho da sua casa de olho fechado.", "#ff5a36"]);
     cands.push([pct("transporte") * 2.4, "Cliente VIP do app de corrida", "Andar a pé? Só até a porta do carro.", "#3d5afe"]);
     cands.push([pct("restaurantes") * 1.8, "Vida social em dia", "Bar, restaurante, padaria: você tem mesa cativa na cidade.", "#ffb020"]);
-    cands.push([pct("compras") * 1.6, "Carrinho sempre cheio", "Seu porteiro reconhece o barulho da sua encomenda.", "#ff4fa3"]);
+    cands.push([(pct("compras") + pct("roupas") + pct("casa")) * 1.6, "Carrinho sempre cheio", "Seu porteiro reconhece o barulho da sua encomenda.", "#ff4fa3"]);
     cands.push([pct("viagem") * 1.6, "Passaporte carimbado", "Seu dinheiro também tirou férias. Várias.", "#00a3a3"]);
     cands.push([pct("pix") * 0.9, "Banco Central dos amigos", "Pix pra cá, Pix pra lá. Metade da sua lista de contatos te deve um obrigado.", "#06d6a0"]);
     cands.push([pct("mercado") * 1.1, "Despensa sempre cheia", "Mercado é com você: casa abastecida o ano inteiro.", "#2ec27e"]);

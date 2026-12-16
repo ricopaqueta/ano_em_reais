@@ -8,9 +8,16 @@
 <meta property="og:title" content="Pra onde foi o seu dinheiro em 2026?">
 <meta property="og:description" content="A retrospectiva do seu ano em reais. Grátis, e o extrato não sai do seu celular.">
 <meta property="og:image" content="og.png">
-<meta name="theme-color" content="#0f0b1a">
+<meta name="theme-color" content="#09090f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ano em Reais">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c6f432'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%230f0b1a'>R$</text></svg>">
-<link rel="stylesheet" href="style.css?v=202612161600">
+<link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=202612161830">
 </head>
 <body>
 <main id="app">
@@ -19,7 +26,7 @@
   <section class="tela tela-inicio" id="inicio">
     <div class="marca">ano em reais</div>
     <p class="kicker">RETROSPECTIVA 2026</p>
-    <h1>Pra onde foi o seu dinheiro em 2026?</h1>
+    <h1>Pra onde foi o seu <em>dinheiro</em> em 2026?</h1>
     <p class="sub">Solta a fatura do seu cartão, de qualquer banco, e vê o seu ano: quanto foi pro delivery, quanto o Uber levou, o mês mais caro e o que ainda tá pingando no seu cartão todo mês.</p>
     <div class="selo">🔒 Seu extrato não sai do seu celular. A conta é feita aqui mesmo, nada é enviado.</div>
     <button class="btn btn-grande" data-ir="arquivo">Ver o meu ano</button>
@@ -98,15 +105,25 @@
     </div>
   </section>
 
+  <!-- o painel: a home do app (gráfico, categorias, compra por compra) -->
+  <section class="tela tela-painel" id="painel" hidden></section>
+
   <!-- 6. o completo -->
   <section class="tela tela-completo" id="completo" hidden></section>
 
 </main>
+<nav class="nav" id="nav" hidden>
+  <button data-aba="painel"><span>📊</span>Raio-X</button>
+  <button data-aba="card"><span>🏆</span>Meu card</button>
+  <button data-aba="plano"><span>✂️</span>Plano<i data-cadeado>🔒</i></button>
+</nav>
+<div class="toast" id="toast" hidden></div>
 <footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. Nenhum dado sai do seu aparelho.</footer>
-<script src="js/config.js?v=202612161600"></script>
-<script src="js/nucleo.js?v=202612161600"></script>
-<script src="js/completo.js?v=202612161600"></script>
-<script src="js/app.js?v=202612161600"></script>
-<script type="module" src="js/pdf.mjs?v=202612161600"></script>
+<script src="js/config.js?v=202612161830"></script>
+<script src="js/nucleo.js?v=202612161830"></script>
+<script src="js/painel.js?v=202612161830"></script>
+<script src="js/completo.js?v=202612161830"></script>
+<script src="js/app.js?v=202612161830"></script>
+<script type="module" src="js/pdf.mjs?v=202612161830"></script>
 </body>
 </html>

@@ -1,0 +1,136 @@
+/* O painel (a "home" do app): gráfico por categoria, destaques e cada compra dentro da sua categoria.
+   Só desenha: quem analisa é o Nucleo, quem guarda as correções é o app.js (opcoes.aoAjustar). */
+(function () {
+  "use strict";
+  var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var brl0 = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var dm = function (d) { return d.getDate() + " " + Nucleo.MESES[d.getMonth()].slice(0, 3); };
+  var pct = function (p) { return p < 1 ? "<1%" : Math.round(p) + "%"; };
+
+  // rosca em SVG: um arco por categoria
+  function rosca(cats, total) {
+    var R = 80, C = 2 * Math.PI * R, pos = 0, arcos = "";
+    cats.forEach(function (c) {
+      var t = c.total / total * C;
+      if (t < 1.5) return;
+      arcos += '<circle r="' + R + '" cx="100" cy="100" fill="none" stroke="' + c.cor + '" stroke-width="22" stroke-dasharray="' + Math.max(0.5, t - 2.5).toFixed(2) + " " + (C - Math.max(0.5, t - 2.5)).toFixed(2) + '" stroke-dashoffset="' + (-pos).toFixed(2) + '" stroke-linecap="round"></circle>';
+      pos += t;
+    });
+    return '<svg viewBox="0 0 200 200" class="rosca" aria-hidden="true"><circle r="80" cx="100" cy="100" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="22"></circle><g transform="rotate(-90 100 100)">' + arcos + "</g></svg>";
+  }
+
+  function avatar(nome, cor) {
+    var l = (String(nome).replace(/[^A-Za-zÀ-ú0-9]/g, "")[0] || "?").toUpperCase();
+    return '<span class="av" style="background:' + cor + '22;color:' + cor + ';border-color:' + cor + '55">' + esc(l) + "</span>";
+  }
+
+  function render(el, r, o) {
+    o = o || {};
+    var CATS = Nucleo.CATEGORIAS;
+    var cats = r.categorias.filter(function (c) { return c.id !== "fatura"; });
+    var ordenadas = cats.filter(function (c) { return c.id !== "outros"; }).concat(cats.filter(function (c) { return c.id === "outros"; }));
+    var F = r.faturas || [];
+    var titulo = F.length === 1 && F[0].mes ? "Fatura de " + F[0].mes : r.periodo.completo ? "Seu " + r.ano : F.length > 1 ? F.length + " faturas" : "Seus gastos";
+    var periodo = (F.length && F[0].de && F[F.length - 1].ate ? dm(F[0].de) + " a " + dm(F[F.length - 1].ate) : dm(r.periodo.de) + " a " + dm(r.periodo.ate));
+    var trancada = function (c) { return c.id === "assinaturas" && !o.liberado; };
+
+    var h = '<header class="p-topo"><div class="marca">ano em reais</div>' + (o.exemplo ? '<span class="p-chip">exemplo</span>' : '<button class="p-chip" data-p="mais">+ faturas</button>') + "</header>";
+
+    // o resumo
+    h += '<section class="p-hero"><div class="p-rosca">' + rosca(ordenadas, r.total) +
+      '<div class="p-centro"><small>' + esc(titulo) + "</small><b>" + brl0(r.total) + "</b><small>" + r.n + " compras</small></div></div>" +
+      '<p class="p-periodo">' + esc(periodo) + " · " + brl0(r.porDia) + " por dia</p></section>";
+
+    // destaques (cada um é um cartão; novos entram aqui)
+    var D = [];
+    var pc = r.parcelado;
+    if (pc && pc.futuro > 0) D.push(["🧾", "Parcelas que ainda vêm", brl0(pc.futuro), pc.abertas + (pc.abertas > 1 ? " compras parceladas" : " compra parcelada")]);
+    if (r.assinaturas.ativas) D.push(["💧", "Pingando todo mês", brl0(r.assinaturas.mensal) + "/mês", r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura")]);
+    if (r.maiorGasto) D.push(["🏔️", "Maior compra", brl0(r.maiorGasto.valor), r.maiorGasto.lugar]);
+    if (r.transporte.n >= 4) D.push(["🚗", "Corridas de app", String(r.transporte.n), brl0(r.transporte.total) + " no total"]);
+    if (r.delivery.n >= 4) D.push(["🛵", "Pedidos de delivery", String(r.delivery.n), brl0(r.delivery.total) + " no total"]);
+    D.push(["📅", "Dia de gastar", r.diaFavorito.charAt(0).toUpperCase() + r.diaFavorito.slice(1), "quando o cartão mais trabalha"]);
+    if (r.tarifas.total >= 1) D.push(["🏦", "Juros, IOF e tarifas", brl(r.tarifas.total), "dinheiro que não virou nada"]);
+    h += '<div class="p-destaques">' + D.map(function (d) {
+      return '<div class="p-dest"><span>' + d[0] + "</span><small>" + esc(d[1]) + "</small><b>" + esc(d[2]) + "</b><em>" + esc(d[3]) + "</em></div>";
+    }).join("") + "</div>";
+
+    // categorias
+    var maxC = Math.max.apply(null, ordenadas.map(function (c) { return c.total; })) || 1;
+    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque.</p><div class="raiox">';
+    ordenadas.forEach(function (c) {
+      var nomes = trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no plano de corte"
+        : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
+      h += '<button class="rx" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
+        '<i><u style="width:' + Math.max(4, c.total / maxC * 100) + "%;background:" + c.cor + '"></u></i></div>' +
+        '<div class="rx-v"><b>' + brl0(c.total) + "</b><small>" + pct(c.pct) + "</small></div></button>";
+    });
+    h += "</div>";
+
+    // o plano (pago)
+    h += '<h3 class="p-h">Seu plano</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>Plano de corte 2027</b><small>" +
+      (o.exemplo ? "Toca pra ver como fica o plano do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Cada cobrança que se repete, onde mais escapa, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
+
+    h += '<div class="p-folha" id="p-folha" hidden><div class="p-folha-fundo" data-p="fechar"></div><div class="p-folha-corpo" id="p-folha-corpo"></div></div>';
+    el.innerHTML = h;
+
+    var folha = el.querySelector("#p-folha"), corpo = el.querySelector("#p-folha-corpo");
+    function fechar() { folha.hidden = true; document.body.classList.remove("com-folha"); }
+
+    // a folha de uma categoria: lojas, e dentro de cada loja as compras
+    function abrir(id) {
+      var c = cats.filter(function (x) { return x.id === id; })[0];
+      if (!c) return;
+      if (trancada(c)) { if (o.aoPedirPlano) o.aoPedirPlano(); return; }
+      var lojas = {};
+      r.gastos.filter(function (g) { return g.categoria === id; }).forEach(function (g) {
+        var l = lojas[g.chave] = lojas[g.chave] || { chave: g.chave, nome: g.lugar, total: 0, itens: [] };
+        l.total += g.valor; l.itens.push(g);
+      });
+      var lista = Object.keys(lojas).map(function (k) { return lojas[k]; }).sort(function (a, b) { return b.total - a.total; });
+      var x = '<div class="p-pega"></div><div class="p-folha-topo"><span class="rx-e" style="background:' + c.cor + '26">' + c.emoji + "</span><div><b>" + esc(c.nome) + "</b><small>" + c.n + (c.n > 1 ? " compras" : " compra") + " · " + pct(c.pct) + " do total</small></div><strong>" + brl0(c.total) + "</strong></div>";
+      if (id === "outros") x += '<p class="nota p-ajuda">Não reconheci esses nomes. Toca em um e me diz o que é: eu aprendo e não erro mais.</p>';
+      x += '<div class="p-lojas">';
+      lista.forEach(function (l, i) {
+        l.itens.sort(function (a, b) { return b.data - a.data; });
+        x += '<div class="p-loja" data-i="' + i + '"><button class="p-loja-topo">' + avatar(l.nome, c.cor) + "<div><b>" + esc(l.nome) + "</b><small>" + (l.itens.length > 1 ? l.itens.length + " compras" : dm(l.itens[0].data)) + "</small></div><strong>" + brl(l.total) + "</strong></button>" +
+          '<div class="p-loja-mais" hidden>' + l.itens.map(function (g) {
+            var p = g.desc.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*$/);
+            return '<div class="p-item"><span>' + dm(g.data) + (p ? " · parcela " + p[1] + " de " + p[2] : "") + "</span><span>" + brl(g.valor) + "</span></div>";
+          }).join("") +
+          '<p class="p-mudar-t">' + (id === "outros" ? "O que é isso? Escolhe:" : "Não é " + esc(c.nome.toLowerCase()) + "? Muda pra:") + "</p><div class=\"p-mudar\">" +
+          Object.keys(CATS).filter(function (k) { return k !== id && k !== "fatura" && k !== "pix" && k !== "tarifas" && k !== "outros"; }).map(function (k) {
+            return '<button data-para="' + k + '">' + CATS[k].emoji + " " + esc(CATS[k].nome) + "</button>";
+          }).join("") + "</div></div></div>";
+      });
+      x += '</div><button class="btn btn-grande p-fechar" data-p="fechar">Fechar</button>';
+      corpo.innerHTML = x;
+      corpo.scrollTop = 0;
+      folha.hidden = false;
+      document.body.classList.add("com-folha");
+      corpo.querySelectorAll(".p-loja").forEach(function (ljEl) {
+        var l = lista[+ljEl.getAttribute("data-i")];
+        ljEl.querySelector(".p-loja-topo").addEventListener("click", function () {
+          var m = ljEl.querySelector(".p-loja-mais"); m.hidden = !m.hidden; ljEl.classList.toggle("aberta", !m.hidden);
+        });
+        ljEl.querySelectorAll("[data-para]").forEach(function (b) {
+          b.addEventListener("click", function () { fechar(); if (o.aoAjustar) o.aoAjustar(l.chave, b.getAttribute("data-para"), l.nome); });
+        });
+      });
+    }
+
+    el.querySelectorAll("[data-cat]").forEach(function (b) { b.addEventListener("click", function () { abrir(b.getAttribute("data-cat")); }); });
+    el.onclick = function (e) {
+      var p = e.target.closest("[data-p]");
+      if (!p) return;
+      var a = p.getAttribute("data-p");
+      if (a === "fechar") fechar();
+      if (a === "plano" && o.aoPedirPlano) o.aoPedirPlano();
+      if (a === "mais" && o.aoPedirFaturas) o.aoPedirFaturas();
+    };
+    if (o.abrirCategoria) abrir(o.abrirCategoria);
+  }
+
+  window.Painel = { render: render };
+})();
