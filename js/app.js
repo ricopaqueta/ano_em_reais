@@ -279,7 +279,7 @@
     var s = S[estado.i], el = $("#slide");
     el.className = "slide" + (s.escuro ? " escuro" : "");
     el.style.background = s.cor;
-    el.innerHTML = '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
+    el.innerHTML = (estado.exemplo ? '<p class="selo-exemplo">EXEMPLO · ano inventado, não é a sua fatura</p>' : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "") +
       (estado.i < S.length - 1 ? '<p class="dica">toque pra continuar</p>' : "");
     document.querySelectorAll("#barras span").forEach(function (b, k) { b.className = k <= estado.i ? "feita" : ""; });
