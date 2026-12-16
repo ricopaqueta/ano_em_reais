@@ -9,7 +9,7 @@
   var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
   var EH_PERFIL = SITE.charAt(0) === "@";
 
-  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {} };
+  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
   var CHAVE_AJUSTES = "anoemreais_ajustes";
   function ajustesSalvos() { try { return JSON.parse(localStorage.getItem(CHAVE_AJUSTES) || "{}") || {}; } catch (e) { return {}; } }
@@ -117,7 +117,7 @@
 
   // ---------------- contagem ----------------
   function comecar(r) {
-    estado.r = r; estado.marcas = {}; estado.i = 0;
+    estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null;
     ir("lendo");
     $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
@@ -228,6 +228,13 @@
       texto: brl0(r.transporte.total) + " rodando de carro de aplicativo. " + (meses > 1 ? "Dá " + brl0(r.transporte.total / meses) + " por mês." : "Dá " + r.transporte.porSemana.toFixed(1).replace(".", ",") + " corridas por semana."),
       zoeira: r.transporte.total / meses >= 500 ? "É parcela de carro, só que sem o carro. 🚗💸" : r.transporte.porSemana >= 3 ? "Tá gastando muito com Uber, hein? O motorista já te chama de chefe. 👀" : "Corrida de vez em quando, sem drama." });
 
+    // as formiguinhas: compra pequena que ninguém sente e que junta vira conta
+    var compras = r.gastos.filter(function (g) { return g.categoria !== "pix" && g.categoria !== "fatura" && g.categoria !== "tarifas" && !g.parcela; });
+    var miudas = compras.filter(function (g) { return g.valor < 30; });
+    var somaMiudas = miudas.reduce(function (t, g) { return t + g.valor; }, 0);
+    if (miudas.length >= 8 && somaMiudas >= 100) S.push({ cor: "#ff9d5c", kicker: "AS FORMIGUINHAS", grande: miudas.length + " comprinhas",
+      texto: "de menos de R$ 30 cada. Sozinha, nenhuma pesa. Juntas: " + brl0(somaMiudas) + ".", zoeira: "O cafezinho, o lanche, a corrida curta. 🐜" });
+
     if (r.topLojas.length >= 3) S.push({ cor: "#ffb020", kicker: "OS LUGARES QUE MAIS TE VIRAM", grande: "Top 5",
       zoeira: "Se tivesse cartão fidelidade, já tinha ganhado brinde. 🎁", extra: '<ol class="ranking">' + r.topLojas.map(function (l) { return "<li><span>" + esc(l.nome) + "</span><span>" + l.n + "×</span></li>"; }).join("") + "</ol>" });
 
@@ -238,22 +245,46 @@
     } else if (!F.length && meses >= 2) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele.", zoeira: zoeiraMes(r.mesMaisCaro.mes),
       extra: '<div class="meses">' + r.porMes.map(function (m) { return '<div class="' + (m.mes === r.mesMaisCaro.mes ? "top" : "") + '" style="height:' + Math.max(3, m.total / max * 100) + '%"><i>' + m.mes[0].toUpperCase() + "</i></div>"; }).join("") + "</div>" });
 
-    S.push({ cor: "#00b8d9", kicker: "SEU DIA DE GASTAR", grande: r.diaFavorito, texto: "É " + PLURAL[r.diaFavorito] + " que o cartão mais trabalha.", zoeira: zoeiraDia(r.diaFavorito) });
+    // quantos dias o cartão descansou, e o dia em que ele mais apanhou (parcela não conta: não foi compra daquele dia)
+    var porData = {};
+    compras.forEach(function (g) { var k = g.data.toDateString(), d = porData[k] = porData[k] || { data: g.data, total: 0, n: 0 }; d.total += g.valor; d.n++; });
+    var datas = Object.keys(porData).map(function (k) { return porData[k]; });
+    var folga = r.periodo.dias - datas.length;
+    S.push({ cor: "#00b8d9", kicker: "SEU DIA DE GASTAR", grande: r.diaFavorito,
+      texto: "É " + PLURAL[r.diaFavorito] + " que o cartão mais trabalha." + (F.length && r.periodo.dias <= 62 && folga >= 0 ? " Em " + r.periodo.dias + " dias, ele só descansou " + folga + "." : ""), zoeira: zoeiraDia(r.diaFavorito) });
+    var diaCaro = datas.sort(function (a, b) { return b.total - a.total; })[0];
+    if (diaCaro && diaCaro.n >= 2 && diaCaro.total >= 2.5 * r.porDia) S.push({ cor: "#ff4fa3", kicker: "O DIA MAIS CARO", grande: diaCaro.data.getDate() + " de " + Nucleo.MESES[diaCaro.data.getMonth()],
+      texto: brl0(diaCaro.total) + " em " + diaCaro.n + " compras, num dia só. Caiu " + ["num domingo", "numa segunda", "numa terça", "numa quarta", "numa quinta", "numa sexta", "num sábado"][diaCaro.data.getDay()] + ".",
+      zoeira: "Nesse dia o cartão pediu arrego. 🥵" });
 
     if (r.tarifas.total >= 30) S.push({ cor: "#ef476f", escuro: true, kicker: "O BANCO AGRADECE", grande: brl0(r.tarifas.total), texto: "foram de juros, IOF e tarifa. Dinheiro que não virou nada.", zoeira: "Presente de Natal pro banco, todo mês. 🎁" });
     if (r.apostas.n >= 3) S.push({ cor: "#d7263d", escuro: true, kicker: "APOSTAS", grande: brl0(r.apostas.total), texto: "em " + r.apostas.n + " apostas e depósitos ao longo do ano.", zoeira: "A casa sempre ganha. Sempre. 🎰" });
 
-    // a descoberta completa, de graça
+    // a descoberta completa, de graça. Antes, a pessoa chuta: errar o chute é o que faz o número doer.
     var d = r.assinaturas.descoberta;
     if (d) {
+      var real = r.assinaturas.anual;
+      var redondo = function (v) { var p = v >= 2000 ? 500 : v >= 500 ? 100 : v >= 150 ? 50 : 10; return Math.max(p, Math.round(v / p) * p); };
+      var noMeio = Math.round(real) % 2 === 0; // a resposta certa não fica sempre no mesmo botão
+      var c1 = redondo(real * (noMeio ? 0.6 : 0.4)), c2 = redondo(real * (noMeio ? 1.4 : 0.75));
+      if (c2 <= c1) c2 = c1 * 2;
+      var certa = real <= c1 ? "ate" : real <= c2 ? "meio" : "mais";
+      S.push({ cor: "#a259ff", medio: true, chute: true, kicker: "CHUTA", grande: "Quanto vai embora por ano em assinatura?",
+        texto: "Streaming, app, academia: tudo que cobra sozinho todo mês no seu cartão.",
+        extra: '<div class="chute">' + [["ate", "Até " + brl0(c1)], ["meio", "De " + brl0(c1) + " a " + brl0(c2)], ["mais", "Mais de " + brl0(c2)]].map(function (o) {
+          return '<button class="acao" data-chute="' + o[0] + '" data-certa="' + (o[0] === certa ? 1 : 0) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" });
       S.push({ cor: "#a259ff", escuro: true, kicker: "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
         texto: curto
           ? r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura") + " no seu cartão. Se cobram todo mês, dão isso no ano. A que mais pesa:"
           : r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
         extra: '<div class="descoberta"><b>' + esc(d.nome) + "</b><span>" + brl(d.mensal) + " por mês = <strong>" + brl0(d.anual) + " por ano</strong></span>" +
-          '<p class="pergunta">Você ainda usa?</p><div class="escolha acao"><button data-d="uso">Ainda uso</button><button data-d="revisar">Quero revisar</button></div>' +
-          '<p class="resposta" hidden></p></div>', descoberta: true });
+          '<p class="pergunta">Você ainda usa?</p><div class="escolha acao"><button data-d="uso">Vou manter</button><button data-d="revisar">Quero cancelar</button></div>' +
+          '<p class="escolha-nota">Tocar não cancela nada: eu só te mostro o caminho.</p><p class="resposta" hidden></p></div>', descoberta: true });
     }
+
+    // pra onde isso vai: o ritmo de hoje esticado pro ano que vem (é a deixa pro plano)
+    if (!r.periodo.completo && !r.semCartao) S.push({ cor: "#7c5cff", kicker: "NESSE RITMO", grande: brl0(r.total / meses * 12),
+      texto: "é quanto " + (temConta ? "sai" : "o cartão leva") + " em 2027 se " + (F.length === 1 ? "todo mês for igual a esse." : "o ritmo continuar igual."), zoeira: "Dá pra baixar esse número. Olha o próximo. 👉" });
 
     // o plano completo, oferecido no meio da história (com os números da pessoa)
     var ofertaSlide = slideOferta(r);
@@ -366,7 +397,7 @@
   }
   function apagarGuardado() { try { localStorage.removeItem(CHAVE_DADOS); } catch (e) {} }
 
-  var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"],
+  var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"], [/FORMIG/, "🐜"], [/CHUTA/, "🤔"], [/NESSE RITMO/, "🔮"],
     [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/PLANO DE CORTE/, "✂️"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|EM REAIS|ÚLTIMOS/, "💳"]];
 
   // o número grande sobe contando (R$ 0 → R$ 4.874,52)
@@ -389,12 +420,25 @@
     var S = estado.slides;
     estado.i = Math.max(0, Math.min(S.length - 1, i));
     var s = S[estado.i], el = $("#slide");
-    el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "");
+    el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "") + (s.extra ? " tem-extra" : "");
     el.style.setProperty("--c", s.oferta ? "#d4ff3a" : s.cor);
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
     el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais</p>' + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + (estado.exemplo ? '<p class="selo-exemplo">EXEMPLO · ano inventado, não é a sua fatura</p>' : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
-      (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "") +
-      (estado.i < S.length - 1 ? '<p class="dica">toque pra continuar</p>' : "");
+      (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "");
+    // o que a pessoa chutou aparece em cima do número de verdade
+    if (s.descoberta && estado.chute) el.querySelector(".kicker").insertAdjacentHTML("afterend", '<p class="chute-res">' + (estado.chute.certa ? "🎯 Na mosca. Você chutou " : "Você chutou ") + esc(estado.chute.texto.charAt(0).toLowerCase() + estado.chute.texto.slice(1)) + (estado.chute.certa ? "." : ". Olha o número de verdade:") + "</p>");
+    el.querySelectorAll("[data-chute]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        estado.chute = { texto: b.textContent, certa: b.getAttribute("data-certa") === "1" };
+        marcar("chutou"); mostrar(estado.i + 1);
+      });
+    });
+    var ultimo = estado.i === S.length - 1;
+    $("#hist-conta").textContent = (estado.i + 1) + " de " + S.length;
+    $("#hist-voltar").style.visibility = estado.i ? "visible" : "hidden";
+    $("#hist-ir").hidden = ultimo;
+    $("#hist-ir").textContent = estado.i === 0 ? "Começar →" : s.chute ? "Não sei, me mostra →" : "Continuar →";
     document.querySelectorAll("#barras span").forEach(function (b, k) { b.className = k <= estado.i ? "feita" : ""; });
     var verCard = $("#ver-card");
     if (verCard) verCard.addEventListener("click", function () { if (liberado() && !estado.exemplo) abrirCompleto(); else abrirCard(); });
@@ -424,7 +468,7 @@
         var outras = estado.r.assinaturas.ativas - 1;
         resp.innerHTML = m === "revisar"
           ? (d.link ? 'Cancela aqui: <a href="' + esc(d.link) + '" target="_blank" rel="noopener">' + esc(d.nome) + " →</a>. " : "Entra no app ou site de " + esc(d.nome) + " e cancela o plano. ") + "São " + brl0(d.anual) + " de volta por ano."
-          : "Beleza, essa fica.";
+          : "Beleza, essa fica na lista das que você mantém.";
         if (outras > 0) resp.innerHTML += " Tem mais " + outras + " pra conferir no plano de corte.";
         resp.hidden = false;
         marcar("descoberta_" + m);
@@ -436,6 +480,8 @@
     if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1);
   });
   $("#toque-voltar").addEventListener("click", function () { mostrar(estado.i - 1); });
+  $("#hist-ir").addEventListener("click", function () { if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1); });
+  $("#hist-voltar").addEventListener("click", function () { mostrar(estado.i - 1); });
   document.addEventListener("keydown", function (e) {
     if ($("#historia").hidden) return;
     if (e.key === "ArrowRight" || e.key === " ") mostrar(estado.i + 1);
@@ -487,7 +533,7 @@
   var convite = function () { return "Descobre o seu: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE); };
 
   // um slide vira imagem de stories: só o número e a frase. Slide com valor em reais ou nome de loja não entra.
-  var PARTILHAVEL = /DELIVERY|UBER|DIA DE GASTAR|MAIS CAR/;
+  var PARTILHAVEL = /DELIVERY|UBER|DIA DE GASTAR|MAIS CAR|FORMIG/;
   function partilhavel(s) { return !estado.exemplo && PARTILHAVEL.test(s.kicker) && !/R\$/.test(s.grande); }
   function desenharSlide(s, icone) {
     var t = telaDeImagem(s.cor), ctx = t.ctx, W = t.W, M = t.M, y = 640;
@@ -624,7 +670,7 @@
   // ---------------- completo ----------------
   function abrirCompleto(confirmado) {
     montarHistoria(); // quem liberou vê a história e o raio-x sem cadeado
-    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, aoAbrirRaioX: function () { abrirPainel(); } });
+    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); } });
     if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu raio-x completo e o plano tão liberados neste aparelho.</p>');
     ir("completo");
     if (!estado.exemplo) apagarGuardado();

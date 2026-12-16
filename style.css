@@ -379,3 +379,68 @@ div.p-loja-topo { cursor: default; }
 .rx.rx-fechada { padding-top: 9px; padding-bottom: 9px; }
 .rx-fechada .rx-m i { display: none; }
 .rx-fechada .rx-e { width: 34px; height: 34px; font-size: 16px; }
+
+/* ============ a história com botões à vista (quem não conhece o formato não precisa adivinhar onde tocar) ============ */
+.slide { padding-bottom: 108px; }
+.hist-nav { position: absolute; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 5; display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; }
+.hist-nav button { height: 52px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(20, 19, 31, 0.72); color: #fff; font: 800 16px var(--display); cursor: pointer; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hist-nav #hist-voltar { font-size: 20px; }
+.hist-nav #hist-ir { padding: 0 22px; background: #fff; color: #09090f; border-color: #fff; min-width: 168px; }
+.hist-nav #hist-ir:active { background: var(--lima); border-color: var(--lima); }
+.hist-nav span { text-align: center; font: 700 13px var(--display); color: rgba(255, 255, 255, 0.6); }
+.escolha-nota { margin: 8px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }
+.chute { display: grid; gap: 10px; }
+.chute button { text-align: left; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.07); color: #fff; font: 800 18px var(--display); cursor: pointer; pointer-events: auto; }
+.chute button:active { background: var(--lima); color: #09090f; border-color: var(--lima); }
+.slide .chute-res { margin: 0 0 12px; font: 700 15px var(--display); color: var(--lima); animation: entra 0.4s both; }
+
+/* ============ o plano pago em passos ============ */
+.sub-plano { margin: 0 0 20px; font-size: 16px; line-height: 1.45; color: var(--suave); }
+.sub-plano b { color: var(--tinta); }
+.passos-plano { display: grid; gap: 10px; }
+.passo-plano { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 13px; align-items: center; text-align: left; color: inherit; font: inherit; cursor: pointer; padding: 15px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); }
+.passo-plano .pp-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 16px var(--display); background: rgba(255, 255, 255, 0.08); color: var(--suave); }
+.passo-plano b { display: block; font: 800 16.5px var(--display); letter-spacing: -0.01em; }
+.passo-plano small { display: block; margin-top: 2px; font-size: 13px; color: var(--suave); }
+.passo-plano em { font-style: normal; font-size: 24px; color: var(--suave); }
+.passo-plano .pp-aqui { display: inline-block; font: 800 10.5px var(--display); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: #09090f; background: var(--lima); border-radius: 999px; padding: 3px 8px; margin-bottom: 6px; }
+.passo-plano.proximo { border-color: var(--lima); background: rgba(212, 255, 58, 0.07); }
+.passo-plano.proximo .pp-n { background: var(--lima); color: #09090f; }
+.passo-plano.proximo em { color: var(--lima); }
+.passo-plano.feito .pp-n { background: rgba(212, 255, 58, 0.16); color: var(--lima); }
+.bloco-planilha { margin-top: 22px; }
+.bloco-planilha b { font: 800 16px var(--display); }
+.bloco-planilha .nota { margin: 4px 0 12px; }
+.bloco-planilha .btn-fantasma { margin-top: 0; }
+.voltar-texto { font: 700 15px var(--display); padding-bottom: 20px; }
+.numero-plano { margin: 0 0 6px; font: 900 40px var(--display); letter-spacing: -0.04em; color: var(--lima); }
+.numero-plano small { font: 700 16px var(--display); letter-spacing: 0; color: var(--suave); }
+.item-q { margin: 12px 0 8px; font: 700 14px var(--display); }
+.item-corte.uso { opacity: 1; }
+.item-corte.uso .item-topo, .item-corte.uso .item-sub { opacity: 0.55; }
+.item-passo b { color: var(--tinta); }
+.prox-passo { margin-top: 22px; }
+.tela-completo .escolha button { border-color: rgba(255, 255, 255, 0.28); }
+
+/* o conteúdo do slide fica no meio quando cabe; quando não cabe, começa do topo (nunca sobe por cima da marca) */
+.slide { justify-content: flex-start; }
+.slide > .kicker { margin-top: auto; }
+.slide > :last-child { margin-bottom: auto; }
+/* celular baixo: menos enfeite, mais espaço pro que importa */
+@media (max-height: 720px) {
+  .slide { padding-top: 62px; padding-bottom: 92px; }
+  .slide .emoji-fundo { display: none; }
+  .slide .grande { font-size: clamp(34px, 10.5vw, 50px); margin-bottom: 10px; }
+  .slide .texto { font-size: 15.5px; line-height: 1.38; }
+  .slide .extra { margin-top: 14px; }
+  .slide.tem-extra .zoeira { display: none; }
+  .slide.escuro .kicker { margin-bottom: 10px; }
+  .descoberta { padding: 12px; gap: 4px; }
+  .descoberta b { font-size: 20px; }
+  .chute button { padding: 13px 16px; font-size: 16.5px; }
+  .oferta-slide .borrados > div:nth-child(n+3) { display: none; }
+  .oferta-slide .inclui { font-size: 12.5px; margin: 8px 0; }
+  .hist-nav button { height: 48px; }
+  .hist-nav { bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+.slide.tem-extra .emoji-fundo { font-size: 62px; top: 66px; right: 22px; }
