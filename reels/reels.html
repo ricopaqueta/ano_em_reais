@@ -314,19 +314,20 @@ const GANCHOS = {
 REELS.demo = {
   iniciar(dados) {
     G = dados;
-    TRECHOS = [[0.9, marco("slide:DELIVERY") + 1.2], [marco("slide:ACHEI") - 0.1, marco("oferta") - 0.1]];
+    // a história agora abre com o raio-x, o chute e a assinatura achada; depois pula pro plano, perfil e card
+    TRECHOS = [[0.9, marco("revisar") + 2.6], [marco("slide:SEU PLANO") - 0.1, marco("oferta") - 0.1]];
     this.dur = TRECHOS.reduce((s, [a, b]) => s + b - a, 0);
-    const a0 = TRECHOS[0][1] - TRECHOS[0][0], b = tf => a0 + (tf - TRECHOS[1][0]);
+    const pos = tf => { let ac = 0; for (const [a, b] of TRECHOS) { if (tf <= b) return ac + Math.max(0, tf - a); ac += b - a; } return ac; };
     LEGS = [
       [0, GANCHOS[R]],
-      [marco("subiu") - TRECHOS[0][0] + 0.2, "…soma o seu ano inteiro…"],
-      [marco("historia") - TRECHOS[0][0] + 0.4, "…mostra pra onde foi cada real…"],
-      [b(marco("slide:ACHEI")) + 0.2, "…e acha o que tá <span class='it'>pingando</span> no cartão todo mês."],
-      [b(marco("revisar")) - 0.1, "Você marca o que quer <span class='it'>cortar</span>."],
-      [b(marco("slide:SEU PERFIL")), "E ainda sai com um perfil pra postar."],
-      [b(marco("card")) + 0.6, "Grátis. E o extrato <span class='it'>não sai</span> do seu celular."],
+      [pos(marco("subiu")) + 0.2, "…soma o seu ano inteiro…"],
+      [pos(marco("historia")) + 0.4, "…mostra pra onde foi cada real…"],
+      [pos(marco("slide:CHUTA")) + 0.1, R === "chuta" ? "Primeiro você <span class='it'>chuta</span>…" : "…pede pra você chutar quanto vai em assinatura…"],
+      [pos(marco("slide:ACHEI")) + 0.2, R === "chuta" ? "…aí vem o número de verdade. <span class='it'>Acertou?</span>" : "…e acha o que tá <span class='it'>pingando</span> no cartão todo mês."],
+      [pos(marco("revisar")) - 0.1, "Você marca o que quer <span class='it'>cortar</span>."],
+      [pos(marco("slide:SEU PERFIL")), "E ainda sai com um perfil pra postar."],
+      [pos(marco("card")) + 0.6, "Grátis. E o extrato <span class='it'>não sai</span> do seu celular."],
     ];
-    if (R === "chuta") LEGS[3][1] = "Deu R$ 4.850 por ano. <span class='it'>Acertou?</span> Vê o seu.";
   },
   async render(t) {
     luzes(t, [[0, { violeta: .6, lima: .18 }]]);

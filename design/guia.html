@@ -24,7 +24,9 @@ h2.h { font-size: 40px; margin-bottom: 8mm; }
 p { font-size: 14px; line-height: 1.6; color: var(--suave); position: relative; }
 p b, li b { color: var(--txt); font-weight: 600; }
 .caixa { position: relative; background: linear-gradient(180deg, rgba(36,33,56,.9), rgba(20,18,32,.95)); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 8mm; margin-top: 8mm; }
-.codigo { font-family: var(--titulo); font-weight: 800; font-size: 48px; letter-spacing: .04em; color: var(--lima); margin: 3mm 0 2mm; }
+.abrir { display: block; margin: 7mm 0 3mm; padding: 5.5mm; border-radius: 16px; background: var(--lima); color: var(--ink); font-family: var(--titulo); font-weight: 800; font-size: 22px; text-align: center; text-decoration: none; position: relative; }
+.sob-abrir { font-size: 13px; line-height: 1.5; color: var(--suave); margin-bottom: 6mm; position: relative; }
+.codigo { font-family: var(--titulo); font-weight: 800; font-size: 36px; letter-spacing: .04em; color: var(--lima); margin: 2mm 0 2mm; }
 .passos { list-style: none; display: grid; gap: 4mm; margin-top: 8mm; position: relative; }
 .passos li { display: flex; gap: 5mm; align-items: flex-start; font-size: 14px; line-height: 1.55; color: var(--suave); padding: 5mm; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--linha); }
 .passos li > span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lima); color: var(--ink); display: grid; place-items: center; font-family: var(--titulo); font-weight: 800; font-size: 14px; }
@@ -60,18 +62,20 @@ td:first-child { color: var(--txt); font-weight: 600; width: 34%; }
 <section class="pag">
   <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(124,92,255,.4)"></div>
   <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
-  <div class="kick">PASSO ÚNICO</div>
-  <h2 class="h">Liberar o seu <span class="it">plano</span></h2>
+  <div class="kick">SEU ACESSO NÃO VENCE</div>
+  <h2 class="h">Abrir o seu <span class="it">plano</span></h2>
+  <a class="abrir" href="{{LINK}}">Abrir meu plano →</a>
+  <p class="sob-abrir">Toque no botão. Ele libera o plano no aparelho em que você abrir: celular novo, computador, quantas vezes precisar.</p>
   <div class="caixa">
-    <p style="font-size:12px;letter-spacing:.14em;font-family:var(--titulo);font-weight:700">SEU CÓDIGO DE ACESSO</p>
+    <p style="font-size:12px;letter-spacing:.14em;font-family:var(--titulo);font-weight:700">SE O BOTÃO NÃO ABRIR, USE O CÓDIGO</p>
     <div class="codigo">{{CODIGO}}</div>
-    <p>Guarde este código. Ele libera o plano completo no seu aparelho.</p>
+    <p>Em <b>ano.ringue.app</b>, toque em <b>Já comprei</b> (no alto da primeira tela) e cole o código.</p>
   </div>
   <ol class="passos">
-    <li><span>1</span><div>Abra <b>ano.ringue.app</b> no celular ou no computador.</div></li>
-    <li><span>2</span><div>Toque em <b>Ver o meu ano</b> e escolha os PDFs das faturas do seu cartão (como pegar está na próxima página).</div></li>
-    <li><span>3</span><div>Vá até o final da retrospectiva e toque em <b>Já paguei, tenho o código</b>.</div></li>
-    <li><span>4</span><div>Cole o código e toque em <b>Liberar</b>. O seu plano de corte abre na hora.</div></li>
+    <li><span>1</span><div>Toque em <b>Abrir meu plano</b> aqui em cima (ou entre com o código).</div></li>
+    <li><span>2</span><div>Escolha os PDFs das faturas do seu cartão (como pegar está na próxima página).</div></li>
+    <li><span>3</span><div>Pronto: o plano completo abre e fica salvo naquele aparelho. É só abrir o site de novo.</div></li>
+    <li><span>4</span><div><b>Guarde este PDF.</b> Trocou de celular ou limpou o navegador? É por ele que você entra de novo. Ele também continua no e-mail da compra.</div></li>
   </ol>
   <div class="rodape"><span>ano.ringue.app</span><span>2</span></div>
 </section>

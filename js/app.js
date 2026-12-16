@@ -9,7 +9,7 @@
   var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
   var EH_PERFIL = SITE.charAt(0) === "@";
 
-  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null };
+  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
   var CHAVE_AJUSTES = "anoemreais_ajustes";
   function ajustesSalvos() { try { return JSON.parse(localStorage.getItem(CHAVE_AJUSTES) || "{}") || {}; } catch (e) { return {}; } }
@@ -117,7 +117,7 @@
 
   // ---------------- contagem ----------------
   function comecar(r) {
-    estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null;
+    estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null; estado.voltarPara = null; estado.naoGuardar = false;
     ir("lendo");
     $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
@@ -207,8 +207,8 @@
           ? '<div class="raiox">' + visiveis.map(linhaRx).join("") + (naoId ? linhaRx(naoId) : "") + "</div>" +
             (menores.length ? '<p class="rx-mais">+ ' + menores.length + (menores.length > 1 ? " categorias menores" : " categoria menor") + ": " + brl0(menores.reduce(function (t, c) { return t + c.total; }, 0)) + "</p>" : "")
           : '<div class="raiox">' + visiveis.map(linhaRx).join("") + "</div>" +
-            (fechadas.length ? '<div class="rx-tranca"><b>🔒 Mais ' + fechadas.length + (fechadas.length > 1 ? " categorias" : " categoria") + " · " + brl0(fechadas.reduce(function (t, c) { return t + c.total; }, 0)) + "</b><span>" +
-              fechadas.slice(0, 4).map(function (c) { return esc(c.nome); }).join(", ") + (fechadas.length > 4 ? "…" : "") + ". Abre no raio-x completo, compra por compra.</span></div>" : "") });
+            (fechadas.length ? '<button class="rx-tranca acao" data-oferta><b>🔒 Mais ' + fechadas.length + (fechadas.length > 1 ? " categorias" : " categoria") + " · " + brl0(fechadas.reduce(function (t, c) { return t + c.total; }, 0)) + "</b><span>" +
+              fechadas.slice(0, 4).map(function (c) { return esc(c.nome); }).join(", ") + (fechadas.length > 4 ? "…" : "") + ".</span><i>Abrir tudo · " + esc(C.PRECO || "R$ 19,90") + " →</i></button>" : "") });
     }
 
     // parcelas: quanto já chegou comprometido e quanto ainda vem
@@ -218,7 +218,29 @@
         texto: Math.round(pc.total / r.total * 100) + "% " + (F.length === 1 ? "dessa fatura" : "do que passou no cartão") + " são parcelas. Foram " + pc.n + " no período.",
         zoeira: "O você do passado mandou a conta. 🧾",
         extra: pc.futuro > 0 ? '<div class="descoberta"><span>Ainda vêm pela frente</span><b>' + brl0(pc.futuro) + "</b><span>em parcelas de " + pc.abertas + (pc.abertas > 1 ? " compras" : " compra") + " nas próximas faturas." +
-          (aberto ? (pc.maior ? " A maior: " + esc(pc.maior.nome) + ", faltam " + pc.maior.faltam + "× de " + brl(pc.maior.valor) + "." : "") : " 🔒 Quais são e até quando cada uma vai: no raio-x completo.") + "</span></div>" : "" });
+          (aberto ? (pc.maior ? " A maior: " + esc(pc.maior.nome) + ", faltam " + pc.maior.faltam + "× de " + brl(pc.maior.valor) + "." : "") : "") + "</span>" + (aberto ? "" : '<button class="mini-oferta acao" data-oferta>🔒 Ver quais são e até quando vão →</button>') + "</div>" : "" });
+    }
+
+    // a descoberta completa, de graça, logo no começo: é a promessa do anúncio e o momento em que o plano faz mais sentido. Antes, a pessoa chuta: errar o chute é o que faz o número doer.
+    var d = r.assinaturas.descoberta;
+    if (d) {
+      var real = r.assinaturas.anual;
+      var redondo = function (v) { var p = v >= 2000 ? 500 : v >= 500 ? 100 : v >= 150 ? 50 : 10; return Math.max(p, Math.round(v / p) * p); };
+      var noMeio = Math.round(real) % 2 === 0; // a resposta certa não fica sempre no mesmo botão
+      var c1 = redondo(real * (noMeio ? 0.6 : 0.4)), c2 = redondo(real * (noMeio ? 1.4 : 0.75));
+      if (c2 <= c1) c2 = c1 * 2;
+      var certa = real <= c1 ? "ate" : real <= c2 ? "meio" : "mais";
+      S.push({ cor: "#a259ff", medio: true, chute: true, kicker: "CHUTA", grande: "Quanto vai embora por ano em assinatura?",
+        texto: "Streaming, app, academia: tudo que cobra sozinho todo mês no seu cartão.",
+        extra: '<div class="chute">' + [["ate", "Até " + brl0(c1)], ["meio", "De " + brl0(c1) + " a " + brl0(c2)], ["mais", "Mais de " + brl0(c2)]].map(function (o) {
+          return '<button class="acao" data-chute="' + o[0] + '" data-certa="' + (o[0] === certa ? 1 : 0) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" });
+      S.push({ cor: "#a259ff", escuro: true, kicker: "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
+        texto: curto
+          ? r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura") + " no seu cartão. Se cobram todo mês, dão isso no ano. A que mais pesa:"
+          : r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
+        extra: '<div class="descoberta"><b>' + esc(d.nome) + "</b><span>" + brl(d.mensal) + " por mês = <strong>" + brl0(d.anual) + " por ano</strong></span>" +
+          '<p class="pergunta">Você ainda usa?</p><div class="escolha acao"><button data-d="uso">Vou manter</button><button data-d="revisar">Quero cancelar</button></div>' +
+          '<p class="escolha-nota">Tocar não cancela nada: eu só te mostro o caminho.</p><p class="resposta" hidden></p></div>', descoberta: true });
     }
 
     if (r.delivery.n >= 12) S.push({ cor: "#ff5a36", kicker: "DELIVERY", grande: r.delivery.n + " pedidos",
@@ -259,28 +281,6 @@
 
     if (r.tarifas.total >= 30) S.push({ cor: "#ef476f", escuro: true, kicker: "O BANCO AGRADECE", grande: brl0(r.tarifas.total), texto: "foram de juros, IOF e tarifa. Dinheiro que não virou nada.", zoeira: "Presente de Natal pro banco, todo mês. 🎁" });
     if (r.apostas.n >= 3) S.push({ cor: "#d7263d", escuro: true, kicker: "APOSTAS", grande: brl0(r.apostas.total), texto: "em " + r.apostas.n + " apostas e depósitos ao longo do ano.", zoeira: "A casa sempre ganha. Sempre. 🎰" });
-
-    // a descoberta completa, de graça. Antes, a pessoa chuta: errar o chute é o que faz o número doer.
-    var d = r.assinaturas.descoberta;
-    if (d) {
-      var real = r.assinaturas.anual;
-      var redondo = function (v) { var p = v >= 2000 ? 500 : v >= 500 ? 100 : v >= 150 ? 50 : 10; return Math.max(p, Math.round(v / p) * p); };
-      var noMeio = Math.round(real) % 2 === 0; // a resposta certa não fica sempre no mesmo botão
-      var c1 = redondo(real * (noMeio ? 0.6 : 0.4)), c2 = redondo(real * (noMeio ? 1.4 : 0.75));
-      if (c2 <= c1) c2 = c1 * 2;
-      var certa = real <= c1 ? "ate" : real <= c2 ? "meio" : "mais";
-      S.push({ cor: "#a259ff", medio: true, chute: true, kicker: "CHUTA", grande: "Quanto vai embora por ano em assinatura?",
-        texto: "Streaming, app, academia: tudo que cobra sozinho todo mês no seu cartão.",
-        extra: '<div class="chute">' + [["ate", "Até " + brl0(c1)], ["meio", "De " + brl0(c1) + " a " + brl0(c2)], ["mais", "Mais de " + brl0(c2)]].map(function (o) {
-          return '<button class="acao" data-chute="' + o[0] + '" data-certa="' + (o[0] === certa ? 1 : 0) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" });
-      S.push({ cor: "#a259ff", escuro: true, kicker: "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
-        texto: curto
-          ? r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura") + " no seu cartão. Se cobram todo mês, dão isso no ano. A que mais pesa:"
-          : r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
-        extra: '<div class="descoberta"><b>' + esc(d.nome) + "</b><span>" + brl(d.mensal) + " por mês = <strong>" + brl0(d.anual) + " por ano</strong></span>" +
-          '<p class="pergunta">Você ainda usa?</p><div class="escolha acao"><button data-d="uso">Vou manter</button><button data-d="revisar">Quero cancelar</button></div>' +
-          '<p class="escolha-nota">Tocar não cancela nada: eu só te mostro o caminho.</p><p class="resposta" hidden></p></div>', descoberta: true });
-    }
 
     // pra onde isso vai: o ritmo de hoje esticado pro ano que vem (é a deixa pro plano)
     if (!r.periodo.completo && !r.semCartao) S.push({ cor: "#7c5cff", kicker: "NESSE RITMO", grande: brl0(r.total / meses * 12),
@@ -382,7 +382,7 @@
   // antes de ir pro pagamento: a análise fica guardada só neste aparelho, pra abrir sozinha quando voltar
   function guardarParaDepois() {
     if (estado.exemplo || !estado.lidos) return;
-    try { localStorage.setItem(CHAVE_DADOS, JSON.stringify({ lidos: estado.lidos, marcas: estado.marcas })); } catch (e) {}
+    try { localStorage.setItem(CHAVE_DADOS, JSON.stringify({ lidos: estado.lidos, marcas: estado.marcas, vistos: estado.vistos })); } catch (e) {}
   }
   function recuperarGuardado() {
     try {
@@ -434,11 +434,13 @@
         marcar("chutou"); mostrar(estado.i + 1);
       });
     });
+    ligarOferta(el);
+    if (!s.oferta) estado.voltarPara = null;
     var ultimo = estado.i === S.length - 1;
     $("#hist-conta").textContent = (estado.i + 1) + " de " + S.length;
     $("#hist-voltar").style.visibility = estado.i ? "visible" : "hidden";
     $("#hist-ir").hidden = ultimo;
-    $("#hist-ir").textContent = estado.i === 0 ? "Começar →" : s.chute ? "Não sei, me mostra →" : "Continuar →";
+    $("#hist-ir").textContent = estado.voltarPara != null ? "Continuar a história →" : estado.i === 0 ? "Começar →" : s.chute ? "Não sei, me mostra →" : "Continuar →";
     document.querySelectorAll("#barras span").forEach(function (b, k) { b.className = k <= estado.i ? "feita" : ""; });
     var verCard = $("#ver-card");
     if (verCard) verCard.addEventListener("click", function () { if (liberado() && !estado.exemplo) abrirCompleto(); else abrirCard(); });
@@ -457,6 +459,30 @@
     if (estado.i === S.length - 1) marcar("terminou_analise");
   }
 
+  // cadeado tocado no meio da história: pula pro slide da oferta e sabe voltar pra onde a pessoa estava
+  function ligarOferta(el) {
+    el.querySelectorAll("[data-oferta]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var k = -1; estado.slides.forEach(function (x, j) { if (x.oferta) k = j; });
+        marcar("tocou_cadeado");
+        if (k < 0) return irProPlano();
+        if (k !== estado.i) estado.voltarPara = estado.i;
+        mostrar(k);
+      });
+    });
+  }
+  function avancar() {
+    var v = estado.voltarPara;
+    if (v != null) { estado.voltarPara = null; return mostrar(v + 1); }
+    if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1);
+  }
+  function recuar() {
+    var v = estado.voltarPara;
+    if (v != null) { estado.voltarPara = null; return mostrar(v); }
+    mostrar(estado.i - 1);
+  }
+
   function ligarDescoberta(el) {
     var d = estado.r.assinaturas.descoberta, resp = el.querySelector(".resposta");
     el.querySelectorAll("[data-d]").forEach(function (b) {
@@ -469,23 +495,24 @@
         resp.innerHTML = m === "revisar"
           ? (d.link ? 'Cancela aqui: <a href="' + esc(d.link) + '" target="_blank" rel="noopener">' + esc(d.nome) + " →</a>. " : "Entra no app ou site de " + esc(d.nome) + " e cancela o plano. ") + "São " + brl0(d.anual) + " de volta por ano."
           : "Beleza, essa fica na lista das que você mantém.";
-        if (outras > 0) resp.innerHTML += " Tem mais " + outras + " pra conferir no plano de corte.";
+        if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir no plano de corte."
+          : ' <button class="mini-oferta acao" data-oferta>🔒 Tem mais ' + outras + " no seu cartão. Ver →</button>";
+        ligarOferta(resp);
+        if (liberado() && !estado.exemplo && !estado.naoGuardar) guardarParaDepois();
         resp.hidden = false;
         marcar("descoberta_" + m);
       });
     });
   }
 
-  $("#toque-ir").addEventListener("click", function () {
-    if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1);
-  });
-  $("#toque-voltar").addEventListener("click", function () { mostrar(estado.i - 1); });
-  $("#hist-ir").addEventListener("click", function () { if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1); });
-  $("#hist-voltar").addEventListener("click", function () { mostrar(estado.i - 1); });
+  $("#toque-ir").addEventListener("click", avancar);
+  $("#toque-voltar").addEventListener("click", recuar);
+  $("#hist-ir").addEventListener("click", avancar);
+  $("#hist-voltar").addEventListener("click", recuar);
   document.addEventListener("keydown", function (e) {
     if ($("#historia").hidden) return;
-    if (e.key === "ArrowRight" || e.key === " ") mostrar(estado.i + 1);
-    if (e.key === "ArrowLeft") mostrar(estado.i - 1);
+    if (e.key === "ArrowRight" || e.key === " ") avancar();
+    if (e.key === "ArrowLeft") recuar();
   });
   $("#rever").addEventListener("click", function () { ir("historia"); mostrar(0); });
 
@@ -670,22 +697,29 @@
   // ---------------- completo ----------------
   function abrirCompleto(confirmado) {
     montarHistoria(); // quem liberou vê a história e o raio-x sem cadeado
-    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); } });
-    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu raio-x completo e o plano tão liberados neste aparelho.</p>');
+    var salvar = function () { if (!estado.exemplo && !estado.naoGuardar) guardarParaDepois(); };
+    Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); },
+      aoSalvar: salvar, aoApagar: function () { estado.naoGuardar = true; apagarGuardado(); } });
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado e fica salvo neste aparelho.</p>');
     ir("completo");
-    if (!estado.exemplo) apagarGuardado();
+    salvar(); // quem pagou abre o site de novo e o plano tá lá (fica só no aparelho, e dá pra apagar)
   }
 
   // liberou (pagamento ou código): abre o plano com o que tiver à mão
+  function abrirGuardado(g, confirmado) {
+    estado.exemplo = false; estado.naoGuardar = false; estado.lidos = g.lidos; estado.marcas = g.marcas || {}; estado.vistos = g.vistos || {};
+    estado.r = analisar(g.lidos);
+    abrirCompleto(confirmado);
+  }
   function liberar(doPagamento) {
     try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (e) {}
+    // pede pro navegador não limpar o que tá guardado deste site
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    $("#volta").hidden = true; $("#ja-capa").hidden = true; $("#ja-topo").hidden = true;
     marcar(doPagamento ? "liberou_pagamento" : "liberou_completo");
     if (estado.r && !estado.exemplo) return abrirCompleto(doPagamento);
     var g = recuperarGuardado();
-    if (g) {
-      estado.exemplo = false; estado.lidos = g.lidos; estado.marcas = g.marcas || {};
-      try { estado.r = analisar(g.lidos); return abrirCompleto(doPagamento); } catch (e) {}
-    }
+    if (g) { try { return abrirGuardado(g, doPagamento); } catch (e) {} }
     // pagou em outro aparelho (ou limpou o navegador): escolhe as faturas de novo e o plano abre direto
     estado.exemplo = false;
     ir("arquivo");
@@ -702,18 +736,40 @@
       return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
     });
   }
-  $("#form-codigo").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var cod = $("#codigo").value.trim().toUpperCase(), aviso = $("#erro-codigo");
-    if (!cod) return;
-    sha256(cod).then(function (h) {
-      if ((C.CODIGOS || []).indexOf(h) > -1) {
-        aviso.hidden = true;
-        if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu plano."; aviso.hidden = false; }
-        else liberar(false);
-      } else { aviso.textContent = "Esse código não bateu. Confere no e-mail da compra."; aviso.hidden = false; }
+  // o código vale na oferta ("pagou e não abriu?") e na capa ("já comprei"): é por ele que o acesso volta em outro aparelho
+  document.querySelectorAll("form[data-codigo]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var cod = f.querySelector("input").value.trim().toUpperCase(), aviso = f.parentNode.querySelector(".erro");
+      if (!cod) return;
+      sha256(cod).then(function (h) {
+        if ((C.CODIGOS || []).indexOf(h) > -1) {
+          aviso.hidden = true;
+          if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu plano."; aviso.hidden = false; }
+          else liberar(false);
+        } else { aviso.textContent = "Esse código não bateu. Confere no guia que chegou no e-mail da compra."; aviso.hidden = false; }
+      });
     });
   });
+
+  $("#ja-topo").addEventListener("click", function () {
+    var d = $("#ja-capa"); d.open = true;
+    d.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { d.querySelector("input").focus({ preventScroll: true }); }, 400);
+  });
+  // quem já pagou e volta: a capa mostra o caminho de volta pro plano
+  (function boasVindas() {
+    if (!liberado() || /liberar=/.test(location.search + location.hash)) return;
+    var caixa = $("#volta"), g = recuperarGuardado();
+    $("#ja-capa").hidden = true; $("#ja-topo").hidden = true;
+    caixa.innerHTML = g
+      ? '<b>✓ Seu plano tá salvo neste aparelho</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu plano →</button>'
+      : "<b>✓ Seu acesso tá liberado neste aparelho</b><span>Solta a fatura e o seu plano completo abre.</span>";
+    caixa.hidden = false;
+    if (g) $("#abrir-salvo").addEventListener("click", function () {
+      try { abrirGuardado(g); marcar("voltou_pro_plano"); } catch (e) { caixa.hidden = true; }
+    });
+  })();
 
   (function voltaDoPagamento() {
     var m = (location.search + location.hash).match(/liberar=([A-Za-z0-9-]+)/);

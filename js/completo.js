@@ -52,6 +52,8 @@
       h += '<div class="bloco bloco-planilha"><b>📊 A planilha</b><p class="nota">Os ' + r.n + " gastos já separados por categoria. Abre no Excel e no Google Planilhas.</p>" +
         (opcoes.exemplo ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera o seu plano.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
           : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>') + "</div>";
+      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">O plano fica salvo neste aparelho: é só abrir o site. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
+        '<button class="btn-link" id="apagar-dados">Apagar minha fatura deste aparelho</button></div>';
       return h;
     }
 
@@ -128,10 +130,10 @@
     }
 
     function abrir(id) {
-      if (id === "raiox") { vistos.raiox = true; if (opcoes.aoAbrirRaioX) opcoes.aoAbrirRaioX(); return; }
+      if (id === "raiox") { vistos.raiox = true; if (opcoes.aoSalvar) opcoes.aoSalvar(); if (opcoes.aoAbrirRaioX) opcoes.aoAbrirRaioX(); return; }
       if (id !== "inicio" && !telas[id]) return;
       atual = id;
-      if (id !== "inicio") vistos[id] = true;
+      if (id !== "inicio") { vistos[id] = true; if (opcoes.aoSalvar) opcoes.aoSalvar(); }
       desenhar();
       window.scrollTo(0, 0);
     }
@@ -151,8 +153,15 @@
             item.querySelector(".item-passo").hidden = m !== "revisar";
             atualizarTotal();
             if (opcoes.aoMarcar) opcoes.aoMarcar(a.nome, m);
+            if (opcoes.aoSalvar) opcoes.aoSalvar();
           });
         });
+      });
+      var ap = el.querySelector("#apagar-dados");
+      if (ap) ap.addEventListener("click", function () {
+        if (!ap.getAttribute("data-certeza")) { ap.setAttribute("data-certeza", "1"); ap.textContent = "Toca de novo pra apagar de vez"; return; }
+        opcoes.aoApagar();
+        ap.outerHTML = '<p class="nota">Apagada. Seu acesso continua liberado: é só soltar a fatura de novo quando quiser.</p>';
       });
       var bp = el.querySelector("#baixar-planilha");
       if (bp) bp.addEventListener("click", function () { baixarPlanilha(r, marcas); });

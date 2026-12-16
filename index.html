@@ -17,14 +17,15 @@
 <meta name="apple-mobile-web-app-title" content="Ano em Reais">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d4ff3a'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2309090f'>R$</text></svg>">
 <link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612162230">
+<link rel="stylesheet" href="style.css?v=202612170010">
 </head>
 <body>
 <main id="app">
 
   <!-- 1. começo -->
   <section class="tela tela-inicio" id="inicio">
-    <div class="marca">ano em reais</div>
+    <div class="marca">ano em reais<button class="ja-topo" id="ja-topo">Já comprei</button></div>
+    <div class="volta" id="volta" hidden></div>
     <p class="kicker">RETROSPECTIVA 2026</p>
     <h1>Pra onde foi o seu <em>dinheiro</em> em 2026?</h1>
     <p class="sub">Solta a fatura do cartão e vê na hora: pra onde foi cada real, quanto o delivery e o Uber levaram e o que tá pingando todo mês.</p>
@@ -32,6 +33,15 @@
     <p class="sob-botao">Sem cadastro · fatura de qualquer banco</p>
     <button class="previa" id="previa" data-exemplo aria-label="Ver um exemplo"></button>
     <button class="btn-link" data-exemplo>Ver o exemplo completo</button>
+    <details class="ja-paguei ja-capa" id="ja-capa">
+      <summary>Já comprei · abrir meu plano</summary>
+      <form data-codigo>
+        <input placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters" aria-label="Código de acesso">
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+      <p class="erro" hidden></p>
+      <p class="sob-botao">O código tá no guia que a Hotmart te mandou por e-mail.</p>
+    </details>
     <ul class="confia">
       <li><b>A fatura não sai do seu celular</b>A conta é feita aqui no navegador. Nada é enviado pra servidor nenhum.</li>
       <li><b>Sem senha de banco, sem cadastro</b>Você só escolhe o PDF que o banco já te manda por e-mail.</li>
@@ -42,6 +52,7 @@
   <!-- 2. o arquivo -->
   <section class="tela tela-arquivo" id="arquivo" hidden>
     <button class="voltar" data-ir="inicio" aria-label="Voltar">←</button>
+    <p class="ok-pago" id="aviso-pago" hidden>✓ Seu acesso tá liberado! Escolhe as faturas e o seu plano completo abre no final.</p>
     <p class="kicker">PASSO ÚNICO</p>
     <h2>Pega as faturas do seu cartão</h2>
     <div class="passos">
@@ -61,7 +72,6 @@
       <span class="soltar-texto">Escolher os arquivos</span>
       <span class="soltar-sub">PDF, CSV ou OFX · pode escolher vários</span>
     </label>
-    <p class="ok-pago" id="aviso-pago" hidden>✓ Pagamento confirmado! Escolhe as faturas de novo e o seu plano abre direto no final.</p>
     <p class="erro" id="erro" hidden></p>
     <ul class="confia">
       <li><b>Os arquivos são lidos no seu aparelho</b>Nada sobe pra servidor nenhum.</li>
@@ -110,7 +120,7 @@
       <p class="garantia">Pix ou cartão · 7 dias de garantia · depois do pagamento, o plano abre sozinho aqui</p>
       <details class="ja-paguei">
         <summary>Pagou e não abriu? Usa o código do e-mail</summary>
-        <form id="form-codigo">
+        <form id="form-codigo" data-codigo>
           <input id="codigo" placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters">
           <button class="btn" type="submit">Liberar</button>
         </form>
@@ -133,11 +143,11 @@
 </nav>
 <div class="toast" id="toast" hidden></div>
 <footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. Nenhum dado sai do seu aparelho.</footer>
-<script src="js/config.js?v=202612162230"></script>
-<script src="js/nucleo.js?v=202612162230"></script>
-<script src="js/painel.js?v=202612162230"></script>
-<script src="js/completo.js?v=202612162230"></script>
-<script src="js/app.js?v=202612162230"></script>
-<script type="module" src="js/pdf.mjs?v=202612162230"></script>
+<script src="js/config.js?v=202612170010"></script>
+<script src="js/nucleo.js?v=202612170010"></script>
+<script src="js/painel.js?v=202612170010"></script>
+<script src="js/completo.js?v=202612170010"></script>
+<script src="js/app.js?v=202612170010"></script>
+<script type="module" src="js/pdf.mjs?v=202612170010"></script>
 </body>
 </html>

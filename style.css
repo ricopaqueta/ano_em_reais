@@ -444,3 +444,24 @@ div.p-loja-topo { cursor: default; }
   .hist-nav { bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 .slide.tem-extra .emoji-fundo { font-size: 62px; top: 66px; right: 22px; }
+
+/* ============ quem já pagou: caminho de volta na capa, e o bloco de acesso no plano ============ */
+.volta { margin: 0 0 18px; padding: 14px; border-radius: 16px; background: rgba(212, 255, 58, 0.08); border: 1px solid var(--lima); display: grid; gap: 10px; }
+.volta b { font: 800 15px var(--display); color: var(--lima); }
+.volta span { font-size: 14px; line-height: 1.4; color: var(--suave); }
+.ja-capa { margin-top: 0; }
+.ja-capa .sob-botao { margin-top: 4px; }
+.bloco-acesso { margin-top: 12px; }
+.bloco-acesso > b { font: 800 16px var(--display); }
+.bloco-acesso .nota { margin: 4px 0 6px; }
+.bloco-acesso .nota b { color: var(--tinta); }
+.bloco-acesso .btn-link { padding: 6px 0 0; margin: 0; font-size: 13.5px; }
+/* ============ cadeados da história que levam pra oferta ============ */
+button.rx-tranca { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.rx-tranca i { font: 800 14px var(--display); font-style: normal; color: var(--lima); margin-top: 4px; }
+.mini-oferta { display: block; width: 100%; margin-top: 10px; padding: 11px 12px; border-radius: 12px; border: 1px dashed rgba(212, 255, 58, 0.6); background: rgba(212, 255, 58, 0.08); color: var(--lima); font: 800 14px var(--display); text-align: left; cursor: pointer; }
+.hist-nav #hist-ir { white-space: nowrap; }
+.tela-inicio .marca { display: flex; align-items: center; }
+.ja-topo { margin-left: auto; background: none; border: 1px solid rgba(255, 255, 255, 0.22); color: var(--suave); border-radius: 999px; padding: 7px 12px; font: 700 12.5px var(--display); letter-spacing: 0; cursor: pointer; }
+.ja-topo[hidden] { display: none; }
+#arquivo .ok-pago { margin: 0 0 16px; }

@@ -71,7 +71,10 @@ await espera(2300); marco("historia");
 const n = (await js("document.querySelectorAll('#barras span').length")).result.value;
 for (let i = 1; i < n; i++) {
   await espera(i === 1 ? 1700 : 1450);
-  await js("document.querySelector('#toque-ir').click()");
+  // no slide do chute, a gravação chuta errado de propósito (o slide seguinte mostra "você chutou...")
+  const chute = (await js("!!document.querySelector('#slide [data-chute]')")).result.value;
+  if (chute) await espera(900);
+  await js(chute ? "document.querySelector('#slide [data-chute][data-certa=\"0\"]').click()" : "document.querySelector('#toque-ir').click()");
   const k = (await js("document.querySelector('#slide .kicker').textContent")).result.value;
   marco("slide:" + k);
   if (/PINGANDO/.test(k)) {

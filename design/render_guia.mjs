@@ -1,4 +1,4 @@
-// Gera o PDF do guia de acesso com o código (que fica só na máquina, em teste/codigo_acesso.txt).
+// Gera o PDF do guia de acesso com o botão de abrir e o código (os dois ficam só na máquina, na pasta teste/).
 // node design/render_guia.mjs  -> design/saida/Raio-X-do-Cartao-guia-de-acesso.pdf
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
@@ -7,7 +7,9 @@ import { pathToFileURL } from "node:url";
 const AQUI = path.resolve("design"), SAIDA = path.join(AQUI, "saida"); mkdirSync(SAIDA, { recursive: true });
 const codigo = readFileSync("teste/codigo_acesso.txt", "utf8").trim();
 const tmp = path.join(SAIDA, "_guia.html");
-writeFileSync(tmp, readFileSync(path.join(AQUI, "guia.html"), "utf8").replaceAll("{{CODIGO}}", codigo));
+// o link que libera em um toque (o mesmo da volta do pagamento; fica só na máquina, em teste/link_obrigado.txt)
+const link = readFileSync("teste/link_obrigado.txt", "utf8").split(/\r?\n/).find(l => l.startsWith("https://")).trim();
+writeFileSync(tmp, readFileSync(path.join(AQUI, "guia.html"), "utf8").replaceAll("{{CODIGO}}", codigo).replaceAll("{{LINK}}", link));
 const perfil = path.join(SAIDA, "chrome-tmp2");
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--remote-debugging-port=9335", `--user-data-dir=${perfil}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
 const espera = ms => new Promise(r => setTimeout(r, ms));
