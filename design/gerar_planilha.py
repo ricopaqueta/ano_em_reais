@@ -1,4 +1,4 @@
-"""Planilha bônus: Orçamento 2027 + Cobranças que se repetem. -> design/saida/Orcamento-2027-Ano-em-Reais.xlsx"""
+"""Planilha bônus: Orçamento 2027 + Cobranças que se repetem. -> design/saida/CADE-Orcamento-2027.xlsx"""
 from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
@@ -6,7 +6,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-INK, INK2, LIMA, CINZA, BRANCO = "09090F", "1B1A29", "D4FF3A", "A9A4C4", "FFFFFF"
+INK, INK2, LIMA, CINZA, BRANCO = "16130F", "1C1915", "FFD23F", "C2B8A6", "FFFFFF"
 MOEDA = '"R$" #,##0.00'
 fino = Side(style="thin", color="E4E2EE")
 borda = Border(bottom=fino)
@@ -39,14 +39,14 @@ wb = Workbook()
 # --- como usar
 ws = wb.active
 ws.title = "Como usar"
-titulo(ws, "Orçamento 2027", "Bônus do Raio-X do Cartão · Ano em Reais", 8)
+titulo(ws, "Orçamento 2027", "Bônus do dossiê · CADÊ?", 8)
 ws.column_dimensions["B"].width = 100
 passos = [
-    "1. Na aba Orçamento, preencha a META de cada categoria (coluna C). Use o orçamento que o Raio-X montou com o seu ano de verdade.",
+    "1. Na aba Orçamento, preencha a META de cada categoria (coluna C). Use a meta que o CADÊ? montou com o seu ano de verdade.",
     "2. Todo mês, lance quanto gastou em cada categoria. O total do ano, a média e a diferença da meta se calculam sozinhos.",
     "3. Média acima da meta fica vermelha. Abaixo da meta fica verde.",
     "4. Na aba Cobranças, liste tudo que se repete no cartão. Marque Ainda uso ou Revisar e veja quanto sobra por ano.",
-    "5. A cada 3 meses, rode o Raio-X de novo em ano.ringue.app com as faturas novas e compare.",
+    "5. A cada 3 meses, investigue de novo em ano.ringue.app com as faturas novas e compare.",
 ]
 for i, p in enumerate(passos):
     c = ws.cell(5 + i * 2, 2, p)
@@ -74,7 +74,7 @@ for i, cat in enumerate(CATS):
     for j in range(13):
         c = ws.cell(r, 3 + j)
         aplicar(c, number_format=MOEDA, font=Font(name="Arial", size=10), border=borda)
-    ws.cell(r, 3).fill = PatternFill("solid", fgColor="F4FFD1")
+    ws.cell(r, 3).fill = PatternFill("solid", fgColor="FFF3C4")
     ws.cell(r, 16, f"=SUM(D{r}:O{r})")
     ws.cell(r, 17, f'=IF(COUNT(D{r}:O{r})=0,0,AVERAGE(D{r}:O{r}))')
     ws.cell(r, 18, f"=IF(C{r}=0,0,Q{r}-C{r})")
@@ -108,7 +108,7 @@ for r in range(6, 36):
     dv.add(ws.cell(r, 5))
     for col in range(2, 7):
         ws.cell(r, col).border = borda
-ws.conditional_formatting.add("B6:F35", FormulaRule(formula=['$E6="Revisar"'], fill=PatternFill("solid", fgColor="F4FFD1")))
+ws.conditional_formatting.add("B6:F35", FormulaRule(formula=['$E6="Revisar"'], fill=PatternFill("solid", fgColor="FFF3C4")))
 ws["H5"], ws["H6"] = "Todas juntas, por ano", "=SUM(D6:D35)"
 ws["H8"], ws["H9"] = "Cortando as marcadas Revisar", '=SUMIF(E6:E35,"Revisar",D6:D35)'
 ws.column_dimensions["H"].width = 30
@@ -121,7 +121,7 @@ for i, (n, v, d, o) in enumerate(exemplo):
 ws.freeze_panes = "B6"
 
 wb.active = 0
-destino = Path("design/saida/Orcamento-2027-Ano-em-Reais.xlsx")
+destino = Path("design/saida/CADE-Orcamento-2027.xlsx")
 destino.parent.mkdir(parents=True, exist_ok=True)
 wb.save(destino)
 print(destino)
