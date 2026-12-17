@@ -10,6 +10,7 @@
   var EH_PERFIL = SITE.charAt(0) === "@";
   var IG = "@" + (C.INSTAGRAM || "cade.fatura");
   document.querySelectorAll("[data-ig]").forEach(function (a) { if (a.tagName === "A") a.href = "https://instagram.com/" + IG.slice(1); if (!a.children.length) a.textContent = IG; });
+  document.querySelectorAll("[data-preco]").forEach(function (el) { el.textContent = C.PRECO || "R$ 19,90"; });
 
   var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false, vistosSlides: {} };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
