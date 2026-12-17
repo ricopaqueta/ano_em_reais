@@ -69,11 +69,14 @@ def pagina(nome, corpo, preto=False):
         f'<body class="{"preto" if preto else ""}">{corpo}</body></html>', encoding="utf-8")
 
 def cenas():
-    pagina("hook", '''<div class="mini">CADÊ<b>?</b></div>
-<div class="w" style="top:520px"><p class="etq">TESTE RÁPIDO</p>
-<h1 style="margin-top:36px">PARA O<br><em>vídeo.</em></h1>
-<p class="sub" style="font-size:60px;color:#16130f;font-weight:800">O suspeito que aparecer é o que esvazia o seu cartão.</p></div>
-<div class="carimbo" style="right:120px;top:600px;transform:rotate(10deg);font-size:120px;padding:10px 30px">✋</div>''')
+    pagina("hook_a", '''<div class="mini">CADÊ<b>?</b></div>
+<div class="w" style="top:470px"><p class="etq">✋ PARE</p>
+<h1 style="margin-top:36px;font-size:124px">Vamos descobrir quem tá acabando com o seu <em>dinheiro.</em></h1>
+<p class="sub" style="font-size:54px;color:#16130f;font-weight:800">Para o vídeo: o suspeito que aparecer é o seu.</p></div>''')
+    pagina("hook_b", '''<div class="mini">CADÊ<b>?</b></div>
+<div class="w" style="top:470px"><p class="etq">INVESTIGAÇÃO ABERTA</p>
+<h1 style="margin-top:36px;font-size:124px">Seu dinheiro tá sumindo. Tenho 8 <em>suspeitos.</em></h1>
+<p class="sub" style="font-size:54px;color:#16130f;font-weight:800">Para o vídeo: o que aparecer é o seu.</p></div>''')
     for i, (emo, nome, crime) in enumerate(SUSPEITOS):
         pagina(f"s{i}", f'''<div class="faixa">✋ PARA O VÍDEO AQUI</div>
 <div class="proc">PROCURADO</div>
@@ -84,8 +87,7 @@ def cenas():
 <div class="w" style="top:470px"><h1 style="font-size:132px">Parou em <em>qual?</em> 👀</h1>
 <p class="sub">Comenta o número do seu suspeito.</p><div class="grade">{grade}</div></div>''', preto=True)
     pagina("chutar", '''<div class="mini">CADÊ<b>?</b></div>
-<div class="w" style="top:560px"><h1 style="font-size:136px">Agora para de <em>chutar.</em></h1>
-<p class="sub" style="font-size:62px;color:#16130f;font-weight:800">Descobre o seu de verdade 👇</p></div>''')
+<div class="w" style="top:500px"><p class="sub" style="font-size:60px;margin:0 0 30px">Você escolheu um suspeito.</p><h1 style="font-size:124px">Agora vamos investigar a sua fatura <em>de verdade.</em></h1></div>''')
     pagina("demo1", f'''<div class="w" style="top:270px"><p class="etq">PASSO 1</p>
 <h1 style="font-size:96px;margin-top:22px">Solta a fatura do <em>cartão.</em></h1></div>
 <div class="fone"><img src="{(TELAS / '00_capa.png').as_uri()}"></div>''')
@@ -96,11 +98,12 @@ def cenas():
 <div class="revista"><img src="{(TELAS / 'capa_revista.png').as_uri()}"></div>
 <p style="position:absolute;left:0;right:0;top:1730px;text-align:center;font:600 32px 'Inter Tight';color:#7a705f">capa de exemplo · a sua sai com os seus gastos</p>''')
     pagina("fim", '''<div class="mini">CADÊ<b>?</b></div>
-<div class="w" style="top:480px"><h1 style="font-size:132px">Qual é o <em>seu</em> suspeito?</h1>
+<div class="w" style="top:430px"><h1 style="font-size:116px">Descubra quem tá levando o seu <em>dinheiro.</em></h1>
 <div class="url">ano.ringue.app</div>
-<p class="sub" style="color:#16130f;font-weight:800;margin-top:70px">Grátis · sem cadastro · qualquer banco</p>
-<p class="sub" style="margin-top:22px">🔒 A fatura não sai do seu celular.</p>
-<p class="sub" style="margin-top:22px;font-weight:800;color:#e2231a">@cade.fatura</p></div>''')
+<p class="sub" style="color:#16130f;font-weight:900;margin-top:64px;font-size:60px">INVESTIGUE SUA FATURA GRÁTIS</p>
+<p class="sub" style="margin-top:18px">Sem cadastro · qualquer banco</p>
+<p class="sub" style="margin-top:18px">🔒 A fatura não sai do seu celular.</p>
+<p class="sub" style="margin-top:18px;font-weight:800;color:#e2231a">@cade.fatura</p></div>''')
 
 def renderiza():
     perfil = AQUI / ".perfil_chrome"
@@ -121,13 +124,14 @@ def zoom(img, s, dx=0, dy=0):
 def soco(n, de=1.06):  # escala que "bate" e assenta
     return [1 + (de - 1) * (1 - k / max(1, n - 1)) ** 3 for k in range(n)]
 
+GANCHO = "hook_a"
 def monta(Q):
     seq, sons = [], []  # sons: (quadro, tipo)
     def add(img, n, escalas=None, som=None):
         if som: sons.append((len(seq), som))
         for k in range(n): seq.append(zoom(img, escalas[k] if escalas else 1))
     # 0,0–1,2s gancho
-    add(Q["hook"], 36, [1 + 0.035 * k / 35 for k in range(36)], "batida")
+    add(Q[GANCHO], 42, [1 + 0.035 * k / 41 for k in range(42)], "batida")
     # 1,2–6,6s embaralhando: 4 voltas, 5 quadros cada, ordem sem repetir em sequência
     ordem, ult = [], None
     rnd = random.Random(7)
@@ -150,7 +154,13 @@ def monta(Q):
         if not dy: seq.append(d1); continue
         fr = fundo.copy(); fr.paste(cel, (caixa[0], caixa[1] + dy)); seq.append(fr)
     # 12,4–15,0s passo 2: a capa cai com carimbo
-    add(Q["demo2"], 78, [1.25 - 0.25 * (1 - (1 - min(1, k / 7)) ** 3) for k in range(78)], "carimbo")
+    add(Q["demo2"], 30, [1.25 - 0.25 * (1 - (1 - min(1, k / 7)) ** 3) for k in range(30)], "carimbo")
+    sons.append((len(seq), "vush"))
+    for k in range(66):  # close no suspeito revelado
+        t = min(1, k / 14); e = 1 - (1 - t) ** 3; sz = 1 + 0.75 * e
+        cy = 960 + (1210 - 960) * e
+        cw, ch = W / sz, H / sz; x0, y0 = 540 - cw / 2, cy - ch / 2
+        seq.append(Q["demo2"].crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS))
     # 15,0–18,0s final
     add(Q["fim"], 90, soco(90, 1.05), "batida")
     return seq, sons
@@ -187,18 +197,20 @@ def trilha(n_quadros, sons):
     return caminho
 
 def main():
+    global GANCHO
     cenas(); Q = renderiza()
-    seq, sons = monta(Q)
-    wav = trilha(len(seq), sons)
-    saida = SAIDA / "cade-reel-para-o-video.mp4"
     ff = imageio_ffmpeg.get_ffmpeg_exe()
-    p = subprocess.Popen([ff, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-                          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(saida)], stdin=subprocess.PIPE)
-    for fr in seq: p.stdin.write(fr.tobytes())
-    p.stdin.close(); p.wait()
-    Q["hook"].save(SAIDA / "cade-reel-capa.png")
-    print(saida, f"{len(seq) / FPS:.1f}s", p.returncode)
+    for GANCHO, nome in (("hook_a", "A-pare"), ("hook_b", "B-8-suspeitos")):
+        seq, sons = monta(Q)
+        wav = trilha(len(seq), sons)
+        saida = SAIDA / f"cade-reel-{nome}.mp4"
+        p = subprocess.Popen([ff, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                              "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+                              "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(saida)], stdin=subprocess.PIPE)
+        for fr in seq: p.stdin.write(fr.tobytes())
+        p.stdin.close(); p.wait()
+        Q[GANCHO].save(SAIDA / f"cade-reel-capa-{nome}.png")
+        print(saida.name, f"{len(seq) / FPS:.1f}s", p.returncode)
 
 if __name__ == "__main__":
     main()
