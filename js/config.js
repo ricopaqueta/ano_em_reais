@@ -3,7 +3,7 @@ window.CONFIG = {
   // o que aparece no card e no texto de compartilhar. Quando tiver domínio próprio, troca pelo domínio (sem https).
   SITE: "ano.ringue.app",
   // id do site no Umami Cloud (conta grátis) pra contar o funil. Vazio = não conta nada.
-  UMAMI_ID: "",
+  UMAMI_ID: "681f8b6a-3926-415e-a51c-c3346b42ce1b",
   // link do checkout da plataforma de pagamento (Kiwify, Hotmart...). Vazio = botão "em breve".
   CHECKOUT_URL: "https://pay.hotmart.com/V108989057X",
   PRECO: "R$ 19,90",
