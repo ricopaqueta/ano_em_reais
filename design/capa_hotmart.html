@@ -1,17 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: "Inter Tight"; src: url("../fontes/inter-tight.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Instrument Serif"; src: url("../fontes/instrument-serif-italic.woff2") format("woff2"); font-style: italic; }
 html,body{margin:0;width:1080px;height:1080px;overflow:hidden}
-body{background:#09090f;color:#f6f2ff;font-family:"Inter Tight",Arial,sans-serif;position:relative}
-.g{position:absolute;inset:0;background:radial-gradient(900px 800px at 0% 0%,rgba(124,92,255,.85),rgba(124,92,255,.18) 55%,transparent 78%),radial-gradient(760px 620px at 100% 100%,rgba(212,255,58,.30),transparent 70%)}
-.w{position:absolute;inset:0;padding:96px 92px;display:flex;flex-direction:column}
-.logo{width:150px;height:150px;border-radius:40px;background:#d4ff3a;color:#09090f;display:grid;place-items:center;font-size:66px;font-weight:900;letter-spacing:-.03em;box-shadow:0 20px 60px rgba(212,255,58,.25)}
-h1{font-size:150px;line-height:.9;letter-spacing:-.055em;font-weight:900;margin:64px 0 0}
-h2{font-size:84px;line-height:.98;letter-spacing:-.04em;font-weight:900;margin:26px 0 0;color:#d4ff3a}
-.s{margin-top:auto;display:flex;gap:16px;flex-wrap:wrap}
-.s span{padding:16px 26px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);font-size:32px;font-weight:800}
-</style></head><body><div class="g"></div><div class="w">
-<div class="logo">R$</div>
-<h1>Raio-X do Cartão</h1>
-<h2>Plano de Corte 2027</h2>
-<div class="s"><span>🔒 A fatura não sai do seu celular</span><span>Acesso que não vence</span></div>
-</div></body></html>
+body{position:relative;background:#f3ecdd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:#16130f;font-family:"Inter Tight",Arial,sans-serif}
+.faixa{background:#e2231a;color:#fff;font:800 30px "Inter Tight";letter-spacing:.2em;padding:22px 80px}
+.w{padding:40px 80px 0}
+.mast{display:flex;align-items:center;gap:20px;font:900 150px/1 "Inter Tight";letter-spacing:-.055em;padding-bottom:24px;border-bottom:10px solid #16130f;box-shadow:0 16px 0 -12px #16130f}
+.mast b{display:grid;place-items:center;width:140px;height:156px;background:#ffd23f;border:7px solid #16130f;border-radius:22px;font-size:124px;letter-spacing:0}
+h1{font:900 82px/.97 "Inter Tight";letter-spacing:-.05em;margin:54px 0 0}
+h1 em{font:italic 400 94px "Instrument Serif",serif;letter-spacing:-.01em;background:linear-gradient(180deg,transparent 55%,#ffd23f 55%,#ffd23f 92%,transparent 92%);padding:0 10px}
+.carimbo{position:absolute;right:84px;top:175px;color:#e2231a;border:7px solid #e2231a;outline:2px solid #e2231a;outline-offset:-18px;padding:16px 30px;font:900 40px "Inter Tight";letter-spacing:.14em;transform:rotate(9deg);opacity:.92}
+.pe{position:absolute;left:80px;right:80px;bottom:70px;display:flex;justify-content:space-between;align-items:center}
+.selo{background:#ffd23f;border:5px solid #16130f;box-shadow:8px 8px 0 #16130f;font:900 40px "Inter Tight";padding:16px 28px;border-radius:16px}
+.lock{font:700 30px "Inter Tight";color:#4f473b;max-width:440px;line-height:1.25}
+</style></head><body>
+<div class="faixa">EDIÇÃO ESPECIAL · INVESTIGAÇÃO NA FATURA</div>
+<div class="w"><div class="mast">CADÊ<b>?</b></div>
+<h1>Você sabe quanto gastou. Mas sabe <em>com o quê?</em></h1></div>
+<div class="carimbo">DOSSIÊ</div>
+<div class="pe"><span class="lock">🔒 a fatura não sai do seu celular</span><span class="selo">R$ 19,90 · uma vez só</span></div>
+</body></html>

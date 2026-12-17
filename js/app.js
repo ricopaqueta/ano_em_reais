@@ -8,6 +8,8 @@
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
   var EH_PERFIL = SITE.charAt(0) === "@";
+  var IG = "@" + (C.INSTAGRAM || "anoemreais");
+  document.querySelectorAll("[data-ig]").forEach(function (a) { if (a.tagName === "A") a.href = "https://instagram.com/" + IG.slice(1); if (!a.children.length) a.textContent = IG; });
 
   var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false, vistosSlides: {} };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
@@ -55,6 +57,8 @@
     // a tela "lendo" não fica no histórico: voltar da história leva pro arquivo, não pro carregando
     if (!doHistorico && id !== telaAtual) empilhar({ tela: id, aba: aba || null }, telaAtual === "lendo");
     telaAtual = id;
+    // capa, arquivo e contagem são o papel da revista; dentro (história, painel, capa, dossiê) são as páginas pretas
+    document.body.classList.toggle("papel", id === "inicio" || id === "arquivo" || id === "lendo");
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
     var nav = $("#nav"); aba = aba || COM_NAV[id];
     nav.hidden = !aba || !estado.r;
@@ -202,11 +206,11 @@
     var url = "https://" + (C.SITE || "ano.ringue.app") + "/?utm_source=lembrete";
     marcar("guardou_pra_depois");
     var copiar = function () {
-      var ok = function () { aviso("Link copiado. Cola no seu WhatsApp ou nas notas pra lembrar. E segue o @anoemreais 😉"); };
+      var ok = function () { aviso("Link copiado. Cola no seu WhatsApp ou nas notas pra lembrar. E segue o " + IG + " 😉"); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { aviso("Anota: " + url); });
       else aviso("Anota: " + url);
     };
-    if (navigator.share) navigator.share({ title: "Ano em Reais", text: "Lembrar de ver pra onde foi meu dinheiro em 2026", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copiar(); });
+    if (navigator.share) navigator.share({ title: "CADÊ?", text: "Lembrar de investigar pra onde foi meu dinheiro", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copiar(); });
     else copiar();
   });
 
@@ -224,7 +228,6 @@
     ir("lendo");
     var frases = ["Senta que lá vem a fatura…", "Prometo não contar pra ninguém…", "A fatura não mente. Bora ver…", "Contando os iFoods… pode demorar.", "Juntando as provas…", "Respira. Vai dar tudo certo. Acho.", "Abrindo a caixa-preta do seu cartão…", "Achando o que você esqueceu que assinou…"];
     $("#lendo-frase").textContent = frases[Math.floor(Math.random() * frases.length)];
-    $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
     (function passo(t) {
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
@@ -285,10 +288,10 @@
     }
 
     var temConta = r.gastos.some(function (g) { return g.origem === "conta"; });
-    var kickerTotal = r.periodo.completo ? "SEU " + r.ano + " EM REAIS" : F.length === 1 && F[0].mes ? "SUA FATURA DE " + F[0].mes.toUpperCase() : "SEUS ÚLTIMOS " + meses + " MESES";
+    var kickerTotal = r.periodo.completo ? "SEU " + r.ano + " INVESTIGADO" : F.length === 1 && F[0].mes ? "SUA FATURA DE " + F[0].mes.toUpperCase() : "SEUS ÚLTIMOS " + meses + " MESES";
     // uma fatura que bateu com o banco: mostra o mesmo número do banco, com centavos
     var totalBanco = F.length && F.every(function (f) { return f.bate && f.total != null; }) ? F.reduce(function (t, f) { return t + f.total; }, 0) : null;
-    S.push({ cor: "#c6f432", kicker: kickerTotal, grande: totalBanco !== null && F.length === 1 ? brl(totalBanco) : brl0(totalBanco !== null ? totalBanco : r.total),
+    S.push({ cor: "#ffd23f", kicker: kickerTotal, grande: totalBanco !== null && F.length === 1 ? brl(totalBanco) : brl0(totalBanco !== null ? totalBanco : r.total),
       texto: (temConta ? "saíram da sua conta e do seu cartão " : "passaram no seu cartão ") + periodo + ". Dá " + brl0(r.porDia) + " por dia.",
       zoeira: r.porDia >= 100 ? "É um jantar fora por dia. Todo santo dia. 🍝" : r.porDia >= 50 ? "Um rodízio por dia, mais ou menos. 🍣" : "Até que tá tranquilo. Até." });
 
@@ -302,7 +305,7 @@
       var maxRx = Math.max.apply(null, visiveis.concat(aberto && naoId ? [naoId] : []).map(function (c) { return c.total; }));
       var fechadas = menores.concat(naoId ? [naoId] : []);
       var linhaRx = function (c) {
-        var nomes = c.id === "assinaturas" && !liberado() && !estado.exemplo ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no plano de corte"
+        var nomes = c.id === "assinaturas" && !liberado() && !estado.exemplo ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no dossiê completo"
           : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
         return '<div class="rx"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
           '<i><u style="width:' + Math.max(4, c.total / maxRx * 100) + "%;background:" + c.cor + '"></u></i></div>' +
@@ -399,8 +402,8 @@
     S.push({ cor: r.perfil.cor, escuro: true, medio: r.perfil.titulo.length > 16, kicker: r.periodo.completo ? "SEU PERFIL DE " + r.ano : "SEU PERFIL DE GASTOS", grande: r.perfil.titulo, texto: r.perfil.frase,
       perfil: !estado.exemplo,
       extra: estado.exemplo
-        ? '<p class="inclui">Gostou? Esse era um ano inventado. O seu leva 1 minuto.</p><button class="btn btn-grande acao" data-ir="arquivo">Ver o meu, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
-        : '<button class="btn btn-grande acao" id="ver-card">Ver o meu card</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir meu plano" : aberto ? "Ver compra por compra" : "Abrir o meu raio-x") + "</button>" });
+        ? '<p class="inclui">Gostou? Esse era um ano inventado. O seu leva 1 minuto.</p><button class="btn btn-grande acao" data-ir="arquivo">Investigar a minha, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
+        : '<button class="btn btn-grande acao" id="ver-card">Ver a minha capa</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir meu dossiê" : aberto ? "Ver compra por compra" : "Ver meus gastos") + "</button>" });
 
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
       texto: "Você mandou só o extrato da conta. O que foi no cartão aparece como \"pagamento de fatura\", sem detalhe. Manda também os PDFs das faturas do cartão que aí eu vejo tudo." });
@@ -428,12 +431,12 @@
     }).join("") + (lista.length > max ? '<p class="mais">e mais ' + (lista.length - max) + "…</p>" : "") + "</div>";
   }
 
-  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o plano abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
+  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o dossiê abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
   function botaoOferta() {
-    if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver o plano do exemplo</button>';
-    if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir meu plano completo</button>';
+    if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver o dossiê do exemplo</button>';
+    if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir meu dossiê completo</button>';
     if (!C.CHECKOUT_URL) return '<span class="btn btn-grande desligado">Em breve</span>';
-    return '<a class="btn btn-grande btn-oferta acao" data-comprar href="' + esc(C.CHECKOUT_URL) + '" target="_blank" rel="noopener">Quero meu plano · ' + esc(C.PRECO || "R$ 19,90") + "</a>";
+    return '<a class="btn btn-grande btn-oferta acao" data-comprar href="' + esc(C.CHECKOUT_URL) + '" target="_blank" rel="noopener">Quero meu dossiê · ' + esc(C.PRECO || "R$ 19,90") + "</a>";
   }
 
   function slideOferta(r) {
@@ -446,15 +449,15 @@
         : (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: ") + brl0(soma(outras)) + " por ano.";
     } else if (pc.futuro > 0) {
       grande = brl0(pc.futuro);
-      texto = "ainda vêm em parcelas nas próximas faturas. No raio-x completo: quais são e até quando cada uma vai.";
+      texto = "ainda vêm em parcelas nas próximas faturas. No dossiê completo: quais são e até quando cada uma vai.";
     } else if (eco >= 100) {
       grande = brl0(eco);
-      texto = "é o que dá pra sobrar em 2027, com um plano feito do seu ano de verdade.";
+      texto = "é o que dá pra sobrar em 2027, com uma meta feita do seu ano de verdade.";
     } else {
       grande = r.n + " compras";
-      texto = "abertas uma por uma no raio-x completo, em " + nCats + " categorias.";
+      texto = "abertas uma por uma no dossiê completo, em " + nCats + " categorias.";
     }
-    return { cor: "#14102a", escuro: true, oferta: true, kicker: "SEU PLANO DE CORTE", grande: grande, texto: texto,
+    return { cor: "#e2231a", escuro: true, oferta: true, kicker: "O DOSSIÊ COMPLETO", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
         '<p class="inclui">+ as ' + nCats + " categorias abertas compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", orçamento de 2027 e a planilha</p>" + botaoOferta() +
         COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Pagamento único · 7 dias de garantia · é seguro?") };
@@ -464,7 +467,7 @@
   function ofertaCompleta(r) {
     var outras = outrasCobrancas(r), itens = [], pc = r.parcelado || {};
     var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
-    itens.push(["🔎", "Raio-x completo", "as " + nCats + " categorias abertas, compra por compra, e você corrige o que cair errado", r.n + " compras"]);
+    itens.push(["🔎", "Compra por compra", "as " + nCats + " categorias abertas, compra por compra, e você corrige o que cair errado", r.n + " compras"]);
     if (pc.futuro > 0) itens.push(["🧾", "Parcelas que ainda vêm", "quais são e até quando cada uma vai", brl0(pc.futuro)]);
     if (outras.length) itens.push(["🔁", (outras.length > 1 ? outras.length + " cobranças que se repetem" : "1 cobrança que se repete"), "nome, quanto custa e o caminho pra cancelar", brl0(soma(outras)) + "/ano", linhasBorradas(outras, 4)]);
     if (r.tarifas.total >= 30) itens.push(["🏦", "Juros, IOF e tarifas", "e como parar de pagar", brl0(r.tarifas.total) + "/ano"]);
@@ -473,8 +476,8 @@
     itens.push(["📅", "Orçamento de 2027", "meta por categoria, feita do seu ano", "até " + brl0(r.orcamento.economiaAno)]);
     itens.push(["📊", "A planilha", r.n + " gastos já separados por categoria", "Excel"]);
     var maior = outras.length ? outras[0] : r.assinaturas.descoberta;
-    var argumento = maior && maior.anual > 25 ? "Cancelando uma cobrança só, o plano já pode se pagar." : "Custa menos que um delivery.";
-    return { titulo: outras.length ? "Tem mais " + brl0(soma(outras)) + " por ano pingando aí" : "Seu plano de 2027 tá pronto",
+    var argumento = maior && maior.anual > 25 ? "Cancelando uma cobrança só, o dossiê já pode se pagar." : "Custa menos que um delivery.";
+    return { titulo: outras.length ? "Tem mais " + brl0(soma(outras)) + " por ano pingando aí" : "Seu dossiê tá pronto",
       corpo: '<ul class="itens-oferta">' + itens.map(function (it) {
         return "<li><span class=\"ico\">" + it[0] + "</span><div><b>" + esc(it[1]) + "</b><small>" + esc(it[2]) + "</small></div><strong>" + esc(it[3]) + "</strong>" + (it[4] ? '<div class="largura">' + it[4] + "</div>" : "") + "</li>";
       }).join("") + "</ul>", argumento: argumento };
@@ -508,7 +511,7 @@
   function apagarGuardado() { try { localStorage.removeItem(CHAVE_DADOS); } catch (e) {} }
 
   var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"], [/FORMIG/, "🐜"], [/CHUTA/, "🤔"], [/NESSE RITMO/, "🔮"],
-    [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/PLANO DE CORTE/, "✂️"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|EM REAIS|ÚLTIMOS/, "💳"]];
+    [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/DOSSIÊ/, "🗂️"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|INVESTIGADO|ÚLTIMOS/, "💳"]];
 
   // o número grande sobe contando (R$ 0 → R$ 4.874,52)
   var contando = 0;
@@ -532,9 +535,9 @@
     estado.i = Math.max(0, Math.min(S.length - 1, i));
     var s = S[estado.i], el = $("#slide");
     el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "") + (s.extra ? " tem-extra" : "");
-    el.style.setProperty("--c", s.oferta ? "#d4ff3a" : s.cor);
+    el.style.setProperty("--c", s.oferta ? "#ffd23f" : s.cor);
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
-    el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO · ano inventado</span>' : "") + "</p>" + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
+    el.innerHTML = '<p class="topo-slide"><b>?</b>CADÊ?' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO · ano inventado</span>' : "") + "</p>" + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "");
     // o que a pessoa chutou aparece em cima do número de verdade
     if (s.descoberta && estado.chute) el.querySelector(".kicker").insertAdjacentHTML("afterend", '<p class="chute-res">' + (estado.chute.certa ? "🎯 Na mosca. Você chutou " : "Você chutou ") + esc(estado.chute.texto.charAt(0).toLowerCase() + estado.chute.texto.slice(1)) + (estado.chute.certa ? "." : ". Olha o número de verdade:") + "</p>");
@@ -560,7 +563,7 @@
     var post = $("#partilhar-slide");
     if (post) post.addEventListener("click", function (e) {
       e.stopPropagation(); marcar("compartilhou_slide");
-      (s.perfil ? desenharCard() : desenharSlide(s, icone)).toBlob(function (b) { compartilharImagem(b, "meu-cartao-em-reais.png", frasePost(s) + " " + convite("slide")); }, "image/png");
+      (s.perfil ? desenharCard() : desenharSlide(s, icone)).toBlob(function (b) { compartilharImagem(b, "cade-revelado.png", frasePost(s) + " " + convite("slide")); }, "image/png");
     });
     if (s.descoberta) ligarDescoberta(el);
     if (s.oferta) { ligarBotaoOferta(el); marcar("viu_oferta_historia"); }
@@ -615,7 +618,7 @@
           : "Beleza, essa fica na lista das que você mantém.";
         el.classList.add("escolheu");
         if (outras > 0 && m === "revisar" && !(liberado() || estado.exemplo)) { estado.irOferta = outras; $("#hist-ir").textContent = "Ver as outras " + outras + " →"; }
-        if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir no plano de corte."
+        if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir no dossiê."
           : ' <button class="mini-oferta acao" data-oferta>🔒 Tem mais ' + outras + " no seu cartão. Ver →</button>";
         ligarOferta(resp);
         if (liberado() && !estado.exemplo && !estado.naoGuardar) guardarParaDepois();
@@ -649,27 +652,42 @@
 
   var FONTE = '"Inter Tight", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   function caixa(ctx, x, y, w, h, raio) { if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); } else { ctx.beginPath(); ctx.rect(x, y, w, h); } }
-  function telaDeImagem(cor) {
+  // as imagens de compartilhar são capas de revista: papel creme, o CADÊ? no alto e o link no pé
+  var PAPEL = "#f3ecdd", TINTA = "#16130f", VERMELHO = "#e2231a", AMARELO = "#ffd23f";
+  function espacar(ctx, px) { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; }
+  function carimbo(ctx, texto, x, y, ang) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.font = "900 44px " + FONTE; espacar(ctx, 6);
+    var w = ctx.measureText(texto).width + 56;
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = VERMELHO; ctx.lineWidth = 7; ctx.strokeRect(-w / 2, -44, w, 88);
+    ctx.lineWidth = 2; ctx.strokeRect(-w / 2 + 9, -35, w - 18, 70);
+    ctx.fillStyle = VERMELHO; ctx.textAlign = "center"; ctx.fillText(texto, 0, 16); ctx.restore();
+  }
+  function telaDeImagem() {
     var W = 1080, H = 1920, M = 90;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
-    var rgba = function (hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
-    ctx.fillStyle = "#09090f"; ctx.fillRect(0, 0, W, H);
-    var g1 = ctx.createRadialGradient(80, 120, 0, 80, 120, 1250);
-    g1.addColorStop(0, rgba(cor, 0.85)); g1.addColorStop(0.55, rgba(cor, 0.18)); g1.addColorStop(1, "rgba(9,9,15,0)");
-    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
-    var g2 = ctx.createRadialGradient(W, H, 0, W, H, 1000);
-    g2.addColorStop(0, rgba(cor, 0.38)); g2.addColorStop(1, "rgba(9,9,15,0)");
-    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = PAPEL; ctx.fillRect(0, 0, W, H);
+    // textura de papel impresso
+    for (var k = 0; k < 9000; k++) { ctx.fillStyle = "rgba(60,40,20," + (Math.random() * 0.06).toFixed(3) + ")"; ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
     // o topo (~270px) e o pé (~250px) do story ficam embaixo da interface do Instagram: nada importante ali
-    ctx.fillStyle = "#d4ff3a"; caixa(ctx, M, 250, 76, 76, 22); ctx.fill();
-    ctx.fillStyle = "#09090f"; ctx.font = "900 32px " + FONTE; ctx.fillText("R$", M + 15, 300);
-    ctx.fillStyle = "#fff"; ctx.font = "800 44px " + FONTE; ctx.fillText("ano em reais", M + 98, 304);
-    ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "600 34px " + FONTE;
-    ctx.fillText("Descobre o seu, grátis:", M, H - 372);
-    ctx.fillStyle = "#d4ff3a"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 302);
-    ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.font = "600 28px " + FONTE;
-    ctx.fillText("@anoemreais · a fatura não sai do seu celular", M, H - 252);
+    ctx.fillStyle = VERMELHO; ctx.fillRect(0, 282, W, 58);
+    ctx.fillStyle = "#fff"; ctx.font = "800 26px " + FONTE; espacar(ctx, 5);
+    ctx.fillText("EDIÇÃO ESPECIAL · INVESTIGAÇÃO NA FATURA", M, 321); espacar(ctx, 0);
+    ctx.fillStyle = TINTA; ctx.font = "900 210px " + FONTE; espacar(ctx, -8);
+    ctx.fillText("CADÊ", M - 8, 548);
+    var wc = ctx.measureText("CADÊ").width; espacar(ctx, 0);
+    ctx.fillStyle = AMARELO; caixa(ctx, M + wc + 4, 378, 160, 186, 18); ctx.fill();
+    ctx.strokeStyle = TINTA; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = TINTA; ctx.textAlign = "center"; ctx.fillText("?", M + wc + 84, 540); ctx.textAlign = "left";
+    ctx.fillRect(M, 598, W - 2 * M, 8); ctx.fillRect(M, 616, W - 2 * M, 2);
+    // o pé
+    ctx.fillRect(M, H - 420, W - 2 * M, 3);
+    ctx.fillStyle = "rgba(22,19,15,0.7)"; ctx.font = "600 34px " + FONTE; ctx.fillText("Investiga a sua, grátis:", M, H - 360);
+    ctx.font = "900 58px " + FONTE; var ws = ctx.measureText(SITE).width;
+    ctx.fillStyle = AMARELO; ctx.fillRect(M - 10, H - 344, ws + 20, 66);
+    ctx.fillStyle = TINTA; ctx.fillText(SITE, M, H - 292);
+    ctx.fillStyle = "rgba(22,19,15,0.6)"; ctx.font = "600 28px " + FONTE;
+    ctx.fillText(IG + " · a fatura não sai do seu celular", M, H - 236);
     return { cv: cv, ctx: ctx, W: W, H: H, M: M };
   }
   var EMBUTIDO = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
@@ -721,50 +739,52 @@
   // um slide vira imagem de stories: só o número e a frase. Slide com valor em reais ou nome de loja não entra.
   var PARTILHAVEL = /DELIVERY|UBER|DIA DE GASTAR|MAIS CAR|FORMIG/;
   function partilhavel(s) { return !estado.exemplo && (s.perfil || (PARTILHAVEL.test(s.kicker) && !/R\$/.test(s.grande))); }
+  function etiqueta(ctx, texto, x, y) {
+    ctx.font = "800 30px " + FONTE; espacar(ctx, 4);
+    var w = ctx.measureText(texto).width;
+    ctx.fillStyle = VERMELHO; ctx.fillRect(x, y, w + 44, 60);
+    ctx.fillStyle = "#fff"; ctx.fillText(texto, x + 22, y + 41); espacar(ctx, 0);
+  }
   function desenharSlide(s, icone) {
-    var t = telaDeImagem(s.cor), ctx = t.ctx, W = t.W, M = t.M, y = 640;
-    if (icone) { ctx.fillStyle = "#fff"; ctx.font = '230px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; ctx.fillText(icone, W - M - 250, 520); }
-    ctx.font = "800 30px " + FONTE;
-    var lk = ctx.measureText(s.kicker).width;
-    ctx.fillStyle = "rgba(255,255,255,0.1)"; caixa(ctx, M, y, lk + 86, 68, 34); ctx.fill();
-    ctx.fillStyle = s.cor; ctx.beginPath(); ctx.arc(M + 34, y + 34, 10, 0, 6.3); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.fillText(s.kicker, M + 58, y + 45);
-    y += 110;
+    var t = telaDeImagem(), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 700;
+    etiqueta(ctx, s.kicker, M, y);
+    if (icone) { ctx.font = '120px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; ctx.fillText(icone, W - M - 130, y + 100); }
+    y += 120;
     var tam = 200; ctx.font = "900 " + tam + "px " + FONTE;
     var linhas = quebrar(ctx, s.grande, W - 2 * M);
     while ((linhas.length > 2 || ctx.measureText(linhas[0]).width > W - 2 * M) && tam > 90) { tam -= 10; ctx.font = "900 " + tam + "px " + FONTE; linhas = quebrar(ctx, s.grande, W - 2 * M); }
-    ctx.fillStyle = "#fff";
-    linhas.forEach(function (l) { y += tam * 0.98; ctx.fillText(l, M, y); });
+    ctx.fillStyle = TINTA; espacar(ctx, -4);
+    linhas.forEach(function (l) { y += tam * 0.96; ctx.fillText(l, M, y); }); espacar(ctx, 0);
     if (s.zoeira) {
-      y += 90; ctx.font = "700 46px " + FONTE;
-      var lz = quebrar(ctx, s.zoeira, W - 2 * M - 90), hz = lz.length * 62 + 64;
-      ctx.fillStyle = "rgba(255,255,255,0.08)"; caixa(ctx, M, y, W - 2 * M, hz, 30); ctx.fill();
-      ctx.fillStyle = s.cor; caixa(ctx, M, y, 10, hz, 5); ctx.fill();
-      ctx.fillStyle = "#fff";
-      lz.forEach(function (l, i) { ctx.fillText(l, M + 46, y + 78 + i * 62); });
+      y += 80; ctx.font = "700 46px " + FONTE;
+      var lz = quebrar(ctx, s.zoeira, W - 2 * M - 80), hz = lz.length * 62 + 64;
+      ctx.fillStyle = AMARELO; ctx.fillRect(M, y, W - 2 * M, hz);
+      ctx.strokeStyle = TINTA; ctx.lineWidth = 4; ctx.strokeRect(M, y, W - 2 * M, hz);
+      ctx.fillStyle = TINTA; lz.forEach(function (l, i) { ctx.fillText(l, M + 40, y + 78 + i * 62); });
+      y += hz;
     }
+    carimbo(ctx, "REVELADO", W - M - 210, Math.min(Math.max(y + 140, 1250), H - 520), -0.14);
     return t.cv;
   }
 
-  // o card não leva valor em reais nem nome de loja: só porcentagem, contagem e perfil
+  // a capa não leva valor em reais nem nome de loja: só porcentagem, contagem e perfil
   function desenharCard() {
-    var r = estado.r, t = telaDeImagem(r.perfil.cor), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 330;
-    y += 90;
-    ctx.fillStyle = "#d4ff3a"; ctx.font = "800 34px " + FONTE; ctx.fillText(r.periodo.completo ? "MEU " + r.ano + " EM REAIS" : "MEU CARTÃO EM REAIS", M, y);
-    y += 20;
-    y += 80;
-    ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "700 40px " + FONTE; ctx.fillText("Meu perfil:", M, y);
+    var r = estado.r, t = telaDeImagem(), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 660;
+    etiqueta(ctx, r.periodo.completo ? "MEU " + r.ano + " INVESTIGADO" : "MINHA FATURA INVESTIGADA", M, y);
+    carimbo(ctx, "REVELADO", W - M - 170, y + 130, 0.12);
+    y += 130;
+    ctx.fillStyle = "rgba(22,19,15,0.7)"; ctx.font = "700 40px " + FONTE; ctx.fillText("O suspeito é:", M, y);
+    y += 30;
+    var titulo = r.perfil.titulo.toUpperCase(), tam = 112;
+    ctx.font = "900 " + tam + "px " + FONTE; espacar(ctx, -4);
+    var linhas = quebrar(ctx, titulo, W - 2 * M);
+    while ((linhas.length > 3 || linhas.some(function (l) { return ctx.measureText(l).width > W - 2 * M; })) && tam > 70) { tam -= 8; ctx.font = "900 " + tam + "px " + FONTE; linhas = quebrar(ctx, titulo, W - 2 * M); }
+    ctx.fillStyle = TINTA; linhas.forEach(function (l) { y += tam * 0.98; ctx.fillText(l, M, y); }); espacar(ctx, 0);
     y += 40;
-    ctx.fillStyle = "#fff"; ctx.font = "900 128px " + FONTE;
-    var tam = 128;
-    var linhas = quebrar(ctx, r.perfil.titulo, W - 2 * M);
-    while (linhas.length > 3 && tam > 80) { tam -= 8; ctx.font = "900 " + tam + "px " + FONTE; linhas = quebrar(ctx, r.perfil.titulo, W - 2 * M); }
-    linhas.forEach(function (l) { y += tam * 1.02; ctx.fillText(l, M, y); });
-    y += 60;
-    ctx.fillStyle = "rgba(255,255,255,0.82)"; ctx.font = "600 44px " + FONTE;
-    quebrar(ctx, r.perfil.frase, W - 2 * M).forEach(function (l) { y += 58; ctx.fillText(l, M, y); });
+    ctx.fillStyle = "rgba(22,19,15,0.78)"; ctx.font = "600 42px " + FONTE;
+    quebrar(ctx, r.perfil.frase, W - 2 * M).forEach(function (l) { y += 56; ctx.fillText(l, M, y); });
 
-    // números sem reais
+    // as manchetes: números sem reais
     var fatos = [];
     var top = r.categorias.filter(function (c) { return c.id !== "pix" && c.id !== "fatura" && c.id !== "outros"; })[0];
     if (top) fatos.push([Math.round(top.pct) + "%", "foi pra " + top.nome.toLowerCase()]);
@@ -774,18 +794,15 @@
     if (r.periodo.meses >= 2) fatos.push([r.mesMaisCaro.mes, "foi o mês mais caro"]);
     else fatos.push([r.diaFavorito, "é o meu dia de gastar"]);
     fatos = fatos.slice(0, 4);
-
-    var by = Math.max(y + 70, 900), bh = 118, gap = 18;
-    while (fatos.length > 2 && by + fatos.length * (bh + gap) - gap > H - 430) fatos.pop();
+    var by = y + 46, bh = 96;
+    while (fatos.length > 1 && by + fatos.length * bh > H - 450) fatos.pop();
     fatos.forEach(function (f, i) {
-      var yy = by + i * (bh + gap);
-      ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 2;
-      caixa(ctx, M, yy, W - 2 * M, bh, 32); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#d4ff3a"; ctx.font = "900 62px " + FONTE; ctx.fillText(f[0], M + 40, yy + 81);
+      var yy = by + i * bh;
+      ctx.fillStyle = TINTA; ctx.fillRect(M, yy, W - 2 * M, 3);
+      ctx.fillStyle = VERMELHO; ctx.font = "900 60px " + FONTE; ctx.fillText(f[0], M, yy + 74);
       var w = ctx.measureText(f[0]).width;
-      ctx.fillStyle = "#fff"; ctx.font = "700 34px " + FONTE; ctx.fillText(f[1], M + 40 + w + 26, yy + 75);
+      ctx.fillStyle = TINTA; ctx.font = "700 34px " + FONTE; ctx.fillText(f[1], M + w + 24, yy + 68);
     });
-
     return t.cv;
   }
 
@@ -816,7 +833,7 @@
   $("#compartilhar").addEventListener("click", function () {
     marcar("compartilhou");
     if (!cardBlob) return;
-    compartilharImagem(cardBlob, "meu-ano-em-reais.png", "Meu perfil de gastos: " + estado.r.perfil.titulo + " 👀 Qual é o seu? " + convite("card"));
+    compartilharImagem(cardBlob, "minha-capa-cade.png", "Olha o que o CADÊ? descobriu sobre mim: " + estado.r.perfil.titulo + " 👀 E você? " + convite("card"));
   });
   $("#baixar").addEventListener("click", function (e) {
     marcar("baixou_card");
@@ -870,7 +887,7 @@
     var salvar = function () { if (!estado.exemplo && !estado.naoGuardar) guardarParaDepois(); };
     Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); },
       aoSalvar: salvar, aoApagar: function () { estado.naoGuardar = true; apagarGuardado(); }, marcar: marcar, embutido: EMBUTIDO });
-    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado e fica salvo neste navegador.</p>');
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu dossiê tá liberado e fica salvo neste navegador.</p>');
     ir("completo");
     salvar(); // quem pagou abre o site de novo e o plano tá lá (fica só no aparelho, e dá pra apagar)
   }
@@ -915,7 +932,7 @@
       sha256(cod).then(function (h) {
         if ((C.CODIGOS || []).indexOf(h) > -1) {
           aviso.hidden = true;
-          if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu plano."; aviso.hidden = false; }
+          if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu dossiê."; aviso.hidden = false; }
           else liberar(false);
         } else { aviso.textContent = "Esse código não bateu. Confere no guia que chegou no e-mail da compra."; aviso.hidden = false; }
       });
@@ -933,8 +950,8 @@
     var caixa = $("#volta"), g = recuperarGuardado();
     $("#ja-capa").hidden = true; $("#ja-topo").hidden = true;
     caixa.innerHTML = g
-      ? '<b>✓ Seu plano tá salvo neste navegador</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu plano →</button>'
-      : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e o seu plano completo abre.</span>";
+      ? '<b>✓ Seu dossiê tá salvo neste navegador</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu dossiê →</button>'
+      : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e o seu dossiê completo abre.</span>";
     caixa.hidden = false;
     if (g) $("#abrir-salvo").addEventListener("click", function () {
       var atual = recuperarGuardado();

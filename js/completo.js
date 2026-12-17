@@ -32,16 +32,16 @@
     } });
     if (pc.lista && pc.lista.length) passos.push({ id: "parcelas", emoji: "🧾", titulo: "Vê as parcelas que ainda vêm", resumo: function () { return brl0(pc.futuro) + " em " + pc.lista.length + (pc.lista.length > 1 ? " compras" : " compra"); } });
     passos.push({ id: "meta", emoji: "🎯", titulo: "Pega sua meta de 2027", resumo: function () { return "Dá pra sobrar " + brl0(o.economiaMes) + " por mês"; } });
-    passos.push({ id: "raiox", emoji: "🔎", titulo: "Abre o raio-x completo", resumo: function () { return nCats + " categorias, " + r.n + " compras uma por uma"; } });
+    passos.push({ id: "raiox", emoji: "🔎", titulo: "Vê compra por compra", resumo: function () { return nCats + " categorias, " + r.n + " compras uma por uma"; } });
     var pos = function (id) { for (var i = 0; i < passos.length; i++) if (passos[i].id === id) return i; return -1; };
     var atual = "inicio";
 
     function inicio() {
       var prox = passos.filter(function (p) { return !vistos[p.id]; })[0];
       var h = '<button class="voltar" data-ir="card" aria-label="Voltar">←</button>';
-      if (opcoes.exemplo) h += '<p class="aviso-exemplo">Este é o plano de um ano inventado, pra você ver o que libera. Com a sua fatura, aparecem os seus números.</p>';
-      h += '<p class="kicker">SEU PLANO DE CORTE</p>';
-      h += "<h2>" + (prox ? "Seu plano em " + passos.length + " passos" : "Plano feito. Agora é seguir") + "</h2>";
+      if (opcoes.exemplo) h += '<p class="aviso-exemplo">Este é o dossiê de um ano inventado, pra você ver o que libera. Com a sua fatura, aparecem os seus números.</p>';
+      h += '<p class="kicker">SEU DOSSIÊ</p>';
+      h += "<h2>" + (prox ? "Seu dossiê em " + passos.length + " passos" : "Caso resolvido. Agora é seguir") + "</h2>";
       h += '<p class="sub-plano">' + (prox ? "Faz um de cada vez, no seu tempo. Cada passo é uma tela curta." : "Volta aqui quando quiser rever qualquer passo.") + "</p>";
       h += '<div class="passos-plano">';
       passos.forEach(function (p, i) {
@@ -50,21 +50,21 @@
       });
       h += "</div>";
       h += '<div class="bloco bloco-planilha"><b>📊 A planilha</b><p class="nota">Os ' + r.n + " gastos já separados por categoria. Abre no Excel e no Google Planilhas.</p>" +
-        (opcoes.exemplo ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera o seu plano.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
+        (opcoes.exemplo ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera o seu dossiê.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
           : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>' +
             (opcoes.embutido ? '<p class="nota" id="nota-planilha" hidden>Dentro do Instagram a planilha pode não baixar. Toca nos 3 pontinhos lá em cima → <b>Abrir no navegador</b>, e lá usa <b>Já comprei</b> com o código do guia.</p>' : "")) + "</div>";
-      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">O plano fica salvo neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
+      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">O dossiê fica salvo neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
         '<button class="btn-link" id="apagar-dados">Apagar minha fatura deste aparelho</button></div>';
       return h;
     }
 
     function topo(id, titulo, nota) {
-      return '<button class="voltar voltar-texto" data-passo="inicio">← Meu plano</button><p class="kicker">PASSO ' + (pos(id) + 1) + " DE " + passos.length + "</p><h2>" + titulo + "</h2>" + (nota ? '<p class="sub-plano">' + nota + "</p>" : "");
+      return '<button class="voltar voltar-texto" data-passo="inicio">← Meu dossiê</button><p class="kicker">PASSO ' + (pos(id) + 1) + " DE " + passos.length + "</p><h2>" + titulo + "</h2>" + (nota ? '<p class="sub-plano">' + nota + "</p>" : "");
     }
     function rodape(id) {
       var p = passos[pos(id) + 1];
       return (p ? '<button class="btn btn-grande prox-passo" data-passo="' + p.id + '">Próximo: ' + esc(p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1)) + " →</button>" : "") +
-        '<button class="btn-link" data-passo="inicio">Voltar pro meu plano</button>';
+        '<button class="btn-link" data-passo="inicio">Voltar pro meu dossiê</button>';
     }
 
     var telas = {

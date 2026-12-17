@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- trava de segurança: o navegador só deixa o site falar com ele mesmo (e com o contador de visitas sem dado da fatura). A fatura não tem pra onde ir. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; worker-src 'self' blob:; connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Ano em Reais · a retrospectiva do seu dinheiro</title>
-<meta name="description" content="Solta a fatura do seu cartão (de qualquer banco) e vê o seu 2026: quanto foi pro delivery, o mês mais caro, o seu perfil e o que ainda tá pingando no seu cartão todo mês. O extrato não sai do seu celular.">
-<meta property="og:title" content="Pra onde foi o seu dinheiro em 2026?">
+<title>CADÊ? · pra onde foi o seu dinheiro</title>
+<meta name="description" content="Solta a fatura do seu cartão (de qualquer banco) e o CADÊ? investiga: quanto foi pro iFood, pro Uber, o seu mês mais caro e o que tá pingando todo mês. A fatura não sai do seu celular.">
+<meta property="og:title" content="CADÊ? Você sabe quanto gastou. Mas sabe com o quê?">
 <meta property="og:description" content="iFood, Uber, Netflix, Shein: quanto cada um levou. Grátis, e a fatura não sai do seu celular.">
 <meta property="og:image" content="https://ano.ringue.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -16,33 +16,33 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#09090f">
+<meta name="theme-color" content="#f3ecdd">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ano em Reais">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d4ff3a'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2309090f'>R$</text></svg>">
+<meta name="apple-mobile-web-app-title" content="CADÊ?">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
 <link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612172030">
+<link rel="stylesheet" href="style.css?v=202612171700">
 </head>
-<body>
+<body class="papel">
 <main id="app">
 
   <!-- 1. começo -->
   <section class="tela tela-inicio" id="inicio">
-    <div class="marca">ano em reais<button class="ja-topo" id="ja-topo">Já comprei</button></div>
+    <div class="marca">CADÊ?<button class="ja-topo" id="ja-topo">Já comprei</button></div>
     <div class="volta" id="volta" hidden></div>
-    <p class="kicker">RETROSPECTIVA 2026</p>
-    <h1>Pra onde foi o seu <em>dinheiro</em> em 2026?</h1>
-    <p class="sub">Solta a fatura do cartão e vê na hora: pra onde foi cada real, quanto o delivery e o Uber levaram e o que tá pingando todo mês.</p>
-    <button class="btn btn-grande" data-ir="arquivo">Ver o meu, grátis</button>
+    <p class="kicker">EDIÇÃO ESPECIAL · 2026</p>
+    <h1>Você sabe quanto gastou. Mas sabe <em>com o quê?</em></h1>
+    <p class="sub">Solta a fatura do cartão e a gente investiga: quanto foi pro iFood, pro Uber e o que tá pingando todo mês sem você ver.</p>
+    <button class="btn btn-grande" data-ir="arquivo">Investigar minha fatura · grátis</button>
     <p class="sob-botao">Sem cadastro · fatura de qualquer banco</p>
     <button class="previa" id="previa" data-exemplo aria-label="Ver um exemplo"></button>
-    <button class="btn-link" data-exemplo>Ver o exemplo completo</button>
+    <button class="btn-link" data-exemplo>Ver uma investigação de exemplo</button>
     <details class="ja-paguei ja-capa" id="ja-capa" hidden>
-      <summary>Já comprei · abrir meu plano</summary>
+      <summary>Já comprei · abrir meu dossiê</summary>
       <form data-codigo>
         <input placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters" aria-label="Código de acesso">
         <button class="btn" type="submit">Entrar</button>
@@ -61,8 +61,8 @@
   <!-- 2. o arquivo: o botão vem primeiro, a ajuda vem embaixo e fechada -->
   <section class="tela tela-arquivo" id="arquivo" hidden>
     <button class="voltar" data-ir="inicio" aria-label="Voltar">←</button>
-    <p class="ok-pago" id="aviso-pago" hidden>✓ Seu acesso tá liberado! Escolhe as faturas e o seu plano completo abre no final.</p>
-    <p class="kicker">SÓ ISSO</p>
+    <p class="ok-pago" id="aviso-pago" hidden>✓ Seu acesso tá liberado! Escolhe as faturas e o seu dossiê completo abre no final.</p>
+    <p class="kicker">A ÚNICA PROVA QUE EU PRECISO</p>
     <h2>Escolhe o PDF da fatura do cartão</h2>
     <p class="sub-arquivo">Uma fatura já serve. Tem mais meses? Escolhe todas juntas que eu acho o que se repete.</p>
     <label class="soltar" id="soltar">
@@ -127,29 +127,29 @@
   <section class="tela tela-card" id="card" hidden>
     <div class="card-topo">
       <button class="voltar" id="rever" aria-label="Rever">↺</button>
-      <p class="kicker">SEU CARD</p>
+      <p class="kicker">SUA CAPA</p>
     </div>
     <div class="card-exemplo" id="card-exemplo" hidden>
-      <p><b>Esse é o card do ano inventado.</b> O seu sai com o seu perfil de verdade.</p>
-      <button class="btn btn-grande" data-ir="arquivo">Ver o meu, grátis</button>
+      <p><b>Essa é a capa do ano inventado.</b> A sua sai com o seu perfil de verdade.</p>
+      <button class="btn btn-grande" data-ir="arquivo">Investigar a minha, grátis</button>
     </div>
-    <img class="card-previa" id="card-previa" alt="Seu card da retrospectiva">
-    <p class="nota centro">O card não mostra valor em reais nem nome de loja.</p>
+    <img class="card-previa" id="card-previa" alt="Sua capa do CADÊ?">
+    <p class="nota centro">A capa não mostra valor em reais nem nome de loja.</p>
     <button class="btn btn-grande" id="compartilhar">Postar nos stories</button>
-    <a class="btn-link" id="baixar" download="meu-ano-em-reais.png">Baixar a imagem</a>
+    <a class="btn-link" id="baixar" download="minha-capa-cade.png">Baixar a imagem</a>
     <p class="dica-link" id="dica-link">No story, põe o adesivo de link pra galera achar o site. <button class="btn-link" id="copiar-link" type="button">Copiar o link</button></p>
-    <a class="segue" href="https://instagram.com/anoemreais" target="_blank" rel="noopener">Segue o <b>@anoemreais</b> pra ver os próximos raio-x 👀</a>
+    <a class="segue" data-ig href="https://instagram.com/anoemreais" target="_blank" rel="noopener">Segue o <b data-ig>@anoemreais</b> pra ver as próximas investigações 👀</a>
 
     <div class="oferta" id="oferta">
-      <p class="kicker">RAIO-X DO CARTÃO · PLANO DE CORTE 2027</p>
-      <h2 id="oferta-titulo">Seu plano de 2027 tá pronto</h2>
+      <p class="kicker">CADÊ? · O DOSSIÊ COMPLETO</p>
+      <h2 id="oferta-titulo">Seu dossiê tá pronto</h2>
       <p class="nota">Já tá tudo calculado com a sua fatura. É só liberar:</p>
       <div id="oferta-corpo"></div>
       <p class="gancho" id="oferta-argumento"></p>
       <p class="preco"><span id="preco">R$ 19,90</span> · pagamento único</p>
       <div id="oferta-botao"></div>
-      <p class="garantia">Pix ou cartão · 7 dias de garantia · depois do pagamento, o plano abre sozinho aqui</p>
-      <details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o plano abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>
+      <p class="garantia">Pix ou cartão · 7 dias de garantia · depois do pagamento, o dossiê abre sozinho aqui</p>
+      <details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o dossiê abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>
       <details class="ja-paguei">
         <summary>Pagou e não abriu? Usa o código do e-mail</summary>
         <form id="form-codigo" data-codigo>
@@ -170,16 +170,16 @@
 </main>
 <nav class="nav" id="nav" hidden>
   <button data-aba="painel"><span>📊</span>Raio-X</button>
-  <button data-aba="card"><span>🏆</span>Meu card</button>
-  <button data-aba="plano"><span>✂️</span>Plano<i data-cadeado>🔒</i></button>
+  <button data-aba="card"><span>🗞️</span>Minha capa</button>
+  <button data-aba="plano"><span>🗂️</span>Dossiê<i data-cadeado>🔒</i></button>
 </nav>
 <div class="toast" id="toast" hidden></div>
-<footer class="rodape">Ano em Reais · feito pra você entender o seu dinheiro. Não é banco nem consultoria financeira. A sua fatura não sai do seu aparelho.<br><a href="privacidade.html">Privacidade, contato e reembolso</a> · <a href="https://instagram.com/anoemreais" target="_blank" rel="noopener">@anoemreais</a></footer>
-<script src="js/config.js?v=202612172030"></script>
-<script src="js/nucleo.js?v=202612172030"></script>
-<script src="js/painel.js?v=202612172030"></script>
-<script src="js/completo.js?v=202612172030"></script>
-<script src="js/app.js?v=202612172030"></script>
-<script type="module" src="js/pdf.mjs?v=202612172030"></script>
+<footer class="rodape">CADÊ? · feito pra você descobrir pra onde vai o seu dinheiro. Não é banco nem consultoria financeira. A sua fatura não sai do seu aparelho.<br><a href="privacidade.html">Privacidade, contato e reembolso</a> · <a data-ig href="https://instagram.com/anoemreais" target="_blank" rel="noopener">@anoemreais</a></footer>
+<script src="js/config.js?v=202612171700"></script>
+<script src="js/nucleo.js?v=202612171700"></script>
+<script src="js/painel.js?v=202612171700"></script>
+<script src="js/completo.js?v=202612171700"></script>
+<script src="js/app.js?v=202612171700"></script>
+<script type="module" src="js/pdf.mjs?v=202612171700"></script>
 </body>
 </html>

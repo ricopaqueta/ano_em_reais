@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
 <style>
 @page { size: A4; margin: 0; }
-:root { --ink: #09090f; --ink2: #14131f; --lima: #d4ff3a; --violeta: #7c5cff; --txt: #f5f3ff; --suave: #a9a4c4; --linha: rgba(255,255,255,.1);
+:root { --ink: #0f0d0b; --ink2: #1c1915; --lima: #ffd23f; --violeta: #e2231a; --txt: #f6f0e4; --suave: #c2b8a6; --linha: rgba(255,255,255,.1);
   --titulo: "Inter Tight", sans-serif; --serif: "Instrument Serif", serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--ink); color: var(--txt); font-family: "Inter", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -14,8 +14,8 @@ html, body { background: var(--ink); color: var(--txt); font-family: "Inter", sa
 .pag:last-child { page-break-after: auto; }
 .luz { position: absolute; border-radius: 50%; filter: blur(70px); }
 .marca { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 700; font-size: 15px; letter-spacing: -.02em; position: relative; }
-.moeda { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 25%, #f1ff9a, var(--lima) 45%, #a8e600); }
-.moeda span { font-family: var(--titulo); font-weight: 800; font-size: 11px; color: var(--ink); letter-spacing: -.04em; }
+.moeda { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--lima); border-radius: 7px; }
+.moeda span { font-family: var(--titulo); font-weight: 900; font-size: 17px; color: var(--ink); letter-spacing: -.04em; }
 .rodape { position: absolute; left: 20mm; right: 20mm; bottom: 14mm; display: flex; justify-content: space-between; font-size: 10px; color: #6f6a8c; }
 .h { font-family: var(--titulo); font-weight: 800; letter-spacing: -.04em; word-spacing: .06em; line-height: .95; position: relative; }
 .it { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--lima); letter-spacing: -.01em; }
@@ -46,35 +46,35 @@ td:first-child { color: var(--txt); font-weight: 600; width: 34%; }
 
 <!-- 1. capa -->
 <section class="pag">
-  <div class="luz" style="width:520px;height:520px;right:-180px;top:-160px;background:rgba(124,92,255,.55)"></div>
-  <div class="luz" style="width:380px;height:380px;left:-160px;bottom:-140px;background:rgba(212,255,58,.14)"></div>
-  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <div class="luz" style="width:520px;height:520px;right:-180px;top:-160px;background:rgba(226,35,26,.55)"></div>
+  <div class="luz" style="width:380px;height:380px;left:-160px;bottom:-140px;background:rgba(255,210,63,.14)"></div>
+  <div class="marca"><div class="moeda"><span>?</span></div>CADÊ?</div>
   <div style="position:absolute;left:20mm;right:20mm;top:78mm">
-    <div class="kick" style="margin:0 0 8mm">GUIA DE ACESSO</div>
-    <h1 class="h" style="font-size:92px">Raio-X<br>do <span class="it" style="font-size:104px">cartão</span></h1>
-    <p style="font-size:19px;margin-top:10mm;color:var(--txt)">Plano de Corte 2027</p>
-    <p style="margin-top:3mm;max-width:120mm">Ache o que tá pingando no seu cartão todo mês, veja quanto dá no ano e decida o que cortar.</p>
+    <div class="kick" style="margin:0 0 8mm">GUIA DE ACESSO · EDIÇÃO ESPECIAL</div>
+    <h1 class="h" style="font-size:92px">O seu<br><span class="it" style="font-size:104px">dossiê</span></h1>
+    <p style="font-size:19px;margin-top:10mm;color:var(--txt)">Você sabe quanto gastou. Agora sabe com o quê.</p>
+    <p style="margin-top:3mm;max-width:120mm">Tudo que tá pingando no seu cartão todo mês, quanto dá no ano e o que dá pra cortar.</p>
   </div>
   <div class="rodape"><span>ano.ringue.app</span><span>Obrigado pela compra 💚</span></div>
 </section>
 
 <!-- 2. código -->
 <section class="pag">
-  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(124,92,255,.4)"></div>
-  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(226,35,26,.4)"></div>
+  <div class="marca"><div class="moeda"><span>?</span></div>CADÊ?</div>
   <div class="kick">SEU ACESSO NÃO VENCE</div>
-  <h2 class="h">Abrir o seu <span class="it">plano</span></h2>
-  <a class="abrir" href="{{LINK}}">Abrir meu plano →</a>
-  <p class="sob-abrir">Toque no botão. Ele libera o plano no aparelho em que você abrir: celular novo, computador, quantas vezes precisar.</p>
+  <h2 class="h">Abrir o seu <span class="it">dossiê</span></h2>
+  <a class="abrir" href="{{LINK}}">Abrir meu dossiê →</a>
+  <p class="sob-abrir">Toque no botão. Ele libera o dossiê no aparelho em que você abrir: celular novo, computador, quantas vezes precisar.</p>
   <div class="caixa">
     <p style="font-size:12px;letter-spacing:.14em;font-family:var(--titulo);font-weight:700">SE O BOTÃO NÃO ABRIR, USE O CÓDIGO</p>
     <div class="codigo">{{CODIGO}}</div>
     <p>Em <b>ano.ringue.app</b>, toque em <b>Já comprei</b> (no alto da primeira tela) e cole o código.</p>
   </div>
   <ol class="passos">
-    <li><span>1</span><div>Toque em <b>Abrir meu plano</b> aqui em cima (ou entre com o código).</div></li>
+    <li><span>1</span><div>Toque em <b>Abrir meu dossiê</b> aqui em cima (ou entre com o código).</div></li>
     <li><span>2</span><div>Escolha os PDFs das faturas do seu cartão (como pegar está na próxima página).</div></li>
-    <li><span>3</span><div>Pronto: o plano completo abre e fica salvo naquele aparelho. É só abrir o site de novo.</div></li>
+    <li><span>3</span><div>Pronto: o dossiê completo abre e fica salvo naquele aparelho. É só abrir o site de novo.</div></li>
     <li><span>4</span><div><b>Guarde este PDF.</b> Trocou de celular ou limpou o navegador? É por ele que você entra de novo. Ele também continua no e-mail da compra.</div></li>
   </ol>
   <div class="rodape"><span>ano.ringue.app</span><span>2</span></div>
@@ -82,13 +82,13 @@ td:first-child { color: var(--txt); font-weight: 600; width: 34%; }
 
 <!-- 3. como pegar a fatura -->
 <section class="pag">
-  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(124,92,255,.4)"></div>
-  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(226,35,26,.4)"></div>
+  <div class="marca"><div class="moeda"><span>?</span></div>CADÊ?</div>
   <div class="kick">LEVA 1 MINUTO</div>
   <h2 class="h">Como pegar a <span class="it">fatura</span></h2>
   <ol class="passos">
     <li><span>1</span><div><b>PDF da fatura do cartão</b> (de qualquer banco)<br><span class="trilha"><i>e-mail do banco</i><i>ou app: Cartão</i><i>Faturas</i><i class="on">baixar PDF</i></span><br>Nubank, Itaú, Inter, C6, Bradesco, Santander, BB, Caixa… todos mandam a fatura em PDF.</div></li>
-    <li><span>2</span><div><b>Junte 3 meses ou mais.</b> É assim que o Raio-X descobre o que se repete todo mês. O ano inteiro é o ideal, e pode misturar bancos.</div></li>
+    <li><span>2</span><div><b>Junte 3 meses ou mais.</b> É assim que o CADÊ? descobre o que se repete todo mês. O ano inteiro é o ideal, e pode misturar bancos.</div></li>
     <li><span>3</span><div><b>Extrato da conta</b> (opcional: Pix, boleto e débito)<br><span class="trilha"><i>App do banco</i><i>Extrato</i><i>01/01 até hoje</i><i class="on">CSV ou OFX</i></span></div></li>
   </ol>
   <div class="caixa">
@@ -99,8 +99,8 @@ td:first-child { color: var(--txt); font-weight: 600; width: 34%; }
 
 <!-- 4. como cancelar -->
 <section class="pag">
-  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(124,92,255,.4)"></div>
-  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <div class="luz" style="width:460px;height:460px;right:-200px;top:-140px;background:rgba(226,35,26,.4)"></div>
+  <div class="marca"><div class="moeda"><span>?</span></div>CADÊ?</div>
   <div class="kick">BÔNUS</div>
   <h2 class="h">Onde <span class="it">cancelar</span> as mais comuns</h2>
   <table>
@@ -122,22 +122,22 @@ td:first-child { color: var(--txt); font-weight: 600; width: 34%; }
 
 <!-- 5. checklist -->
 <section class="pag">
-  <div class="luz" style="width:520px;height:520px;left:50%;top:40%;margin-left:-260px;background:rgba(212,255,58,.1)"></div>
-  <div class="marca"><div class="moeda"><span>R$</span></div>ano em reais</div>
+  <div class="luz" style="width:520px;height:520px;left:50%;top:40%;margin-left:-260px;background:rgba(255,210,63,.1)"></div>
+  <div class="marca"><div class="moeda"><span>?</span></div>CADÊ?</div>
   <div class="kick">PRA 2027</div>
   <h2 class="h">Checklist do ano <span class="it">sem vazamento</span></h2>
   <ul class="check">
-    <li><div><b>Marque no plano</b> cada cobrança que se repete: ainda uso ou quero revisar.</div></li>
+    <li><div><b>Marque no dossiê</b> cada cobrança que se repete: ainda uso ou quero revisar.</div></li>
     <li><div><b>Cancele hoje</b> o que marcou pra revisar. Amanhã vira mais um mês pago.</div></li>
     <li><div><b>Pague a fatura inteira.</b> O rotativo é o juro mais caro do país.</div></li>
     <li><div><b>Evite compra em dólar no cartão</b> sem conferir o IOF.</div></li>
-    <li><div><b>Coloque um lembrete a cada 3 meses</b> pra rodar o Raio-X de novo com as faturas novas.</div></li>
+    <li><div><b>Coloque um lembrete a cada 3 meses</b> pra investigar de novo com as faturas novas.</div></li>
     <li><div><b>Use a planilha bônus de Orçamento 2027</b> que veio junto: preencha a meta de cada categoria e acompanhe mês a mês.</div></li>
   </ul>
   <div class="caixa">
-    <p>Gostou? Poste o seu card nos stories e marque <b>@anoemreais</b>. A retrospectiva é grátis pra quem você marcar.</p>
+    <p>Gostou? Poste a sua capa nos stories e marque o <b>@{{IG}}</b>. A investigação é grátis pra quem você marcar.</p>
   </div>
-  <div class="rodape"><span>Ano em Reais não é banco nem consultoria financeira.</span><span>5</span></div>
+  <div class="rodape"><span>O CADÊ? não é banco nem consultoria financeira.</span><span>5</span></div>
 </section>
 
 </body>

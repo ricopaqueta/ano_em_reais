@@ -1,4 +1,4 @@
-/* Ano em Reais: leitura do extrato e análise. Roda inteiro no navegador (e no node, pros testes).
+/* CADÊ?: leitura do extrato e análise. Roda inteiro no navegador (e no node, pros testes).
    Nada aqui manda dado pra lugar nenhum. */
 (function (raiz) {
   "use strict";

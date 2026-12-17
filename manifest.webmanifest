@@ -1,13 +1,13 @@
 {
-  "name": "Ano em Reais",
-  "short_name": "Ano em Reais",
-  "description": "O raio-x da fatura do seu cartão. A fatura não sai do seu aparelho.",
+  "name": "CADÊ?",
+  "short_name": "CADÊ?",
+  "description": "Você sabe quanto gastou. Mas sabe com o quê? A fatura não sai do seu aparelho.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#09090f",
-  "theme_color": "#09090f",
+  "background_color": "#f3ecdd",
+  "theme_color": "#f3ecdd",
   "lang": "pt-BR",
   "icons": [
     {
