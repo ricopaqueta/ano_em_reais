@@ -222,6 +222,8 @@
   function comecar(r) {
     estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null; estado.voltarPara = null; estado.naoGuardar = false; estado.vistosSlides = {};
     ir("lendo");
+    var frases = ["Senta que lá vem a fatura…", "Prometo não contar pra ninguém…", "A fatura não mente. Bora ver…", "Contando os iFoods… pode demorar.", "Juntando as provas…", "Respira. Vai dar tudo certo. Acho.", "Abrindo a caixa-preta do seu cartão…", "Achando o que você esqueceu que assinou…"];
+    $("#lendo-frase").textContent = frases[Math.floor(Math.random() * frases.length)];
     $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
     (function passo(t) {
