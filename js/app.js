@@ -6,9 +6,9 @@
   var brl0 = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
   var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
+  var SITE = (C.SITE || "ano.ringue.app").replace(/^www\./, "");
   var EH_PERFIL = SITE.charAt(0) === "@";
-  var IG = "@" + (C.INSTAGRAM || "anoemreais");
+  var IG = "@" + (C.INSTAGRAM || "cade.fatura");
   document.querySelectorAll("[data-ig]").forEach(function (a) { if (a.tagName === "A") a.href = "https://instagram.com/" + IG.slice(1); if (!a.children.length) a.textContent = IG; });
 
   var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false, vistosSlides: {} };
