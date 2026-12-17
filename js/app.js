@@ -36,7 +36,7 @@
     var cad = nav.querySelector("[data-cadeado]"); if (cad) cad.hidden = liberado() || estado.exemplo;
     document.body.classList.toggle("em-historia", id === "historia");
     window.scrollTo(0, 0);
-    if (id === "arquivo" && window.PrecarregarPDF) window.PrecarregarPDF();
+    if (id === "arquivo") precarregar();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ir]");
@@ -46,7 +46,7 @@
   // ---------------- exemplo ----------------
   document.querySelectorAll("[data-exemplo]").forEach(function (b) {
     b.addEventListener("click", function () {
-      estado.exemplo = true; estado.ajustes = {};
+      estado.exemplo = true; estado.ajustes = {}; estado.naoLidos = [];
       estado.lidos = Nucleo.exemplo();
       marcar("abriu_exemplo");
       comecar(analisar(estado.lidos));
@@ -73,47 +73,116 @@
 
   // PDF da fatura: o texto sai com o pdf.js (js/pdf.mjs), as compras com o Nucleo
   function lerPDF(arq, senha) {
-    if (!window.LinhasDoPDF) return Promise.reject(new Error("Esse navegador não abre PDF aqui. Tenta pelo Chrome ou Safari atualizado, ou exporta em CSV."));
+    if (!window.LinhasDoPDF) return Promise.reject(new Error("Esse navegador não abre PDF aqui. Tenta pelo Chrome ou Safari atualizado."));
     return arq.arrayBuffer().then(function (buf) { return window.LinhasDoPDF(new Uint8Array(buf), senha); })
       .then(function (linhas) { return Nucleo.lerFaturaPDF(arq.name, linhas); }, function (e) {
-        if (e && e.name === "PasswordException") {
-          var s = window.prompt((senha ? "Senha errada. " : "") + arq.name + " tem senha. Digita a senha do PDF (ela fica só no seu aparelho):");
-          if (s) return lerPDF(arq, s);
-          throw new Error(arq.name + " tem senha. Sem ela não dá pra abrir.");
+        if (e && e.name === "PasswordException") { var t = new Error(arq.name + " tem senha."); t.trancado = true; throw t; }
+        if (e && e.name === "LeitorException") {
+          throw new Error(navigator.onLine === false
+            ? "O leitor de PDF não terminou de carregar antes do modo avião. Desliga o modo avião um instante e escolhe de novo."
+            : "A internet oscilou e o leitor de PDF não carregou. Escolhe o arquivo de novo.");
         }
-        throw new Error("Não consegui abrir " + arq.name + ". Ele pode estar corrompido.");
+        throw new Error("Não consegui abrir " + arq.name + ". Confere se é o PDF da fatura que o banco mandou.");
       });
   }
 
+  var textoSoltar = $("#soltar-texto").textContent, subSoltar = $("#soltar-sub").textContent;
+  function lendo(sim) {
+    soltar.classList.toggle("lendo", sim);
+    entrada.disabled = sim;
+    $("#soltar-texto").textContent = sim ? "Lendo sua fatura…" : textoSoltar;
+    $("#soltar-sub").textContent = sim ? "Leva só uns segundos" : subSoltar;
+  }
+  function mostrarErro(msg, abrirAjuda) {
+    erro.textContent = msg; erro.hidden = false;
+    if (abrirAjuda) $("#como-pego").open = true;
+    setTimeout(function () { erro.scrollIntoView({ behavior: "smooth", block: "center" }); }, 30);
+  }
+
   function lerArquivos(lista) {
-    erro.hidden = true;
-    var arquivos = Array.prototype.slice.call(lista);
-    var problemas = [];
+    erro.hidden = true; $("#senha-box").hidden = true;
+    lendo(true);
+    processar(Array.prototype.slice.call(lista), null, [], []);
+  }
+  function processar(arquivos, senha, jaLidos, problemas) {
+    var trancados = [], print = false;
     Promise.all(arquivos.map(function (arq) {
-      if (/\.pdf$/i.test(arq.name)) return lerPDF(arq).catch(function (e) { problemas.push(e.message); return null; });
-      if (/\.(xlsx?|docx?|png|jpe?g|heic|zip)$/i.test(arq.name)) { problemas.push(arq.name + " não é a fatura. Procura no seu e-mail o PDF da fatura que o banco mandou."); return null; }
+      if (/\.pdf$/i.test(arq.name) || arq.type === "application/pdf") return lerPDF(arq, senha).catch(function (e) { if (e.trancado) trancados.push(arq); else problemas.push(e.message); return null; });
+      if (/\.(png|jpe?g|heic|heif|webp|gif)$/i.test(arq.name) || /^image\//.test(arq.type)) { print = true; problemas.push("Print da tela eu não consigo ler 😕 Preciso do PDF da fatura. Olha como pegar logo abaixo."); return null; }
+      if (/\.(xlsx?|docx?|zip|rar)$/i.test(arq.name)) { problemas.push(arq.name + " não é a fatura. Preciso do PDF que o banco manda por e-mail."); return null; }
       return lerTexto(arq, "utf-8").then(function (t) {
-        return t.indexOf("�") > -1 ? lerTexto(arq, "iso-8859-1") : t;
+        return t.indexOf("\ufffd") > -1 ? lerTexto(arq, "iso-8859-1") : t;
       }).then(function (t) {
         try { return Nucleo.lerArquivo(arq.name, t); } catch (e) { problemas.push(e.message); return null; }
       });
     })).then(function (lidos) {
-      lidos = lidos.filter(Boolean);
-      if (!lidos.length) throw new Error(problemas[0] || "Não consegui ler esses arquivos.");
-      if (estado.acumular && estado.lidos && !estado.exemplo) lidos = estado.lidos.concat(lidos);
-      estado.acumular = false;
-      $("#aviso-pago").hidden = true;
-      estado.exemplo = false;
-      estado.lidos = lidos;
-      marcar("subiu_extrato");
-      comecar(analisar(lidos));
-    }).catch(function (e) {
-      erro.textContent = e.message;
-      erro.hidden = false;
-      entrada.value = "";
-      marcar("erro_arquivo");
-    });
+      lidos = jaLidos.concat(lidos.filter(Boolean));
+      if (trancados.length) return pedirSenha(trancados, lidos, problemas, !!senha);
+      concluir(lidos, problemas, print);
+    }).catch(function (e) { concluir(jaLidos, problemas.concat([e.message]), print); });
   }
+  // fatura trancada: a senha é pedida aqui mesmo, no visual do site (nada de pop-up do navegador)
+  function pedirSenha(trancados, lidos, problemas, errada) {
+    lendo(false);
+    var box = $("#senha-box"), n = trancados.length;
+    $("#senha-titulo").textContent = errada ? "🔒 Essa senha não abriu" : n > 1 ? "🔒 " + n + " faturas vieram trancadas pelo banco" : "🔒 Essa fatura veio trancada pelo banco";
+    $("#senha-texto").textContent = errada ? "Confere no e-mail do banco qual é a senha do PDF. Não é a senha do app nem a do cartão; costuma ser o começo do seu CPF."
+      : "A senha do PDF não é a do app nem a do cartão. Costuma ser o começo do seu CPF: o e-mail do banco diz qual é. Ela fica só aqui no seu aparelho.";
+    var pular = $("#senha-pular");
+    pular.hidden = !lidos.length;
+    pular.textContent = "Pular e seguir com " + (lidos.length > 1 ? "as outras " + lidos.length : "a outra");
+    box.hidden = false;
+    var campo = $("#senha-pdf"); campo.value = "";
+    box.onsubmit = function (e) {
+      e.preventDefault();
+      var v = campo.value.trim(); if (!v) return campo.focus();
+      box.hidden = true; lendo(true); marcar("senha_pdf");
+      processar(trancados, v, lidos, problemas);
+    };
+    pular.onclick = function () {
+      box.hidden = true;
+      concluir(lidos, problemas.concat(trancados.map(function (a) { return a.name + " (tem senha)"; })));
+    };
+    setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "center" }); campo.focus({ preventScroll: true }); }, 30);
+    marcar("pdf_com_senha");
+  }
+  function concluir(lidos, problemas, print) {
+    lendo(false);
+    entrada.value = "";
+    if (!lidos.length) {
+      mostrarErro(problemas[0] || "Não consegui ler esses arquivos. Confere se é o PDF da fatura que o banco mandou.", print);
+      return marcar("erro_arquivo");
+    }
+    if (estado.acumular && estado.lidos && !estado.exemplo) lidos = estado.lidos.concat(lidos);
+    estado.acumular = false;
+    estado.naoLidos = problemas;
+    $("#aviso-pago").hidden = true;
+    estado.exemplo = false;
+    estado.lidos = lidos;
+    marcar("subiu_extrato");
+    comecar(analisar(lidos));
+  }
+
+  // quem chegou sem a fatura na mão guarda o link (sem pegar dado nenhum)
+  $("#guardar-depois").addEventListener("click", function () {
+    var url = "https://" + (C.SITE || "ano.ringue.app") + "/?utm_source=lembrete";
+    marcar("guardou_pra_depois");
+    var copiar = function () {
+      var ok = function () { aviso("Link copiado. Cola no seu WhatsApp ou nas notas pra lembrar. E segue o @anoemreais 😉"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { aviso("Anota: " + url); });
+      else aviso("Anota: " + url);
+    };
+    if (navigator.share) navigator.share({ title: "Ano em Reais", text: "Lembrar de ver pra onde foi meu dinheiro em 2026", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copiar(); });
+    else copiar();
+  });
+
+  // o leitor de PDF fica pronto uns segundos depois da capa abrir: quem testar o modo avião não leva erro
+  function precarregar() {
+    if (!window.PrecarregarPDF) return;
+    window.PrecarregarPDF().then(function (ok) { if (ok) $("#pronto-aviao").hidden = false; });
+  }
+  window.addEventListener("load", function () { setTimeout(precarregar, 1500); });
+  window.addEventListener("leitor-pdf", function () { if (!$("#arquivo").hidden) precarregar(); });
 
   // ---------------- contagem ----------------
   function comecar(r) {
@@ -165,17 +234,18 @@
 
     // primeiro: o que eu li, com o período de cada fatura e se bateu com o total do banco
     if (F.length) {
-      var bateTudo = F.every(function (f) { return f.bate !== false; });
+      var bateTudo = F.every(function (f) { return f.bate === true; }), semTotal = F.some(function (f) { return f.total == null; });
+      var naoLidos = (estado.naoLidos || []).length ? '<p class="nao-lidos">⚠️ Ficou de fora: ' + estado.naoLidos.map(esc).join(" · ") + "</p>" : "";
       var nomeF = function (f) { return f.mes ? "Fatura de " + f.mes : "Fatura"; };
       var maisFaturas = curto ? '<p class="inclui">Com ' + (F.length > 1 ? F.length + " faturas" : "uma fatura só") + " eu te mostro esse período. Pra ver o ano todo e o que se repete todo mês, junta mais faturas.</p>" +
         '<button class="btn acao" data-mais-faturas>+ Adicionar mais faturas</button>' : "";
       S.push({ cor: "#f6f2ff", kicker: "CONFERI " + (F.length > 1 ? "SUAS FATURAS" : "SUA FATURA"),
         grande: F.length > 1 ? F.length + " faturas" : nomeF(F[0]),
         texto: F.length > 1 ? "Do cartão, " + periodo + "." : "Do cartão, com as compras " + periodo + (F[0].total != null ? ": " + brl(F[0].total) : "") + ".",
-        zoeira: bateTudo ? "✓ Bate com o total que o banco cobrou." : "O total ficou um pouco diferente do que o banco cobrou. Pode ser juros ou ajuste que não entra como compra.",
+        zoeira: bateTudo ? "✓ Bate com o total que o banco cobrou." : semTotal ? "Somei as compras que achei. Confere com o total da fatura no app do banco." : "O total ficou um pouco diferente do que o banco cobrou. Pode ser juros ou ajuste que não entra como compra.",
         extra: (F.length > 1 ? '<ol class="ranking">' + F.map(function (f) {
-          return "<li><span>" + esc(nomeF(f)) + (f.de && f.ate ? " <small>(" + dm(f.de) + " a " + dm(f.ate) + ")</small>" : "") + "</span><span>" + (f.total != null ? brl0(f.total) : brl0(f.soma)) + (f.bate === false ? "" : " ✓") + "</span></li>";
-        }).join("") + "</ol>" : "") + maisFaturas });
+          return "<li><span>" + esc(nomeF(f)) + (f.de && f.ate ? " <small>(" + dm(f.de) + " a " + dm(f.ate) + ")</small>" : "") + "</span><span>" + (f.total != null ? brl0(f.total) : brl0(f.soma)) + (f.bate === true ? " ✓" : "") + "</span></li>";
+        }).join("") + "</ol>" : "") + naoLidos + maisFaturas });
     }
 
     var temConta = r.gastos.some(function (g) { return g.origem === "conta"; });
@@ -753,7 +823,7 @@
   });
 
   $("#ja-topo").addEventListener("click", function () {
-    var d = $("#ja-capa"); d.open = true;
+    var d = $("#ja-capa"); d.hidden = false; d.open = true;
     d.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(function () { d.querySelector("input").focus({ preventScroll: true }); }, 400);
   });

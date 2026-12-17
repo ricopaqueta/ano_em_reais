@@ -1,14 +1,32 @@
 // Lê PDF no próprio aparelho com o pdf.js da Mozilla (Apache-2.0), guardado em js/vendor/pdfjs.
 // Devolve as linhas de texto de cada página, na ordem. Nada sai do aparelho.
 const BASE = new URL("./vendor/pdfjs/", import.meta.url);
-let lib;
+let lib, workerUrl, tentativa = 0;
 
+// O worker é baixado uma vez e guardado na memória da página (blob). Assim, depois de pronto,
+// funciona sem internet. Se a internet cair no meio, nada fica "quebrado": a próxima tentativa baixa de novo.
 export async function carregar() {
-  if (!lib) {
-    lib = await import(new URL("pdf.min.mjs", BASE).href);
-    lib.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", BASE).href;
+  if (lib) return lib;
+  try {
+    const m = await import(new URL("pdf.min.mjs" + (tentativa ? "?t=" + tentativa : ""), BASE).href);
+    if (!workerUrl) {
+      const src = new URL("pdf.worker.min.mjs", BASE);
+      if (src.protocol === "file:") workerUrl = src.href; // testes no node
+      else {
+        const r = await fetch(src);
+        if (!r.ok) throw new Error("worker " + r.status);
+        workerUrl = URL.createObjectURL(new Blob([await r.text()], { type: "text/javascript" }));
+      }
+    }
+    m.GlobalWorkerOptions.workerSrc = workerUrl;
+    lib = m;
+    return lib;
+  } catch (e) {
+    tentativa++;
+    const x = new Error("o leitor de PDF não carregou");
+    x.name = "LeitorException";
+    throw x;
   }
-  return lib;
 }
 
 export async function linhasDoPDF(dados, senha) {
@@ -33,6 +51,7 @@ export async function linhasDoPDF(dados, senha) {
 
 if (typeof window !== "undefined") {
   window.LinhasDoPDF = linhasDoPDF;
-  // deixa o leitor no cache quando a pessoa chega na tela do arquivo (funciona no modo avião depois)
-  window.PrecarregarPDF = () => carregar().then(() => fetch(new URL("pdf.worker.min.mjs", BASE))).catch(() => {});
+  // deixa o leitor pronto na memória (a capa chama isso sozinha uns segundos depois de abrir)
+  window.PrecarregarPDF = () => carregar().then(() => true, () => false);
+  window.dispatchEvent(new Event("leitor-pdf"));
 }

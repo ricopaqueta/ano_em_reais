@@ -472,3 +472,29 @@ html { touch-action: manipulation; }
 /* na história, toque segurado não seleciona texto nem abre menu, igual stories */
 .tela-historia { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 button, a, .toque { -webkit-tap-highlight-color: transparent; }
+
+/* ============ tela do arquivo: botão primeiro, ajuda embaixo ============ */
+.sub-arquivo { margin: -6px 0 16px; color: var(--suave); font-size: 15.5px; line-height: 1.45; }
+.soltar.lendo { opacity: 0.75; border-style: solid; }
+.soltar.lendo .soltar-icone { animation: lendo 1s ease-in-out infinite alternate; }
+@keyframes lendo { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+#arquivo .erro { margin: 12px 0 0; }
+.senha-box { margin: 12px 0 0; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--lima); display: grid; gap: 8px; }
+.senha-box b { font: 800 16px var(--display); }
+.senha-box p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.45; }
+.senha-linha { display: flex; gap: 8px; }
+.senha-linha input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: #0f0b1a; color: var(--tinta); font: inherit; font-size: 16px; }
+.senha-box .btn-link { padding: 4px 0 0; margin: 0; font-size: 14px; }
+.pronto-aviao { margin: 10px 0 0; text-align: center; color: var(--lima); font-size: 13px; line-height: 1.4; }
+.como-pego { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); }
+.como-pego summary { cursor: pointer; font: 700 15px var(--display); color: var(--tinta); }
+.como-pego ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--suave); font-size: 14.5px; line-height: 1.45; }
+.como-pego ol b { color: var(--tinta); }
+.como-pego .nota { margin-top: 8px; }
+.depois { margin-top: 8px; display: grid; }
+.depois .btn-link { padding: 10px; font-size: 14.5px; }
+#arquivo .confia { margin-top: 10px; }
+.nao-lidos { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 170, 0, 0.12); border: 1px solid rgba(255, 170, 0, 0.5); font-size: 13px; line-height: 1.4; color: #ffe2a8; }
+/* campo de código e de senha com 16px: o iPhone não dá zoom ao tocar */
+.ja-paguei input, .senha-linha input { font-size: 16px; }
+.ja-capa[hidden] { display: none; }
