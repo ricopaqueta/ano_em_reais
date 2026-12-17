@@ -193,7 +193,6 @@
     $("#aviso-pago").hidden = true;
     estado.exemplo = false;
     estado.lidos = lidos;
-    try { sessionStorage.setItem(CHAVE_DADOS, JSON.stringify({ lidos: lidos })); } catch (e) {}
     marcar("subiu_extrato");
     comecar(analisar(lidos));
   }
@@ -427,6 +426,7 @@
     }).join("") + (lista.length > max ? '<p class="mais">e mais ' + (lista.length - max) + "…</p>" : "") + "</div>";
   }
 
+  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o plano abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
   function botaoOferta() {
     if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver o plano do exemplo</button>';
     if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir meu plano completo</button>';
@@ -455,7 +455,7 @@
     return { cor: "#14102a", escuro: true, oferta: true, kicker: "SEU PLANO DE CORTE", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
         '<p class="inclui">+ as ' + nCats + " categorias abertas compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", orçamento de 2027 e a planilha</p>" + botaoOferta() +
-        '<p class="garantia">Pagamento único · 7 dias de garantia · abre na hora</p>' };
+        COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Pagamento único · 7 dias de garantia · é seguro?") };
   }
 
   // a oferta da tela do card: tudo que o plano tem, com os números da pessoa

@@ -522,3 +522,14 @@ button, a, .toque { -webkit-tap-highlight-color: transparent; }
 }
 .rodape a { color: #a79fc6; }
 .aviso-dup { color: #ffd27a !important; }
+/* ============ confiança perto do botão de comprar ============ */
+.como-compra { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); text-align: left; }
+.como-compra summary { cursor: pointer; font: 700 14px var(--display); color: var(--tinta); }
+.como-compra ul { margin: 8px 0 6px; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--suave); }
+.como-compra b { color: var(--tinta); }
+.como-compra a, .link-privacidade, #arquivo .confia a { color: var(--lima); font-size: 13.5px; }
+.slide .como-compra { background: rgba(0, 0, 0, 0.25); }
+.link-privacidade { display: block; text-align: center; margin: 10px 0 0; text-decoration: underline; }
+/* com a explicação da compra aberta no slide, sai o que já foi visto pra caber tudo acima da barra */
+.slide:has(.como-compra[open]) .borrados, .slide:has(.como-compra[open]) .inclui, .slide:has(.como-compra[open]) .texto, .slide:has(.como-compra[open]) .emoji-fundo { display: none; }
+.slide:has(.como-compra[open]) .grande { font-size: 40px; margin-bottom: 8px; }
