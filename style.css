@@ -465,3 +465,10 @@ button.rx-tranca { width: 100%; text-align: left; color: inherit; font: inherit;
 .ja-topo { margin-left: auto; background: none; border: 1px solid rgba(255, 255, 255, 0.22); color: var(--suave); border-radius: 999px; padding: 7px 12px; font: 700 12.5px var(--display); letter-spacing: 0; cursor: pointer; }
 .ja-topo[hidden] { display: none; }
 #arquivo .ok-pago { margin: 0 0 16px; }
+
+/* toque rápido não dá zoom (o "pinça pra ampliar" continua funcionando, pra quem precisa) */
+html { touch-action: manipulation; }
+.tela-historia, .tela-historia * { touch-action: manipulation; }
+/* na história, toque segurado não seleciona texto nem abre menu, igual stories */
+.tela-historia { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button, a, .toque { -webkit-tap-highlight-color: transparent; }
