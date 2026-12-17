@@ -432,7 +432,7 @@
     }).join("") + (lista.length > max ? '<p class="mais">e mais ' + (lista.length - max) + "…</p>" : "") + "</div>";
   }
 
-  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, a investigação completa abre sozinha aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
+  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Vale pras próximas faturas</b>: neste aparelho fica salvo; em outro, é só entrar com o código do guia.</li><li><b>Depois de pagar</b>, a investigação completa abre sozinha aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
   function botaoOferta() {
     if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver a investigação completa do exemplo</button>';
     if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir minha investigação completa</button>';
@@ -466,7 +466,7 @@
     return { cor: "#e2231a", escuro: true, oferta: true, kicker: "A INVESTIGAÇÃO COMPLETA", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
         '<p class="inclui">Abre na hora, aqui no site: as ' + nCats + " categorias compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", a meta de 2027 e a planilha em Excel</p>" + botaoOferta() +
-        COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Pagamento único · 7 dias de garantia · é seguro?") };
+        COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Vale pras próximas faturas · 7 dias de garantia · é seguro?") };
   }
 
   // a oferta da tela do card: tudo que o plano tem, com os números da pessoa
