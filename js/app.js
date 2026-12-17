@@ -27,9 +27,22 @@
 
   // ---------------- navegação ----------------
   var COM_NAV = { painel: "painel", card: "card", completo: "plano" };
-  function ir(id) {
+  var telaAtual = "inicio";
+  try { history.replaceState({ tela: "inicio" }, ""); } catch (e) {}
+  // o botão voltar do celular (e o gesto de voltar) anda pra trás dentro do site, em vez de fechar a página
+  window.addEventListener("popstate", function (e) {
+    var t = (e.state && e.state.tela) || "inicio";
+    if (telaAtual === "historia" && estado.i > 0) { recuar(); try { history.pushState({ tela: "historia" }, ""); } catch (x) {} return; }
+    if (t === "lendo") t = "arquivo";
+    if (t !== "inicio" && !estado.r && t !== "arquivo") t = "inicio";
+    ir(t, null, true);
+  });
+  function ir(id, aba, doHistorico) {
+    // a tela "lendo" não fica no histórico: voltar da história leva pro arquivo, não pro carregando
+    if (!doHistorico && id !== telaAtual) { try { history[telaAtual === "lendo" ? "replaceState" : "pushState"]({ tela: id }, ""); } catch (e) {} }
+    telaAtual = id;
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
-    var nav = $("#nav"), aba = COM_NAV[id];
+    var nav = $("#nav"); aba = aba || COM_NAV[id];
     nav.hidden = !aba || !estado.r;
     document.body.classList.toggle("com-nav", !nav.hidden);
     nav.querySelectorAll("button").forEach(function (b) { b.classList.toggle("ativa", b.getAttribute("data-aba") === aba); });
@@ -40,7 +53,12 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ir]");
-    if (b) { e.preventDefault(); ir(b.getAttribute("data-ir")); }
+    if (b) {
+      e.preventDefault();
+      var para = b.getAttribute("data-ir");
+      if (para === "arquivo") marcar(telaAtual === "inicio" ? "abriu_arquivo" : "abriu_arquivo_" + telaAtual);
+      ir(para);
+    }
   });
 
   // ---------------- exemplo ----------------
@@ -159,6 +177,7 @@
     $("#aviso-pago").hidden = true;
     estado.exemplo = false;
     estado.lidos = lidos;
+    try { sessionStorage.setItem(CHAVE_DADOS, JSON.stringify({ lidos: lidos })); } catch (e) {}
     marcar("subiu_extrato");
     comecar(analisar(lidos));
   }
@@ -186,7 +205,7 @@
 
   // ---------------- contagem ----------------
   function comecar(r) {
-    estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null; estado.voltarPara = null; estado.naoGuardar = false;
+    estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null; estado.voltarPara = null; estado.naoGuardar = false; estado.vistosSlides = {};
     ir("lendo");
     $("#lendo p").textContent = r.periodo.completo ? "Somando o seu ano…" : (r.faturas && r.faturas.length === 1 ? "Somando a sua fatura…" : "Somando os seus gastos…");
     var el = $("#contador"), t0 = performance.now(), dur = 1500;
@@ -361,7 +380,10 @@
     if (ofertaSlide) S.push(ofertaSlide);
 
     S.push({ cor: r.perfil.cor, escuro: true, medio: r.perfil.titulo.length > 16, kicker: r.periodo.completo ? "SEU PERFIL DE " + r.ano : "SEU PERFIL DE GASTOS", grande: r.perfil.titulo, texto: r.perfil.frase,
-      extra: '<button class="btn btn-grande acao" id="ver-card">Ver o meu card</button><button class="btn-fantasma acao" id="ver-painel">' + (aberto ? "Ver compra por compra" : "Abrir o meu raio-x") + "</button>" });
+      perfil: !estado.exemplo,
+      extra: estado.exemplo
+        ? '<p class="inclui">Gostou? Esse era um ano inventado. O seu leva 1 minuto.</p><button class="btn btn-grande acao" data-ir="arquivo">Ver o meu, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
+        : '<button class="btn btn-grande acao" id="ver-card">Ver o meu card</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir meu plano" : aberto ? "Ver compra por compra" : "Abrir o meu raio-x") + "</button>" });
 
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
       texto: "Você mandou só o extrato da conta. O que foi no cartão aparece como \"pagamento de fatura\", sem detalhe. Manda também os PDFs das faturas do cartão que aí eu vejo tudo." });
@@ -493,7 +515,7 @@
     el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "") + (s.extra ? " tem-extra" : "");
     el.style.setProperty("--c", s.oferta ? "#d4ff3a" : s.cor);
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
-    el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais</p>' + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + (estado.exemplo ? '<p class="selo-exemplo">EXEMPLO · ano inventado, não é a sua fatura</p>' : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
+    el.innerHTML = '<p class="topo-slide"><b>R$</b> ano em reais' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO · ano inventado</span>' : "") + "</p>" + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "");
     // o que a pessoa chutou aparece em cima do número de verdade
     if (s.descoberta && estado.chute) el.querySelector(".kicker").insertAdjacentHTML("afterend", '<p class="chute-res">' + (estado.chute.certa ? "🎯 Na mosca. Você chutou " : "Você chutou ") + esc(estado.chute.texto.charAt(0).toLowerCase() + estado.chute.texto.slice(1)) + (estado.chute.certa ? "." : ". Olha o número de verdade:") + "</p>");
@@ -513,13 +535,13 @@
     $("#hist-ir").textContent = estado.voltarPara != null ? "Continuar a história →" : estado.i === 0 ? "Começar →" : s.chute ? "Não sei, me mostra →" : "Continuar →";
     document.querySelectorAll("#barras span").forEach(function (b, k) { b.className = k <= estado.i ? "feita" : ""; });
     var verCard = $("#ver-card");
-    if (verCard) verCard.addEventListener("click", function () { if (liberado() && !estado.exemplo) abrirCompleto(); else abrirCard(); });
+    if (verCard) verCard.addEventListener("click", function () { abrirCard(); });
     var verPainel = $("#ver-painel");
-    if (verPainel) verPainel.addEventListener("click", function () { abrirPainel(); });
+    if (verPainel) verPainel.addEventListener("click", function () { if (liberado() && !estado.exemplo) abrirCompleto(); else abrirPainel(); });
     var post = $("#partilhar-slide");
     if (post) post.addEventListener("click", function (e) {
       e.stopPropagation(); marcar("compartilhou_slide");
-      desenharSlide(s, icone).toBlob(function (b) { compartilharImagem(b, "meu-cartao-em-reais.png", s.grande + ". " + convite()); }, "image/png");
+      (s.perfil ? desenharCard() : desenharSlide(s, icone)).toBlob(function (b) { compartilharImagem(b, "meu-cartao-em-reais.png", frasePost(s) + " " + convite("slide")); }, "image/png");
     });
     if (s.descoberta) ligarDescoberta(el);
     if (s.oferta) { ligarBotaoOferta(el); marcar("viu_oferta_historia"); }
@@ -527,6 +549,7 @@
     var mais = el.querySelector("[data-mais-faturas]");
     if (mais) mais.addEventListener("click", function (e) { e.stopPropagation(); pedirMaisFaturas(); });
     if (estado.i === S.length - 1) marcar("terminou_analise");
+    if (!estado.vistosSlides[estado.i]) { estado.vistosSlides[estado.i] = 1; marcar("slide_" + (estado.i + 1)); }
   }
 
   // cadeado tocado no meio da história: pula pro slide da oferta e sabe voltar pra onde a pessoa estava
@@ -543,6 +566,12 @@
     });
   }
   function avancar() {
+    if (estado.irOferta && estado.slides[estado.i] && estado.slides[estado.i].descoberta) {
+      estado.irOferta = 0;
+      var k = -1; estado.slides.forEach(function (x, j) { if (x.oferta) k = j; });
+      if (k > estado.i) { estado.voltarPara = estado.i; marcar("foi_pras_outras"); return mostrar(k); }
+    }
+    estado.irOferta = 0;
     var v = estado.voltarPara;
     if (v != null) { estado.voltarPara = null; return mostrar(v + 1); }
     if (estado.i < estado.slides.length - 1) mostrar(estado.i + 1);
@@ -565,6 +594,8 @@
         resp.innerHTML = m === "revisar"
           ? (d.link ? 'Cancela aqui: <a href="' + esc(d.link) + '" target="_blank" rel="noopener">' + esc(d.nome) + " →</a>. " : "Entra no app ou site de " + esc(d.nome) + " e cancela o plano. ") + "São " + brl0(d.anual) + " de volta por ano."
           : "Beleza, essa fica na lista das que você mantém.";
+        el.classList.add("escolheu");
+        if (outras > 0 && m === "revisar" && !(liberado() || estado.exemplo)) { estado.irOferta = outras; $("#hist-ir").textContent = "Ver as outras " + outras + " →"; }
         if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir no plano de corte."
           : ' <button class="mini-oferta acao" data-oferta>🔒 Tem mais ' + outras + " no seu cartão. Ver →</button>";
         ligarOferta(resp);
@@ -611,27 +642,65 @@
     var g2 = ctx.createRadialGradient(W, H, 0, W, H, 1000);
     g2.addColorStop(0, rgba(cor, 0.38)); g2.addColorStop(1, "rgba(9,9,15,0)");
     ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#d4ff3a"; caixa(ctx, M, 128, 76, 76, 22); ctx.fill();
-    ctx.fillStyle = "#09090f"; ctx.font = "900 32px " + FONTE; ctx.fillText("R$", M + 15, 178);
-    ctx.fillStyle = "#fff"; ctx.font = "800 44px " + FONTE; ctx.fillText("ano em reais", M + 98, 182);
+    // o topo (~270px) e o pé (~250px) do story ficam embaixo da interface do Instagram: nada importante ali
+    ctx.fillStyle = "#d4ff3a"; caixa(ctx, M, 250, 76, 76, 22); ctx.fill();
+    ctx.fillStyle = "#09090f"; ctx.font = "900 32px " + FONTE; ctx.fillText("R$", M + 15, 300);
+    ctx.fillStyle = "#fff"; ctx.font = "800 44px " + FONTE; ctx.fillText("ano em reais", M + 98, 304);
     ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "600 34px " + FONTE;
-    ctx.fillText("Descobre o seu, grátis:", M, H - 190);
-    ctx.fillStyle = "#d4ff3a"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 120);
-    ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "600 28px " + FONTE;
-    ctx.fillText(EH_PERFIL ? "link na bio · o extrato não sai do seu celular" : "o extrato não sai do seu celular", M, H - 70);
+    ctx.fillText("Descobre o seu, grátis:", M, H - 372);
+    ctx.fillStyle = "#d4ff3a"; ctx.font = "900 56px " + FONTE; ctx.fillText(SITE, M, H - 302);
+    ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.font = "600 28px " + FONTE;
+    ctx.fillText("@anoemreais · a fatura não sai do seu celular", M, H - 252);
     return { cv: cv, ctx: ctx, W: W, H: H, M: M };
   }
+  var EMBUTIDO = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+  var TOQUE = window.matchMedia && matchMedia("(pointer: coarse)").matches;
   function compartilharImagem(blob, nome, texto) {
     var arq = new File([blob], nome, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [arq] })) { navigator.share({ files: [arq], text: texto }).catch(function () {}); return; }
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+      navigator.share({ files: [arq], text: texto }).then(function () { aviso("No story, põe o adesivo de link com " + SITE + " 😉"); }, function (e) { if (e && e.name !== "AbortError") modoPrint(blob); });
+      return;
+    }
+    if (EMBUTIDO || TOQUE) return modoPrint(blob); // navegador do Instagram e celular sem compartilhar: download não funciona, print sempre funciona
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-    aviso("Imagem baixada. É só postar nos stories.");
+    aviso("A imagem foi pros seus downloads.");
   }
-  var convite = function () { return "Descobre o seu: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE); };
+  // a imagem em tela cheia: segura o dedo pra salvar, ou tira um print
+  function modoPrint(blob) {
+    marcar("modo_print");
+    var fr = new FileReader();
+    fr.onload = function () {
+      var m = document.createElement("div");
+      m.className = "modo-print";
+      m.innerHTML = '<img alt="Sua imagem pros stories" src="' + fr.result + '"><p><b>Segura o dedo na imagem e toca em Salvar</b><br>Ou tira um print desta tela 📸</p>' +
+        '<div class="mp-botoes"><button class="btn" data-copiar>Copiar o link pro adesivo</button><button class="btn-fantasma" data-fechar>Fechar</button></div>';
+      document.body.appendChild(m);
+      m.querySelector("[data-fechar]").addEventListener("click", function () { m.remove(); });
+      m.querySelector("[data-copiar]").addEventListener("click", copiarLink);
+    };
+    fr.readAsDataURL(blob);
+  }
+  function copiarLink() {
+    var url = "https://" + SITE;
+    var ok = function () { aviso("Link copiado. No story, usa o adesivo de LINK e cola 😉"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { aviso(url); });
+    else aviso(url);
+  }
+  var convite = function (origem) { return "Descobre o seu, grátis: " + (EH_PERFIL ? SITE + " no Instagram, link na bio" : "https://" + SITE + "/?r=" + (origem || "post")); };
+  // a frase que vai junto do post: puxa conversa, sem valor em reais
+  function frasePost(s) {
+    if (/DELIVERY/.test(s.kicker)) return "Pedi " + s.grande.replace(" pedidos", "") + " deliveries esse ano 🛵 Duvido você pedir menos.";
+    if (/UBER/.test(s.kicker)) return s.grande + " de app esse ano 🚗 E você?";
+    if (/FORMIG/.test(s.kicker)) return s.grande + " de menos de 30 conto 🐜 Juntas viraram um estrago.";
+    if (/DIA DE GASTAR/.test(s.kicker)) return "Meu dia de gastar é " + s.grande + " 😅 E o seu?";
+    if (/MAIS CAR/.test(s.kicker)) return "Meu mês mais caro foi " + s.grande + " 💸 E o seu?";
+    if (s.perfil) return "Meu perfil de gastos: " + s.grande + " 👀 Qual é o seu?";
+    return s.grande + " 👀 E o seu?";
+  }
 
   // um slide vira imagem de stories: só o número e a frase. Slide com valor em reais ou nome de loja não entra.
   var PARTILHAVEL = /DELIVERY|UBER|DIA DE GASTAR|MAIS CAR|FORMIG/;
-  function partilhavel(s) { return !estado.exemplo && PARTILHAVEL.test(s.kicker) && !/R\$/.test(s.grande); }
+  function partilhavel(s) { return !estado.exemplo && (s.perfil || (PARTILHAVEL.test(s.kicker) && !/R\$/.test(s.grande))); }
   function desenharSlide(s, icone) {
     var t = telaDeImagem(s.cor), ctx = t.ctx, W = t.W, M = t.M, y = 640;
     if (icone) { ctx.fillStyle = "#fff"; ctx.font = '230px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; ctx.fillText(icone, W - M - 250, 520); }
@@ -659,8 +728,8 @@
 
   // o card não leva valor em reais nem nome de loja: só porcentagem, contagem e perfil
   function desenharCard() {
-    var r = estado.r, t = telaDeImagem(r.perfil.cor), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 190;
-    y += 110;
+    var r = estado.r, t = telaDeImagem(r.perfil.cor), ctx = t.ctx, W = t.W, H = t.H, M = t.M, y = 330;
+    y += 90;
     ctx.fillStyle = "#d4ff3a"; ctx.font = "800 34px " + FONTE; ctx.fillText(r.periodo.completo ? "MEU " + r.ano + " EM REAIS" : "MEU CARTÃO EM REAIS", M, y);
     y += 20;
     y += 80;
@@ -686,21 +755,22 @@
     else fatos.push([r.diaFavorito, "é o meu dia de gastar"]);
     fatos = fatos.slice(0, 4);
 
-    var by = Math.max(y + 80, 960), bh = 132, gap = 22;
+    var by = Math.max(y + 70, 900), bh = 118, gap = 18;
+    while (fatos.length > 2 && by + fatos.length * (bh + gap) - gap > H - 430) fatos.pop();
     fatos.forEach(function (f, i) {
       var yy = by + i * (bh + gap);
       ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 2;
       caixa(ctx, M, yy, W - 2 * M, bh, 32); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#d4ff3a"; ctx.font = "900 66px " + FONTE; ctx.fillText(f[0], M + 40, yy + 89);
+      ctx.fillStyle = "#d4ff3a"; ctx.font = "900 62px " + FONTE; ctx.fillText(f[0], M + 40, yy + 81);
       var w = ctx.measureText(f[0]).width;
-      ctx.fillStyle = "#fff"; ctx.font = "700 36px " + FONTE; ctx.fillText(f[1], M + 40 + w + 26, yy + 82);
+      ctx.fillStyle = "#fff"; ctx.font = "700 34px " + FONTE; ctx.fillText(f[1], M + 40 + w + 26, yy + 75);
     });
 
     return t.cv;
   }
 
   var cardBlob = null;
-  function abrirCard() {
+  function abrirCard(aba) {
     var cv = desenharCard();
     cv.toBlob(function (b) {
       cardBlob = b;
@@ -715,15 +785,24 @@
     $("#oferta-argumento").textContent = of.argumento;
     $("#oferta-botao").innerHTML = botaoOferta();
     ligarBotaoOferta($("#oferta-botao"));
-    ir("card");
+    var ex = estado.exemplo, pago = liberado() && !ex;
+    $("#card-exemplo").hidden = !ex;
+    $("#compartilhar").hidden = ex; $("#baixar").hidden = ex; $("#dica-link").hidden = ex;
+    $("#oferta").hidden = pago;
+    ir("card", aba);
+    if (!pago) marcar("viu_oferta_card");
   }
 
   $("#compartilhar").addEventListener("click", function () {
     marcar("compartilhou");
     if (!cardBlob) return;
-    compartilharImagem(cardBlob, "meu-ano-em-reais.png", "Meu " + estado.r.ano + " em reais. " + convite());
+    compartilharImagem(cardBlob, "meu-ano-em-reais.png", "Meu perfil de gastos: " + estado.r.perfil.titulo + " 👀 Qual é o seu? " + convite("card"));
   });
-  $("#baixar").addEventListener("click", function () { marcar("baixou_card"); });
+  $("#baixar").addEventListener("click", function (e) {
+    marcar("baixou_card");
+    if ((EMBUTIDO || TOQUE) && cardBlob) { e.preventDefault(); modoPrint(cardBlob); }
+  });
+  $("#copiar-link").addEventListener("click", copiarLink);
 
   function pedirMaisFaturas() {
     estado.acumular = true; marcar("mais_faturas"); ir("arquivo");
@@ -737,8 +816,9 @@
   }
   function irProPlano() {
     if (liberado() || estado.exemplo) { marcar("viu_completo"); return abrirCompleto(); }
-    abrirCard();
-    setTimeout(function () { var o = $("#oferta"); window.scrollTo({ top: o.offsetTop - 16, behavior: "smooth" }); }, 60);
+    abrirCard("plano");
+    // o preço e o botão de comprar precisam aparecer sem rolar
+    setTimeout(function () { $("#oferta-botao").scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
   }
   function abrirPainel(categoria) {
     Painel.render($("#painel"), estado.r, { exemplo: estado.exemplo, liberado: liberado() || estado.exemplo, abrirCategoria: categoria, preco: C.PRECO,
@@ -760,7 +840,7 @@
     if (!b) return;
     var a = b.getAttribute("data-aba");
     if (a === "painel") abrirPainel();
-    if (a === "card") abrirCard();
+    if (a === "card") abrirCard("card");
     if (a === "plano") irProPlano();
   });
 
@@ -769,8 +849,8 @@
     montarHistoria(); // quem liberou vê a história e o raio-x sem cadeado
     var salvar = function () { if (!estado.exemplo && !estado.naoGuardar) guardarParaDepois(); };
     Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); },
-      aoSalvar: salvar, aoApagar: function () { estado.naoGuardar = true; apagarGuardado(); } });
-    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado e fica salvo neste aparelho.</p>');
+      aoSalvar: salvar, aoApagar: function () { estado.naoGuardar = true; apagarGuardado(); }, marcar: marcar, embutido: EMBUTIDO });
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu plano tá liberado e fica salvo neste navegador.</p>');
     ir("completo");
     salvar(); // quem pagou abre o site de novo e o plano tá lá (fica só no aparelho, e dá pra apagar)
   }
@@ -833,8 +913,8 @@
     var caixa = $("#volta"), g = recuperarGuardado();
     $("#ja-capa").hidden = true; $("#ja-topo").hidden = true;
     caixa.innerHTML = g
-      ? '<b>✓ Seu plano tá salvo neste aparelho</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu plano →</button>'
-      : "<b>✓ Seu acesso tá liberado neste aparelho</b><span>Solta a fatura e o seu plano completo abre.</span>";
+      ? '<b>✓ Seu plano tá salvo neste navegador</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu plano →</button>'
+      : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e o seu plano completo abre.</span>";
     caixa.hidden = false;
     if (g) $("#abrir-salvo").addEventListener("click", function () {
       try { abrirGuardado(g); marcar("voltou_pro_plano"); } catch (e) { caixa.hidden = true; }

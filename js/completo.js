@@ -51,8 +51,9 @@
       h += "</div>";
       h += '<div class="bloco bloco-planilha"><b>📊 A planilha</b><p class="nota">Os ' + r.n + " gastos já separados por categoria. Abre no Excel e no Google Planilhas.</p>" +
         (opcoes.exemplo ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera o seu plano.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
-          : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>') + "</div>";
-      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">O plano fica salvo neste aparelho: é só abrir o site. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
+          : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>' +
+            (opcoes.embutido ? '<p class="nota" id="nota-planilha" hidden>Dentro do Instagram a planilha pode não baixar. Toca nos 3 pontinhos lá em cima → <b>Abrir no navegador</b>, e lá usa <b>Já comprei</b> com o código do guia.</p>' : "")) + "</div>";
+      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">O plano fica salvo neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
         '<button class="btn-link" id="apagar-dados">Apagar minha fatura deste aparelho</button></div>';
       return h;
     }
@@ -164,7 +165,14 @@
         ap.outerHTML = '<p class="nota">Apagada. Seu acesso continua liberado: é só soltar a fatura de novo quando quiser.</p>';
       });
       var bp = el.querySelector("#baixar-planilha");
-      if (bp) bp.addEventListener("click", function () { baixarPlanilha(r, marcas); });
+      if (bp) bp.addEventListener("click", function () {
+        if (opcoes.marcar) opcoes.marcar("baixou_planilha");
+        var ok = baixarPlanilha(r, marcas);
+        if (!ok && opcoes.embutido) {
+          var n = el.querySelector("#nota-planilha");
+          if (n) n.hidden = false;
+        }
+      });
     }
     desenhar();
   }
@@ -183,11 +191,17 @@
       linhas.push([cel(a.nome), num(a.mensal), num(a.anual), marcas[a.nome] === "revisar" ? "Cancelar" : marcas[a.nome] === "uso" ? "Manter" : ""].join(";"));
     });
     var blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var nome = "meu-ano-em-reais-" + r.ano + ".csv";
+    try {
+      var arq = new File([blob], nome, { type: "text/csv" });
+      if (navigator.canShare && navigator.canShare({ files: [arq] }) && window.matchMedia && matchMedia("(pointer: coarse)").matches) { navigator.share({ files: [arq] }).catch(function () {}); return true; }
+    } catch (e) {}
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "meu-ano-em-reais-" + r.ano + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    return false;
   }
 
   window.Completo = { render: render };
