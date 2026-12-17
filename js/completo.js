@@ -31,7 +31,7 @@
       return c.length ? c.length + " pra cancelar · " + brl0(somaAno(c)) + " de volta por ano" : decididas === ativas.length ? "Você vai manter todas" : ativas.length + (ativas.length > 1 ? " cobranças" : " cobrança") + " · " + brl0(r.assinaturas.anual) + " por ano";
     } });
     if (pc.lista && pc.lista.length) passos.push({ id: "parcelas", emoji: "🧾", titulo: "Vê as parcelas que ainda vêm", resumo: function () { return brl0(pc.futuro) + " em " + pc.lista.length + (pc.lista.length > 1 ? " compras" : " compra"); } });
-    passos.push({ id: "meta", emoji: "🎯", titulo: "Pega sua meta de 2027", resumo: function () { return "Sobram " + brl0(o.economiaMes) + " por mês"; } });
+    passos.push({ id: "meta", emoji: "🎯", titulo: "Pega sua meta de 2027", resumo: function () { return "Dá pra sobrar " + brl0(o.economiaMes) + " por mês"; } });
     passos.push({ id: "raiox", emoji: "🔎", titulo: "Abre o raio-x completo", resumo: function () { return nCats + " categorias, " + r.n + " compras uma por uma"; } });
     var pos = function (id) { for (var i = 0; i < passos.length; i++) if (passos[i].id === id) return i; return -1; };
     var atual = "inicio";
@@ -105,7 +105,7 @@
         if (r.transporte.n >= 12) outros.push(["🚗", "Corridas de app", r.transporte.n + " corridas, " + brl(r.transporte.total) + ". Cortar 1 em cada 4 dá " + brl0(r.transporte.total / 4) + "."]);
         if (r.apostas.total > 0) outros.push(["🎰", "Apostas", brl(r.apostas.total) + " em " + r.apostas.n + " lançamentos."]);
         var h = topo("meta", "Sua meta pra 2027", "Feita com a sua média de " + r.periodo.meses + (r.periodo.meses > 1 ? " meses" : " mês") + ". Corta 15% do que é supérfluo e zera aposta. O essencial fica igual.");
-        h += '<div class="bloco"><p class="numero-plano">' + brl0(o.economiaMes) + '<small> por mês</small></p><p class="nota" style="margin:0">é o que sobra seguindo a meta. Em 2027 dá <b>' + brl0(o.economiaAno) + "</b>.</p></div>";
+        h += '<div class="bloco"><p class="numero-plano">' + brl0(o.economiaMes) + '<small> por mês</small></p><p class="nota" style="margin:0">é o que dá pra sobrar seguindo a meta. Em 2027 dá <b>' + brl0(o.economiaAno) + "</b>.</p></div>";
         if (outros.length) {
           h += "<h3>POR ONDE COMEÇAR</h3><div class=\"bloco\"><table class=\"tabela\">";
           outros.forEach(function (x) { h += "<tr><td>" + x[0] + " <b>" + esc(x[1]) + "</b><br><small class=\"apagada\">" + x[2] + "</small></td></tr>"; });

@@ -1,7 +1,7 @@
 {
   "name": "Ano em Reais",
   "short_name": "Ano em Reais",
-  "description": "O raio-x da fatura do seu cartão. Nada sai do seu aparelho.",
+  "description": "O raio-x da fatura do seu cartão. A fatura não sai do seu aparelho.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

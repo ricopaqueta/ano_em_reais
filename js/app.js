@@ -452,10 +452,10 @@
     if (r.tarifas.total >= 30) itens.push(["🏦", "Juros, IOF e tarifas", "e como parar de pagar", brl0(r.tarifas.total) + "/ano"]);
     if (r.delivery.n >= 12) itens.push(["🛵", "Delivery", "um pedido a menos por semana", brl0(r.delivery.ticket * 52) + "/ano"]);
     if (r.transporte.n >= 12) itens.push(["🚗", "Corridas de app", "uma em cada 4 a menos", brl0(r.transporte.total / 4) + "/ano"]);
-    itens.push(["📅", "Orçamento de 2027", "meta por categoria, feita do seu ano", "sobra " + brl0(r.orcamento.economiaAno)]);
+    itens.push(["📅", "Orçamento de 2027", "meta por categoria, feita do seu ano", "até " + brl0(r.orcamento.economiaAno)]);
     itens.push(["📊", "A planilha", r.n + " gastos já separados por categoria", "Excel"]);
     var maior = outras.length ? outras[0] : r.assinaturas.descoberta;
-    var argumento = maior && maior.anual > 25 ? "Cancelando só uma cobrança, o plano já se paga." : "Custa menos que um delivery.";
+    var argumento = maior && maior.anual > 25 ? "Cancelando uma cobrança só, o plano já pode se pagar." : "Custa menos que um delivery.";
     return { titulo: outras.length ? "Tem mais " + brl0(soma(outras)) + " por ano pingando aí" : "Seu plano de 2027 tá pronto",
       corpo: '<ul class="itens-oferta">' + itens.map(function (it) {
         return "<li><span class=\"ico\">" + it[0] + "</span><div><b>" + esc(it[1]) + "</b><small>" + esc(it[2]) + "</small></div><strong>" + esc(it[3]) + "</strong>" + (it[4] ? '<div class="largura">' + it[4] + "</div>" : "") + "</li>";

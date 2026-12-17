@@ -7,6 +7,8 @@ window.CONFIG = {
   // link do checkout da plataforma de pagamento (Kiwify, Hotmart...). Vazio = botão "em breve".
   CHECKOUT_URL: "https://pay.hotmart.com/V108989057X",
   PRECO: "R$ 19,90",
+  // e-mail de suporte do projeto (aparece na página de privacidade). Vazio = só o direct do Instagram.
+  CONTATO_EMAIL: "",
   // SHA-256 dos códigos de acesso que a plataforma entrega depois do pagamento (o código em si não fica aqui).
   // o 2º é o da volta automática do pagamento (página de obrigado da Hotmart → ?liberar=...)
   CODIGOS: ["28f6f1a9850a87cfcf03d69cddb6b0991ef86e2b7cd75bbade1cc489e67c99cf", "33b1cb2f23ac10655fafc03845264051cda47028edff412040e31010c5b46887"]

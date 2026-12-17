@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacidade, contato e reembolso · Ano em Reais</title>
+<meta name="description" content="O que o Ano em Reais faz com a sua fatura (nada sai do seu aparelho), como falar com a gente e como pedir reembolso.">
+<meta name="theme-color" content="#09090f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d4ff3a'/><text x='50' y='70' font-size='58' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2309090f'>R$</text></svg>">
+<style>
+@font-face { font-family: "Inter Tight"; src: url("fontes/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fundo: #09090f; --tinta: #f6f2ff; --suave: #b9b0d6; --lima: #d4ff3a; --linha: #2a2840; --display: "Inter Tight", -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.55 -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 28px 20px 60px; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font: 800 16px var(--display); color: var(--tinta); text-decoration: none; }
+.marca b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--lima); color: var(--fundo); font-size: 11px; }
+h1 { font: 900 32px/1.05 var(--display); letter-spacing: -0.03em; margin: 26px 0 8px; }
+h2 { font: 800 19px var(--display); margin: 30px 0 8px; }
+p, li { color: var(--suave); }
+b, strong { color: var(--tinta); }
+ul { padding-left: 20px; }
+li { margin: 6px 0; }
+.caixa { border: 1px solid var(--linha); border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,0.03); margin: 14px 0; }
+.caixa.lima { border-color: var(--lima); }
+a { color: var(--lima); }
+button { font: 700 15px var(--display); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(255,255,255,0.06); color: var(--tinta); cursor: pointer; }
+small { color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="./"><b>R$</b> ano em reais</a>
+  <h1>Privacidade, contato e reembolso</h1>
+  <p>Curto e direto, do jeito que tem que ser.</p>
+
+  <div class="caixa lima">
+    <b>A sua fatura não sai do seu aparelho.</b>
+    <p style="margin:6px 0 0">O PDF é lido e calculado aqui no seu navegador. Ele não é enviado pra nenhum servidor, nem pro nosso. A gente nunca pede senha do banco, CPF ou cadastro.</p>
+  </div>
+
+  <h2>O que fica guardado no seu aparelho</h2>
+  <ul>
+    <li>Se você <b>comprar o plano</b>, a análise da fatura fica guardada só neste navegador, pra abrir sozinha quando você voltar. Nada disso sai do aparelho.</li>
+    <li>As correções de categoria que você fizer e as suas escolhas no plano (manter ou cancelar) também ficam só aqui.</li>
+    <li>Dá pra apagar quando quiser no botão abaixo, ou limpando os dados do site no navegador.</li>
+  </ul>
+  <p><button id="apagar" type="button">Apagar minha fatura deste aparelho</button> <small id="apagou" hidden>✓ Apagado. Se você comprou, o acesso continua.</small></p>
+
+  <h2>Contagem de visitas</h2>
+  <p>Pra saber se o site funciona, a gente pode contar visitas e cliques nos botões (tipo "abriu a tela da fatura" ou "clicou em comprar"), sem cookie e sem nenhum dado da fatura: nenhum valor, loja ou categoria entra nessa contagem.</p>
+
+  <h2>Se você comprar</h2>
+  <ul>
+    <li>O pagamento é feito na <b>Hotmart</b>. Os dados de pagamento ficam com ela, a gente não vê o número do cartão.</li>
+    <li>A Hotmart nos repassa nome e e-mail de quem comprou, só pra entregar o acesso e dar suporte. Não usamos pra mais nada e não vendemos pra ninguém.</li>
+  </ul>
+
+  <h2 id="reembolso">Reembolso: 7 dias, sem pergunta</h2>
+  <p>Até 7 dias depois da compra, você pede o dinheiro de volta pela própria Hotmart:</p>
+  <ul>
+    <li>Entra em <a href="https://consumer.hotmart.com/" target="_blank" rel="noopener">consumer.hotmart.com</a> (ou no app da Hotmart) com o e-mail da compra.</li>
+    <li>Em <b>Minhas compras</b>, abre o <b>Raio-X do Cartão</b> e escolhe a opção de reembolso.</li>
+  </ul>
+
+  <h2>Contato</h2>
+  <p>Fala com a gente pelo direct do <a href="https://instagram.com/anoemreais" target="_blank" rel="noopener">@anoemreais</a><span id="contato-email"></span>, ou pelo contato do produtor no e-mail de compra da Hotmart.</p>
+
+  <h2>O que o Ano em Reais não é</h2>
+  <p>Não é banco, não é consultoria financeira e não dá recomendação de investimento. Os números saem da leitura automática da sua fatura: confira com o app do seu banco antes de tomar decisão.</p>
+
+  <p style="margin-top:34px"><a href="./">← Voltar pro Ano em Reais</a></p>
+</main>
+<script src="js/config.js"></script>
+<script>
+  var em = window.CONFIG && CONFIG.CONTATO_EMAIL;
+  if (em) document.getElementById("contato-email").innerHTML = ', pelo e-mail <a href="mailto:' + em + '">' + em + "</a>";
+  document.getElementById("apagar").addEventListener("click", function () {
+    try { ["anoemreais_fatura", "anoemreais_ajustes"].forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
+    document.getElementById("apagou").hidden = false;
+  });
+</script>
+</body>
+</html>
