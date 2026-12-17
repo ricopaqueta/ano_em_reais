@@ -577,8 +577,18 @@
 
     var porFatura = faturas.map(function (f) {
       var refF = f.venc ? f.venc.getFullYear() + "-" + (f.venc.getMonth() + 1) : null;
-      var tot = gastos.filter(function (g) { return f.id ? g.fid === f.id : refF && g.ref === refF; }).reduce(function (t, g) { return t + g.valor; }, 0);
-      return { mes: f.venc ? MESES[f.venc.getMonth()] : null, ano: f.venc ? f.venc.getFullYear() : null, de: f.de, ate: f.ate,
+      var dela = gastos.filter(function (g) { return f.id ? g.fid === f.id : refF && g.ref === refF; });
+      var tot = dela.reduce(function (t, g) { return t + g.valor; }, 0);
+      // o mês em que a pessoa gastou: o mais comum entre as compras à vista dos 60 dias antes do vencimento
+      var contaMes = {}, mesCompras = null;
+      dela.forEach(function (g) {
+        if (g.parcela || !g.data || !f.venc) return;
+        var dias = (f.venc - g.data) / 864e5; if (dias < 0 || dias > 60) return;
+        var k = g.data.getMonth(); contaMes[k] = (contaMes[k] || 0) + 1;
+      });
+      Object.keys(contaMes).forEach(function (k) { if (mesCompras == null || contaMes[k] > contaMes[mesCompras]) mesCompras = +k; });
+      if (mesCompras == null && f.venc) mesCompras = (f.venc.getMonth() + 11) % 12;
+      return { mes: f.venc ? MESES[f.venc.getMonth()] : null, gastouEm: mesCompras == null ? null : MESES[mesCompras], ano: f.venc ? f.venc.getFullYear() : null, de: f.de, ate: f.ate,
         total: f.total, soma: f.soma, gastos: tot, bate: f.total == null ? null : Math.abs(f.total - f.soma) <= Math.max(1, f.total * 0.01) };
     });
 

@@ -50,7 +50,7 @@
     var preco = o.preco || "R$ 19,90";
 
     var h = '<header class="p-topo"><div class="marca">CADÊ?</div>' + (o.exemplo ? '<span class="p-chip">exemplo</span>' : '<button class="p-chip" data-p="mais">+ faturas</button>') + "</header>";
-    if (o.exemplo) h += '<p class="nota p-demo">No exemplo tá tudo aberto, pra você ver o dossiê completo. Com a sua fatura, as 3 maiores categorias são grátis e o resto abre com o dossiê.</p>';
+    if (o.exemplo) h += '<p class="nota p-demo">No exemplo tá tudo aberto, pra você ver a investigação completa. Com a sua fatura, as 3 maiores categorias são grátis e o resto abre na investigação completa.</p>';
 
     // o resumo
     h += '<section class="p-hero"><div class="p-rosca">' + rosca(ordenadas, r.total) +
@@ -59,7 +59,7 @@
 
     // pra revisar: o que eu não reconheci vira tarefa de um toque, em vez de ficar escondido no fim da lista
     var semNome = cats.filter(function (c) { return c.id === "outros"; })[0];
-    if (semNome && semNome.n) h += '<button class="p-revisar" data-cat="outros"><span>❔</span><div><b>' + semNome.n + (semNome.n > 1 ? " compras pra você revisar" : " compra pra você revisar") + "</b><small>" + brl0(semNome.total) + (o.liberado ? " que eu não reconheci. Me diz o que é com um toque." : " que eu não reconheci. No dossiê completo você diz o que é com um toque.") + "</small></div><em>" + (o.liberado ? "Revisar" : "🔒 Liberar") + "</em></button>";
+    if (semNome && semNome.n) h += '<button class="p-revisar" data-cat="outros"><span>❔</span><div><b>' + semNome.n + (semNome.n > 1 ? " compras pra você revisar" : " compra pra você revisar") + "</b><small>" + brl0(semNome.total) + (o.liberado ? " que eu não reconheci. Me diz o que é com um toque." : " que eu não reconheci. Na investigação completa você diz o que é com um toque.") + "</small></div><em>" + (o.liberado ? "Revisar" : "🔒 Liberar") + "</em></button>";
 
     // destaques (cada um é um cartão; novos entram aqui)
     var D = [];
@@ -77,14 +77,14 @@
 
     // categorias
     var maxC = Math.max.apply(null, ordenadas.map(function (c) { return c.total; })) || 1;
-    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">' + (o.liberado ? "Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque." : "As " + GRATIS + " maiores tão abertas: toca pra ver. As outras abrem no dossiê completo.") + '</p><div class="raiox">';
+    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">' + (o.liberado ? "Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque." : "As " + GRATIS + " maiores tão abertas: toca pra ver. As outras abrem na investigação completa.") + '</p><div class="raiox">';
     ordenadas.forEach(function (c) {
       if (fechada(c)) {
         // o valor e as lojas nem entram na página: só o nome da categoria e o cadeado
-        h += '<button class="rx rx-fechada" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>🔒 abre no dossiê completo</small><i><u style=\"width:" + Math.max(8, Math.min(70, c.total / maxC * 100)) + '%"></u></i></div><div class="rx-v"><b class="rx-oculto">R$ •••</b></div></button>';
+        h += '<button class="rx rx-fechada" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>🔒 abre na investigação completa</small><i><u style=\"width:" + Math.max(8, Math.min(70, c.total / maxC * 100)) + '%"></u></i></div><div class="rx-v"><b class="rx-oculto">R$ •••</b></div></button>';
         return;
       }
-      var nomes = trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no dossiê completo"
+      var nomes = trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · na investigação completa"
         : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
       h += '<button class="rx" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
         '<i><u style="width:' + Math.max(4, c.total / maxC * 100) + "%;background:" + c.cor + '"></u></i></div>' +
@@ -93,8 +93,8 @@
     h += "</div>";
 
     // o plano (pago)
-    h += '<h3 class="p-h">Seu dossiê</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>O dossiê completo</b><small>" +
-      (o.exemplo ? "Toca pra ver como fica o dossiê do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Todas as categorias compra por compra, cada cobrança que se repete, as parcelas que ainda vêm, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
+    h += '<h3 class="p-h">Tem mais pra investigar</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>A investigação completa</b><small>" +
+      (o.exemplo ? "Toca pra ver como fica a investigação completa do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Todas as categorias compra por compra, cada cobrança que se repete, as parcelas que ainda vêm, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
 
     h += '<div class="p-folha" id="p-folha" hidden><div class="p-folha-fundo" data-p="fechar"></div><div class="p-folha-corpo" id="p-folha-corpo"></div></div>';
     el.innerHTML = h;
@@ -137,7 +137,7 @@
       x += "</div>";
       if (soAmostra) {
         var resto = Math.max(0, lista.length - GRATIS);
-        x += '<div class="p-tranca"><b>🔒 ' + (resto ? "Mais " + resto + (resto > 1 ? " lugares" : " lugar") + " e as " : "As ") + c.n + " compras, uma por uma</b><small>No dossiê completo você abre cada compra com data e parcela, e corrige a categoria do que caiu errado.</small>" +
+        x += '<div class="p-tranca"><b>🔒 ' + (resto ? "Mais " + resto + (resto > 1 ? " lugares" : " lugar") + " e as " : "As ") + c.n + " compras, uma por uma</b><small>Na investigação completa você abre cada compra com data e parcela, e corrige a categoria do que caiu errado.</small>" +
           '<button class="btn btn-grande" data-p="plano">Liberar tudo · ' + esc(preco) + "</button></div>" +
           '<button class="btn-link" data-p="fechar">Fechar</button>';
       } else x += '<button class="btn btn-grande p-fechar" data-p="fechar">Fechar</button>';

@@ -276,7 +276,7 @@
     if (F.length) {
       var bateTudo = F.every(function (f) { return f.bate === true; }), semTotal = F.some(function (f) { return f.total == null; });
       var naoLidos = (estado.naoLidos || []).length ? '<p class="nao-lidos">⚠️ Ficou de fora: ' + estado.naoLidos.map(esc).join(" · ") + "</p>" : "";
-      var nomeF = function (f) { return f.mes ? "Fatura de " + f.mes : "Fatura"; };
+      var nomeF = function (f) { return f.gastouEm ? "Gastos de " + f.gastouEm : f.mes ? "Fatura de " + f.mes : "Fatura"; };
       var maisFaturas = curto ? '<p class="inclui">Com ' + (F.length > 1 ? F.length + " faturas" : "uma fatura só") + " eu te mostro esse período. Pra ver o ano todo e o que se repete todo mês, junta mais faturas.</p>" +
         '<button class="btn acao" data-mais-faturas>+ Adicionar mais faturas</button>' : "";
       S.push({ cor: "#f6f2ff", kicker: "CONFERI " + (F.length > 1 ? "SUAS FATURAS" : "SUA FATURA"),
@@ -289,7 +289,7 @@
     }
 
     var temConta = r.gastos.some(function (g) { return g.origem === "conta"; });
-    var kickerTotal = r.periodo.completo ? "SEU " + r.ano + " INVESTIGADO" : F.length === 1 && F[0].mes ? "SUA FATURA DE " + F[0].mes.toUpperCase() : "SEUS ÚLTIMOS " + meses + " MESES";
+    var kickerTotal = r.periodo.completo ? "SEU " + r.ano + " INVESTIGADO" : F.length === 1 && (F[0].gastouEm || F[0].mes) ? (F[0].gastouEm ? "SEUS GASTOS DE " + F[0].gastouEm.toUpperCase() : "SUA FATURA DE " + F[0].mes.toUpperCase()) : "SEUS ÚLTIMOS " + meses + " MESES";
     // uma fatura que bateu com o banco: mostra o mesmo número do banco, com centavos
     var totalBanco = F.length && F.every(function (f) { return f.bate && f.total != null; }) ? F.reduce(function (t, f) { return t + f.total; }, 0) : null;
     S.push({ cor: "#ffd23f", kicker: kickerTotal, grande: totalBanco !== null && F.length === 1 ? brl(totalBanco) : brl0(totalBanco !== null ? totalBanco : r.total),
@@ -306,7 +306,7 @@
       var maxRx = Math.max.apply(null, visiveis.concat(aberto && naoId ? [naoId] : []).map(function (c) { return c.total; }));
       var fechadas = menores.concat(naoId ? [naoId] : []);
       var linhaRx = function (c) {
-        var nomes = c.id === "assinaturas" && !liberado() && !estado.exemplo ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · no dossiê completo"
+        var nomes = c.id === "assinaturas" && !liberado() && !estado.exemplo ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · na investigação completa"
           : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
         return '<div class="rx"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
           '<i><u style="width:' + Math.max(4, c.total / maxRx * 100) + "%;background:" + c.cor + '"></u></i></div>' +
@@ -373,7 +373,7 @@
     var max = Math.max.apply(null, r.porMes.map(function (m) { return m.total; })) || 1;
     if (F.length >= 2) {
       var fm = F.filter(function (f) { return f.mes; }).sort(function (a, b) { return b.gastos - a.gastos; })[0];
-      if (fm) S.push({ cor: "#ff4fa3", kicker: "A FATURA MAIS CARA", grande: fm.mes, texto: brl0(fm.gastos) + " só nela.", zoeira: zoeiraMes(fm.mes) });
+      if (fm) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: fm.gastouEm || fm.mes, texto: brl0(fm.gastos) + " só nela.", zoeira: zoeiraMes(fm.mes) });
     } else if (!F.length && meses >= 2) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele" + (r.mesMaisCaro.ano && r.mesMaisCaro.ano !== r.ano ? " (" + r.mesMaisCaro.mes + " de " + r.mesMaisCaro.ano + ")." : "."), zoeira: zoeiraMes(r.mesMaisCaro.mes),
       extra: '<div class="meses">' + r.porMes.map(function (m) { return '<div class="' + (m.mes === r.mesMaisCaro.mes ? "top" : "") + '" style="height:' + Math.max(3, m.total / max * 100) + '%"><i>' + m.mes[0].toUpperCase() + "</i></div>"; }).join("") + "</div>" });
 
@@ -404,7 +404,7 @@
       perfil: !estado.exemplo,
       extra: estado.exemplo
         ? '<p class="inclui">Gostou? Esse era um ano inventado. O seu leva 1 minuto.</p><button class="btn btn-grande acao" data-ir="arquivo">Investigar a minha, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
-        : '<button class="btn btn-grande acao" id="ver-card">Ver a minha capa</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir meu dossiê" : aberto ? "Ver compra por compra" : "Ver meus gastos") + "</button>" });
+        : '<button class="btn btn-grande acao" id="ver-card">Ver a minha capa</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir minha investigação completa" : aberto ? "Ver compra por compra" : "Ver meus gastos") + "</button>" });
 
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
       texto: "Você mandou só o extrato da conta. O que foi no cartão aparece como \"pagamento de fatura\", sem detalhe. Manda também os PDFs das faturas do cartão que aí eu vejo tudo." });
@@ -432,35 +432,40 @@
     }).join("") + (lista.length > max ? '<p class="mais">e mais ' + (lista.length - max) + "…</p>" : "") + "</div>";
   }
 
-  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, o dossiê abre sozinho aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
+  var COMO_COMPRA = '<details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Depois de pagar</b>, a investigação completa abre sozinha aqui. E o guia com o seu código chega no e-mail, pra abrir quando quiser.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>';
   function botaoOferta() {
-    if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver o dossiê do exemplo</button>';
-    if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir meu dossiê completo</button>';
+    if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver a investigação completa do exemplo</button>';
+    if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir minha investigação completa</button>';
     if (!C.CHECKOUT_URL) return '<span class="btn btn-grande desligado">Em breve</span>';
-    return '<a class="btn btn-grande btn-oferta acao" data-comprar href="' + esc(C.CHECKOUT_URL) + '" target="_blank" rel="noopener">Quero meu dossiê · ' + esc(C.PRECO || "R$ 19,90") + "</a>";
+    return '<a class="btn btn-grande btn-oferta acao" data-comprar href="' + esc(C.CHECKOUT_URL) + '" target="_blank" rel="noopener">Liberar tudo · ' + esc(C.PRECO || "R$ 19,90") + "</a>";
   }
+
+  // o brilho das páginas pretas fica na paleta do CADÊ?: vermelho pro que é alerta, amarelo pro resto
+  function corDaMarca(c) { return /^#(d7263d|ef476f|e2231a|ff5a5f|d6336c)$/i.test(c || "") ? "#e2231a" : "#ffd23f"; }
 
   function slideOferta(r) {
     var outras = outrasCobrancas(r), eco = r.orcamento.economiaAno, pc = r.parcelado || {};
     var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
     var grande, texto;
     if (outras.length) {
-      grande = "+" + outras.length;
-      texto = (r.periodo.meses < 3 ? (outras.length > 1 ? "assinaturas" : "assinatura") + " no seu cartão que eu ainda não te mostrei. Se cobram todo mês, dão "
-        : (outras.length > 1 ? "cobranças se repetem" : "cobrança se repete") + " no seu cartão e eu ainda não te mostrei. Juntas: ") + brl0(soma(outras)) + " por ano.";
+      var achei = r.assinaturas.ativas, mostrei = Math.max(0, achei - outras.length);
+      grande = brl0(soma(outras)) + "/ano";
+      texto = (outras.length > 1 ? "é o que as outras " + outras.length + " cobranças levam" : "é o que a outra cobrança leva") +
+        ". Das " + achei + " que se repetem no seu cartão (" + brl0(r.assinaturas.anual) + "/ano no total), " +
+        (mostrei ? "só te mostrei " + mostrei + "." : "ainda não te mostrei nenhuma.");
     } else if (pc.futuro > 0) {
       grande = brl0(pc.futuro);
-      texto = "ainda vêm em parcelas nas próximas faturas. No dossiê completo: quais são e até quando cada uma vai.";
+      texto = "ainda vêm em parcelas nas próximas faturas. Na investigação completa: quais são e até quando cada uma vai.";
     } else if (eco >= 100) {
       grande = brl0(eco);
       texto = "é o que dá pra sobrar em 2027, com uma meta feita do seu ano de verdade.";
     } else {
       grande = r.n + " compras";
-      texto = "abertas uma por uma no dossiê completo, em " + nCats + " categorias.";
+      texto = "abertas uma por uma na investigação completa, em " + nCats + " categorias.";
     }
-    return { cor: "#e2231a", escuro: true, oferta: true, kicker: "O DOSSIÊ COMPLETO", grande: grande, texto: texto,
+    return { cor: "#e2231a", escuro: true, oferta: true, kicker: "A INVESTIGAÇÃO COMPLETA", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
-        '<p class="inclui">+ as ' + nCats + " categorias abertas compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", orçamento de 2027 e a planilha</p>" + botaoOferta() +
+        '<p class="inclui">Abre na hora, aqui no site: as ' + nCats + " categorias compra por compra" + (pc.futuro > 0 && outras.length ? ", as parcelas que ainda vêm" : "") + ", a meta de 2027 e a planilha em Excel</p>" + botaoOferta() +
         COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Pagamento único · 7 dias de garantia · é seguro?") };
   }
 
@@ -470,15 +475,15 @@
     var nCats = r.categorias.filter(function (c) { return c.id !== "fatura"; }).length;
     itens.push(["🔎", "Compra por compra", "as " + nCats + " categorias abertas, compra por compra, e você corrige o que cair errado", r.n + " compras"]);
     if (pc.futuro > 0) itens.push(["🧾", "Parcelas que ainda vêm", "quais são e até quando cada uma vai", brl0(pc.futuro)]);
-    if (outras.length) itens.push(["🔁", (outras.length > 1 ? outras.length + " cobranças que se repetem" : "1 cobrança que se repete"), "nome, quanto custa e o caminho pra cancelar", brl0(soma(outras)) + "/ano", linhasBorradas(outras, 4)]);
+    if (outras.length) itens.push(["🔁", (outras.length > 1 ? "As outras " + outras.length + " cobranças que se repetem" : "A outra cobrança que se repete"), "nome, quanto custa e o caminho pra cancelar · das " + r.assinaturas.ativas + " que achei, " + brl0(r.assinaturas.anual) + "/ano no total", brl0(soma(outras)) + "/ano", linhasBorradas(outras, 4)]);
     if (r.tarifas.total >= 30) itens.push(["🏦", "Juros, IOF e tarifas", "e como parar de pagar", brl0(r.tarifas.total) + "/ano"]);
     if (r.delivery.n >= 12) itens.push(["🛵", "Delivery", "um pedido a menos por semana", brl0(r.delivery.ticket * 52) + "/ano"]);
     if (r.transporte.n >= 12) itens.push(["🚗", "Corridas de app", "uma em cada 4 a menos", brl0(r.transporte.total / 4) + "/ano"]);
     itens.push(["📅", "Orçamento de 2027", "meta por categoria, feita do seu ano", "até " + brl0(r.orcamento.economiaAno)]);
     itens.push(["📊", "A planilha", r.n + " gastos já separados por categoria", "Excel"]);
     var maior = outras.length ? outras[0] : r.assinaturas.descoberta;
-    var argumento = maior && maior.anual > 25 ? "Cancelando uma cobrança só, o dossiê já pode se pagar." : "Custa menos que um delivery.";
-    return { titulo: outras.length ? "Tem mais " + brl0(soma(outras)) + " por ano pingando aí" : "Seu dossiê tá pronto",
+    var argumento = maior && maior.anual > 25 ? "Cancelando uma cobrança só, ela já se paga." : "Custa menos que um delivery.";
+    return { titulo: outras.length ? (outras.length > 1 ? outras.length + " cobranças" : "1 cobrança") + " que você ainda não viu" : "Sua investigação completa tá pronta",
       corpo: '<ul class="itens-oferta">' + itens.map(function (it) {
         return "<li><span class=\"ico\">" + it[0] + "</span><div><b>" + esc(it[1]) + "</b><small>" + esc(it[2]) + "</small></div><strong>" + esc(it[3]) + "</strong>" + (it[4] ? '<div class="largura">' + it[4] + "</div>" : "") + "</li>";
       }).join("") + "</ul>", argumento: argumento };
@@ -512,7 +517,7 @@
   function apagarGuardado() { try { localStorage.removeItem(CHAVE_DADOS); } catch (e) {} }
 
   var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"], [/FORMIG/, "🐜"], [/CHUTA/, "🤔"], [/NESSE RITMO/, "🔮"],
-    [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/DOSSIÊ/, "🗂️"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|INVESTIGADO|ÚLTIMOS/, "💳"]];
+    [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/COMPLETA/, "🔓"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|GASTOS DE|INVESTIGADO|ÚLTIMOS/, "💳"]];
 
   // o número grande sobe contando (R$ 0 → R$ 4.874,52)
   var contando = 0;
@@ -536,7 +541,7 @@
     estado.i = Math.max(0, Math.min(S.length - 1, i));
     var s = S[estado.i], el = $("#slide");
     el.className = "slide escuro" + (s.medio ? " medio" : "") + (s.oferta ? " oferta-slide" : "") + (s.extra ? " tem-extra" : "");
-    el.style.setProperty("--c", s.oferta ? "#ffd23f" : s.cor);
+    el.style.setProperty("--c", s.oferta ? "#ffd23f" : corDaMarca(s.cor));
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
     el.innerHTML = '<p class="topo-slide"><b>?</b>CADÊ?' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO · ano inventado</span>' : "") + "</p>" + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "");
@@ -619,7 +624,7 @@
           : "Beleza, essa fica na lista das que você mantém.";
         el.classList.add("escolheu");
         if (outras > 0 && m === "revisar" && !(liberado() || estado.exemplo)) { estado.irOferta = outras; $("#hist-ir").textContent = "Ver as outras " + outras + " →"; }
-        if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir no dossiê."
+        if (outras > 0) resp.innerHTML += liberado() || estado.exemplo ? " Tem mais " + outras + " pra conferir na investigação completa."
           : ' <button class="mini-oferta acao" data-oferta>🔒 Tem mais ' + outras + " no seu cartão. Ver →</button>";
         ligarOferta(resp);
         if (liberado() && !estado.exemplo && !estado.naoGuardar) guardarParaDepois();
@@ -888,7 +893,7 @@
     var salvar = function () { if (!estado.exemplo && !estado.naoGuardar) guardarParaDepois(); };
     Completo.render($("#completo"), estado.r, { exemplo: estado.exemplo, marcas: estado.marcas, vistos: estado.vistos, aoAbrirRaioX: function () { abrirPainel(); },
       aoSalvar: salvar, aoApagar: function () { estado.naoGuardar = true; apagarGuardado(); }, marcar: marcar, embutido: EMBUTIDO });
-    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Seu dossiê tá liberado e fica salvo neste navegador.</p>');
+    if (confirmado) $("#completo").insertAdjacentHTML("afterbegin", '<p class="confirmado">✓ Pagamento confirmado. Sua investigação completa tá liberada e fica salva neste navegador.</p>');
     ir("completo");
     salvar(); // quem pagou abre o site de novo e o plano tá lá (fica só no aparelho, e dá pra apagar)
   }
@@ -933,7 +938,7 @@
       sha256(cod).then(function (h) {
         if ((C.CODIGOS || []).indexOf(h) > -1) {
           aviso.hidden = true;
-          if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver o seu dossiê."; aviso.hidden = false; }
+          if (estado.exemplo) { try { localStorage.setItem(CHAVE_LIBERADO, "1"); } catch (x) {} marcar("liberou_completo"); aviso.textContent = "Código certo! Agora solta a sua fatura pra ver a sua investigação completa."; aviso.hidden = false; }
           else liberar(false);
         } else { aviso.textContent = "Esse código não bateu. Confere no guia que chegou no e-mail da compra."; aviso.hidden = false; }
       });
@@ -951,8 +956,8 @@
     var caixa = $("#volta"), g = recuperarGuardado();
     $("#ja-capa").hidden = true; $("#ja-topo").hidden = true;
     caixa.innerHTML = g
-      ? '<b>✓ Seu dossiê tá salvo neste navegador</b><button class="btn btn-grande" id="abrir-salvo">Abrir meu dossiê →</button>'
-      : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e o seu dossiê completo abre.</span>";
+      ? '<b>✓ Sua investigação completa tá salva neste navegador</b><button class="btn btn-grande" id="abrir-salvo">Abrir minha investigação completa →</button>'
+      : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e a sua investigação completa abre.</span>";
     caixa.hidden = false;
     if (g) $("#abrir-salvo").addEventListener("click", function () {
       var atual = recuperarGuardado();
