@@ -76,6 +76,7 @@
           h += '<div class="item-corte' + (m ? " " + m : "") + '" data-i="' + i + '">';
           h += '<div class="item-topo"><b>' + esc(a.nome) + "</b><span>" + brl(a.mensal) + "/mês</span></div>";
           h += '<p class="item-sub">' + brl0(a.anual) + " por ano · cobrando desde " + mesCurto(a.primeira) + (a.detectada ? " · mesmo valor todo mês" : "") + "</p>";
+          if (a.duplicada) h += '<p class="item-sub aviso-dup">⚠️ Veio 2x em ' + esc(a.duplicada.mes) + " com o mesmo valor: confere no app do banco se não foi cobrança duplicada.</p>";
           h += '<p class="item-q">Você ainda usa?</p>';
           h += '<div class="escolha"><button data-marca="uso"' + (m === "uso" ? ' class="sim"' : "") + '>Vou manter</button><button data-marca="revisar"' + (m === "revisar" ? ' class="sim"' : "") + ">Quero cancelar</button></div>";
           h += '<p class="item-passo"' + (m === "revisar" ? "" : " hidden") + "><b>Como cancelar:</b> " + passo(a) + "</p>";

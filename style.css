@@ -521,3 +521,4 @@ button, a, .toque { -webkit-tap-highlight-color: transparent; }
   .slide.escolheu .chute-res { display: none; }
 }
 .rodape a { color: #a79fc6; }
+.aviso-dup { color: #ffd27a !important; }

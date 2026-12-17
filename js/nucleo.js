@@ -132,8 +132,13 @@
   function lerFaturaPDF(nome, linhas) {
     linhas = (linhas || []).map(function (l) { return String(l).replace(/[−–—]/g, "-").replace(/\s+/g, " ").trim(); });
     var tn = normalizar(linhas.join("\n"));
-    if (/extrato/.test(tn) && !/fatura|cartao de credito/.test(tn)) {
-      throw new Error(nome + " parece o extrato da conta, não a fatura do cartão. O extrato da conta manda em CSV ou OFX; a fatura do cartão pode ser em PDF.");
+    // extrato da conta: quase todo extrato tem a linha "pagamento de fatura", então a palavra "fatura" sozinha não prova nada
+    var sinaisConta = linhas.filter(function (l) {
+      var n = normalizar(l);
+      return !/pagamento|cashback|estorno/.test(n) && /transferencia recebida|pix recebido|recebid[ao] pelo pix|credito em conta|salario|rendimento|saldo do dia|saldo disponivel|saldo final|saldo em conta|saldo apos/.test(n);
+    }).length;
+    if ((/extrato/.test(tn) && !/fatura|cartao de credito/.test(tn)) || sinaisConta >= 4 || (sinaisConta >= 2 && /extrato|conta corrente|agencia/.test(tn) && !/vencimento|vence/.test(tn))) {
+      throw new Error("Isso é o extrato da conta, não a fatura do cartão. A fatura é o PDF que o banco manda todo mês, com as compras do cartão. No app do banco: Cartão → Faturas.");
     }
     // mês/ano de referência: o vencimento; sem ele, a data completa mais recente
     var reCompleta = new RegExp("(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})\\s*/\\s*(20\\d{2}|\\d{2})\\b|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?\\s+(?:de\\s+)?(20\\d{2}))", "i");
@@ -255,7 +260,7 @@
 
   var REGRAS = [
     ["tarifas", /\biof\b|juros|encargo|multa|anuidade|tarifa|rotativo|\bmora\b/],
-    ["assinaturas", /netflix|spotify|amazon ?prime|amazonprime|prime ?video|disney|star\+|hbo ?max|max\.com|globoplay|youtube ?premium|google ?youtube|youtubepremium|apple\.com|apple com bill|icloud|google ?\*? ?one|google storage|amazon ad free|deezer|paramount|crunchyroll|openai|chatgpt|claude\.ai|anthropic|canva|adobe|microsoft|xbox|game ?pass|playstation|nintendo|tinder|bumble|smart ?fit|gympass|wellhub|totalpass|kindle|audible|duolingo|ubook|skeelo|tidal|telecine|premiere|dazn|mubi|apple music/],
+    ["assinaturas", /ifood ?\*? ?club|uber ?\*? ?one\b|meli ?\+|melimais|meli ?mais|rappi ?\*? ?prime|amazon ?\*? ?music|claro ?tv|sky ?(serv|tv|pre|brasil|play)|bluefit|selfit|bodytech|panobianco|just ?fit|smartfit|netflix|spotify|amazon ?prime|amazonprime|prime ?video|disney|star\+|hbo ?max|max\.com|globoplay|youtube ?premium|google ?youtube|youtubepremium|apple\.com|apple com bill|icloud|google ?\*? ?one|google storage|amazon ad free|deezer|paramount|crunchyroll|openai|chatgpt|claude\.ai|anthropic|canva|adobe|microsoft|xbox|game ?pass|playstation|nintendo|tinder|bumble|smart ?fit|gympass|wellhub|totalpass|kindle|audible|duolingo|ubook|skeelo|tidal|telecine|premiere|dazn|mubi|apple music/],
     ["apostas", /betano|bet365|blaze|esportes ?da ?sorte|superbet|estrelabet|pixbet|sportingbet|betfair|novibet|\bkto\b|f12 ?bet|mcgames|apostas|\bbet\b|betnacional|vaidebet|br4bet|loteria|lotofacil|mega ?sena|esporte ?bet|bet ?da ?sorte|\bbets?\b/],
     ["delivery", /ifood|ifd\*|\bifd\b|rappi|ze ?delivery|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery/],
     ["transporte", /uberrides|\buber\b|uber\*|uber trip|ubertrip|99 ?app|99 tecnologia|99\*|99 ?pop|99 ?taxi|cabify|indrive|in drive|\btaxi\b|\bmetro\b|bilhete unico|sptrans|riocard|\bjae\b|cptm|onibus/],
@@ -332,6 +337,11 @@
   }
 
   var SERVICOS = [
+    ["iFood Clube", /ifood ?\*? ?club/, ""],
+    ["Uber One", /uber ?\*? ?one\b/, ""],
+    ["Meli+", /meli ?\+|melimais|meli ?mais/, ""],
+    ["Rappi Prime", /rappi ?\*? ?prime/, ""],
+    ["Amazon Music", /amazon ?\*? ?music/, ""],
     ["Netflix", /netflix/, "https://www.netflix.com/cancelplan"],
     ["Spotify", /spotify/, "https://www.spotify.com/br-pt/account/subscription/"],
     ["Amazon Prime", /amazon ?prime|amazonprime|prime ?video/, "https://www.amazon.com.br/gp/primecentral"],
@@ -383,6 +393,12 @@
     var todos = [], vistos = {};
     var faturas = [], faturaVista = {};
     arquivos.forEach(function (a) {
+      // a fatura é o vencimento + o total: dois cartões que vencem no mesmo dia são duas faturas
+      var f = a.fatura, chaveF = null;
+      if (f && (f.venc || f.de)) {
+        chaveF = (f.venc ? f.venc.toDateString() : f.de.toDateString()) + "|" + (f.total != null ? f.total.toFixed(2) : f.soma.toFixed(2));
+        if (!faturaVista[chaveF]) { faturaVista[chaveF] = 1; f.id = chaveF; faturas.push(f); }
+      }
       // duas compras iguais no mesmo dia (dois metrôs, por exemplo) contam as duas; o mesmo arquivo subido duas vezes, não
       var nesteArquivo = {};
       a.lancamentos.forEach(function (l) {
@@ -391,25 +407,46 @@
         var id = base + "#" + k;
         if (vistos[id]) return;
         vistos[id] = 1;
-        todos.push({ data: l.data, desc: l.desc, valor: l.valor, origem: a.tipo, ref: l.ref || null });
+        todos.push({ data: l.data, desc: l.desc, valor: l.valor, origem: a.tipo, ref: l.ref || null, fid: chaveF });
       });
-      var f = a.fatura;
-      if (f && (f.venc || f.de)) {
-        var chaveF = f.venc ? f.venc.toDateString() : f.de.toDateString();
-        if (!faturaVista[chaveF]) { faturaVista[chaveF] = 1; faturas.push(f); }
-      }
     });
     faturas.sort(function (a, b) { return (a.venc || a.de) - (b.venc || b.de); });
     if (!todos.length) throw new Error("Não achei nenhum lançamento nos arquivos.");
 
-    // ano: o que tem mais lançamentos
+    // estorno abate a compra: casa com a compra do mesmo lugar feita antes dele (de preferência na mesma fatura);
+    // valor igual zera a compra; sem valor igual, abate do mesmo lugar
+    var semPalavraEstorno = function (d) { return chave(normalizar(d).replace(/\b(estorno( de)?( compra)?|credito( de)?|devolucao|reembolso|cancelamento)\b/g, " ")); };
+    todos.forEach(function (t) {
+      if (t.valor >= 0 || t.origem !== "cartao" || especial(t.desc, t.origem)) return;
+      var k = semPalavraEstorno(t.desc), resta = -t.valor;
+      var cands = todos.filter(function (p) { return p.valor > 0 && p.origem === "cartao" && !p.abatido && p.data <= t.data && semPalavraEstorno(p.desc) === k; })
+        .sort(function (a, b) { return (a.fid === t.fid ? 0 : 1) - (b.fid === t.fid ? 0 : 1) || (b.data - a.data); });
+      var par = cands.filter(function (p) { return Math.abs(p.valor - resta) < 0.005; })[0];
+      if (par) { par.abatido = true; par.valor = 0; return; }
+      cands.slice().sort(function (a, b) { return (a.fid === t.fid ? 0 : 1) - (b.fid === t.fid ? 0 : 1) || b.valor - a.valor; }).forEach(function (p) {
+        if (resta <= 0) return;
+        var tira = Math.min(p.valor, resta); p.valor = Math.round((p.valor - tira) * 100) / 100; resta -= tira;
+      });
+    });
+
+    // período: os últimos 12 meses até a compra mais recente (em janeiro, as compras de dezembro e as de janeiro contam juntas)
+    var entrada = function (t) { return t.origem === "cartao" && /^(transferencia|pix) recebid|recebid[ao] pelo pix/.test(normalizar(t.desc)); };
+    var viraGasto = function (t) {
+      if (t.valor <= 0 || entrada(t)) return false;
+      var e = especial(t.desc, t.origem);
+      return e !== "ignorar" && e !== "guardado" && !(e === "fatura" && temCartao);
+    };
+    var candidatos = todos.filter(viraGasto);
+    var maisRecente = (candidatos.length ? candidatos : todos).reduce(function (m, t) { return t.data > m ? t.data : m; }, (candidatos.length ? candidatos : todos)[0].data);
+    var corte = new Date(maisRecente.getFullYear(), maisRecente.getMonth() - 11, 1);
     var porAno = {};
-    todos.forEach(function (t) { porAno[t.data.getFullYear()] = (porAno[t.data.getFullYear()] || 0) + 1; });
+    todos.forEach(function (t) { if (t.data >= corte) porAno[t.data.getFullYear()] = (porAno[t.data.getFullYear()] || 0) + 1; });
     var ano = +Object.keys(porAno).sort(function (a, b) { return porAno[b] - porAno[a]; })[0];
 
     var gastos = [], guardado = 0;
     todos.forEach(function (t) {
-      if (t.data.getFullYear() !== ano || t.valor <= 0) return;
+      if (t.data < corte || t.valor <= 0) return;
+      if (entrada(t)) return; // dinheiro que entrou não é gasto
       var esp = especial(t.desc, t.origem);
       if (esp === "ignorar") return;
       if (esp === "guardado") { guardado += t.valor; return; }
@@ -421,10 +458,10 @@
         var aj = ajustes[chave(t.desc)];
         cat = aj && CATEGORIAS[aj] ? aj : categoria(t.desc);
       }
-      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem, ref: t.ref, ajustada: !!(aj && CATEGORIAS[aj]),
+      gastos.push({ data: t.data, desc: t.desc, lugar: nomeLugar(t.desc), chave: chave(t.desc), valor: t.valor, categoria: cat, origem: t.origem, ref: t.ref, fid: t.fid, ajustada: !!(aj && CATEGORIAS[aj]),
         parcela: /parcela\s*\d+\/\d+|\s\d{1,2}\/\d{1,2}$/i.test(t.desc) });
     });
-    if (!gastos.length) throw new Error("Achei os lançamentos, mas nenhum gasto em " + ano + ".");
+    if (!gastos.length) throw new Error("Achei os lançamentos, mas nenhum gasto nos últimos 12 meses.");
 
     // assinaturas que não estão na lista: mesma cobrança, mesmo valor, 3 meses ou mais
     var grupos = {};
@@ -445,7 +482,12 @@
     });
 
     var total = 0, porCat = {}, porMes = [], porDia = [0, 0, 0, 0, 0, 0, 0], lojas = {};
-    for (var i = 0; i < 12; i++) porMes.push({ total: 0, porCat: {} });
+    // as barras dos meses: jan-dez quando tudo é do mesmo ano; senão, os 12 meses da janela em ordem
+    var gMin = gastos.reduce(function (m, g) { return g.data < m ? g.data : m; }, gastos[0].data);
+    var gMax = gastos.reduce(function (m, g) { return g.data > m ? g.data : m; }, gastos[0].data);
+    var base = gMin.getFullYear() === gMax.getFullYear() ? new Date(gMin.getFullYear(), 0, 1) : new Date(gMax.getFullYear(), gMax.getMonth() - 11, 1);
+    var posMes = function (d) { return Math.min(11, Math.max(0, (d.getFullYear() - base.getFullYear()) * 12 + d.getMonth() - base.getMonth())); };
+    for (var i = 0; i < 12; i++) porMes.push({ total: 0, porCat: {}, mes: (base.getMonth() + i) % 12, ano: base.getFullYear() + Math.floor((base.getMonth() + i) / 12) });
     var maior = null, parcelas = 0, primeiro = null, ultimo = null;
     gastos.forEach(function (g) {
       total += g.valor;
@@ -453,7 +495,7 @@
       c.total += g.valor; c.n++;
       var lc = c.lojas[g.chave] = c.lojas[g.chave] || { nome: g.lugar, total: 0, n: 0 };
       lc.total += g.valor; lc.n++;
-      var m = porMes[g.data.getMonth()];
+      var m = porMes[posMes(g.data)];
       m.total += g.valor; m.porCat[g.categoria] = (m.porCat[g.categoria] || 0) + g.valor;
       porDia[g.data.getDay()]++;
       if (g.parcela) parcelas++;
@@ -476,10 +518,17 @@
     var nMeses = mesesComGasto.length;
     var dias = Math.max(1, Math.round((ultimo - primeiro) / 864e5) + 1);
     var soCartaoPDF = faturas.length > 0 && arquivos.every(function (a) { return a.fatura || a.tipo !== "cartao"; });
+    var porMesF = {};
+    faturas.forEach(function (f) {
+      var d0 = f.venc || f.de, k = d0.getFullYear() + "-" + d0.getMonth();
+      var span = f.de && f.ate ? Math.round((f.ate - f.de) / 864e5) + 1 : 30;
+      porMesF[k] = Math.max(porMesF[k] || 0, span);
+    });
+    var nMesesF = Object.keys(porMesF).length;
     if (soCartaoPDF && faturas.every(function (f) { return f.de && f.ate; })) {
-      dias = faturas.reduce(function (t, f) { return t + Math.round((f.ate - f.de) / 864e5) + 1; }, 0);
-    } else if (soCartaoPDF) dias = Math.max(dias, faturas.length * 30);
-    var mesesEquiv = soCartaoPDF ? faturas.length : Math.max(1, Math.min(12, Math.round(dias / 30.4)));
+      dias = Object.keys(porMesF).reduce(function (t, k) { return t + porMesF[k]; }, 0);
+    } else if (soCartaoPDF) dias = Math.max(dias, nMesesF * 30);
+    var mesesEquiv = soCartaoPDF ? nMesesF : Math.max(1, Math.min(12, Math.round(dias / 30.4)));
     var mesMais = porMes.reduce(function (a, m, i) { return m.total > porMes[a].total ? i : a; }, 0);
     var diaMais = porDia.reduce(function (a, n, i) { return n > porDia[a] ? i : a; }, 0);
 
@@ -489,17 +538,24 @@
       var s = servico(g.desc);
       var nome = s ? s[0] : g.lugar;
       var x = subs[nome] = subs[nome] || { nome: nome, link: s ? s[2] : "", valores: [], meses: {}, total: 0, ultima: g.data, primeira: g.data, detectada: !!g.detectada };
-      x.valores.push(g.valor); x.meses[g.ref || g.data.getMonth()] = 1; x.total += g.valor;
+      var km = g.ref || (g.data.getFullYear() + "-" + (g.data.getMonth() + 1));
+      var noMes = x.meses[km] = x.meses[km] || { soma: 0, vals: {}, data: g.data };
+      var kv = g.valor.toFixed(2);
+      if (noMes.vals[kv]) x.duplicada = x.duplicada || { mes: MESES[g.data.getMonth()], valor: g.valor };
+      else noMes.soma += g.valor;
+      noMes.vals[kv] = (noMes.vals[kv] || 0) + 1;
+      x.valores.push(g.valor); x.total += g.valor;
       if (g.data > x.ultima) x.ultima = g.data;
       if (g.data < x.primeira) x.primeira = g.data;
     });
     var assinaturas = Object.keys(subs).map(function (k) {
       var x = subs[k];
       var nM = Object.keys(x.meses).length;
-      var mensal = x.total / Math.max(1, nM);
+      // mensal: o valor típico de um mês (mediana), sem contar a cobrança repetida igual no mesmo mês
+      var mensal = mediana(Object.keys(x.meses).map(function (k) { return x.meses[k].soma; }));
       // ainda ativa se cobrou nos últimos ~45 dias do período lido
       var ativa = (ultimo - x.ultima) / 864e5 <= 45;
-      return { nome: x.nome, link: x.link, mensal: mensal, anual: mensal * 12, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada };
+      return { nome: x.nome, link: x.link, mensal: mensal, anual: mensal * 12, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada, duplicada: x.duplicada || null };
     }).sort(function (a, b) { return b.total - a.total; });
     var ativas = assinaturas.filter(function (a) { return a.ativa; });
     var mensalAssin = ativas.reduce(function (s, a) { return s + a.mensal; }, 0);
@@ -521,7 +577,7 @@
 
     var porFatura = faturas.map(function (f) {
       var refF = f.venc ? f.venc.getFullYear() + "-" + (f.venc.getMonth() + 1) : null;
-      var tot = refF ? gastos.filter(function (g) { return g.ref === refF; }).reduce(function (t, g) { return t + g.valor; }, 0) : 0;
+      var tot = gastos.filter(function (g) { return f.id ? g.fid === f.id : refF && g.ref === refF; }).reduce(function (t, g) { return t + g.valor; }, 0);
       return { mes: f.venc ? MESES[f.venc.getMonth()] : null, ano: f.venc ? f.venc.getFullYear() : null, de: f.de, ate: f.ate,
         total: f.total, soma: f.soma, gastos: tot, bate: f.total == null ? null : Math.abs(f.total - f.soma) <= Math.max(1, f.total * 0.01) };
     });
@@ -548,9 +604,9 @@
 
     var r = {
       ano: ano, faturas: porFatura, parcelado: parc, total: total, porDia: total / dias, n: gastos.length, gastos: gastos,
-      periodo: { de: primeiro, ate: ultimo, meses: mesesEquiv, mesesCalendario: nMeses, dias: dias, completo: mesesEquiv >= 11 },
-      categorias: categorias, porMes: porMes.map(function (m, i) { return { mes: MESES[i], total: m.total, porCat: m.porCat }; }),
-      mesMaisCaro: { mes: MESES[mesMais], total: porMes[mesMais].total },
+      periodo: { de: primeiro, ate: ultimo, meses: mesesEquiv, mesesCalendario: nMeses, dias: dias, completo: mesesEquiv >= 11 && primeiro.getFullYear() === ultimo.getFullYear() },
+      categorias: categorias, porMes: porMes.map(function (m) { return { mes: MESES[m.mes], ano: m.ano, total: m.total, porCat: m.porCat }; }),
+      mesMaisCaro: { mes: MESES[porMes[mesMais].mes], ano: porMes[mesMais].ano, total: porMes[mesMais].total },
       diaFavorito: DIAS[diaMais],
       maiorGasto: maior ? { lugar: maior.lugar, valor: maior.valor, data: maior.data } : null,
       topLojas: topLojas,

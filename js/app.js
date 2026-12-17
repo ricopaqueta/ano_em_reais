@@ -9,7 +9,7 @@
   var SITE = (C.SITE || "@anoemreais").replace(/^www\./, "");
   var EH_PERFIL = SITE.charAt(0) === "@";
 
-  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false };
+  var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false, vistosSlides: {} };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
   var CHAVE_AJUSTES = "anoemreais_ajustes";
   function ajustesSalvos() { try { return JSON.parse(localStorage.getItem(CHAVE_AJUSTES) || "{}") || {}; } catch (e) { return {}; } }
@@ -27,19 +27,33 @@
 
   // ---------------- navegação ----------------
   var COM_NAV = { painel: "painel", card: "card", completo: "plano" };
-  var telaAtual = "inicio";
-  try { history.replaceState({ tela: "inicio" }, ""); } catch (e) {}
+  var telaAtual = "inicio", posHist = 0, doHistorico = false;
+  function empilhar(estadoHist, trocar) { try { if (!trocar) posHist++; estadoHist.n = posHist; history[trocar ? "replaceState" : "pushState"](estadoHist, ""); } catch (e) {} }
+  empilhar({ tela: "inicio" }, true);
   // o botão voltar do celular (e o gesto de voltar) anda pra trás dentro do site, em vez de fechar a página
   window.addEventListener("popstate", function (e) {
-    var t = (e.state && e.state.tela) || "inicio";
-    if (telaAtual === "historia" && estado.i > 0) { recuar(); try { history.pushState({ tela: "historia" }, ""); } catch (x) {} return; }
+    var st = e.state || { tela: "inicio", n: 0 }, voltando = (st.n || 0) < posHist;
+    posHist = st.n || 0;
+    var print = document.querySelector(".modo-print");
+    if (print) { print.remove(); if (voltando) return; }
+    if (voltando && telaAtual === "historia" && estado.i > 0) { recuar(); empilhar({ tela: "historia" }); return; }
+    var t = st.tela;
     if (t === "lendo") t = "arquivo";
     if (t !== "inicio" && !estado.r && t !== "arquivo") t = "inicio";
-    ir(t, null, true);
+    // redesenha a tela de destino com o estado de agora (quem pagou não vê oferta de novo; quem saiu do exemplo não vê o exemplo)
+    doHistorico = true;
+    try {
+      if (t === "card") abrirCard(st.aba);
+      else if (t === "painel") abrirPainel();
+      else if (t === "completo" && (liberado() || estado.exemplo)) abrirCompleto();
+      else if (t === "completo") abrirCard("plano");
+      else if (t === "historia") { ir("historia"); mostrar(estado.i); }
+      else ir(t);
+    } finally { doHistorico = false; }
   });
-  function ir(id, aba, doHistorico) {
+  function ir(id, aba) {
     // a tela "lendo" não fica no histórico: voltar da história leva pro arquivo, não pro carregando
-    if (!doHistorico && id !== telaAtual) { try { history[telaAtual === "lendo" ? "replaceState" : "pushState"]({ tela: id }, ""); } catch (e) {} }
+    if (!doHistorico && id !== telaAtual) empilhar({ tela: id, aba: aba || null }, telaAtual === "lendo");
     telaAtual = id;
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
     var nav = $("#nav"); aba = aba || COM_NAV[id];
@@ -135,16 +149,18 @@
       });
     })).then(function (lidos) {
       lidos = jaLidos.concat(lidos.filter(Boolean));
-      if (trancados.length) return pedirSenha(trancados, lidos, problemas, !!senha);
+      if (trancados.length) return pedirSenha(trancados, lidos, problemas, !!senha && lidos.length === jaLidos.length, senha && lidos.length > jaLidos.length ? lidos.length - jaLidos.length : 0);
       concluir(lidos, problemas, print);
     }).catch(function (e) { concluir(jaLidos, problemas.concat([e.message]), print); });
   }
   // fatura trancada: a senha é pedida aqui mesmo, no visual do site (nada de pop-up do navegador)
-  function pedirSenha(trancados, lidos, problemas, errada) {
+  function pedirSenha(trancados, lidos, problemas, errada, abriram) {
     lendo(false);
     var box = $("#senha-box"), n = trancados.length;
-    $("#senha-titulo").textContent = errada ? "🔒 Essa senha não abriu" : n > 1 ? "🔒 " + n + " faturas vieram trancadas pelo banco" : "🔒 Essa fatura veio trancada pelo banco";
-    $("#senha-texto").textContent = errada ? "Confere no e-mail do banco qual é a senha do PDF. Não é a senha do app nem a do cartão; costuma ser o começo do seu CPF."
+    var nomes = trancados.map(function (a) { return a.name; }).join(", ");
+    $("#senha-titulo").textContent = abriram ? "✓ Abriu " + (abriram > 1 ? abriram + " faturas" : "1 fatura") + ". Falta " + (n > 1 ? n : "1") : errada ? "🔒 Essa senha não abriu" : n > 1 ? "🔒 " + n + " faturas vieram trancadas pelo banco" : "🔒 Essa fatura veio trancada pelo banco";
+    $("#senha-texto").textContent = abriram ? nomes + (n > 1 ? " têm" : " tem") + " outra senha. Digita a senha " + (n > 1 ? "delas" : "dela") + " ou pula."
+      : errada ? "Confere no e-mail do banco qual é a senha do PDF. Não é a senha do app nem a do cartão; costuma ser o começo do seu CPF."
       : "A senha do PDF não é a do app nem a do cartão. Costuma ser o começo do seu CPF: o e-mail do banco diz qual é. Ela fica só aqui no seu aparelho.";
     var pular = $("#senha-pular");
     pular.hidden = !lidos.length;
@@ -323,7 +339,7 @@
         texto: "Streaming, app, academia: tudo que cobra sozinho todo mês no seu cartão.",
         extra: '<div class="chute">' + [["ate", "Até " + brl0(c1)], ["meio", "De " + brl0(c1) + " a " + brl0(c2)], ["mais", "Mais de " + brl0(c2)]].map(function (o) {
           return '<button class="acao" data-chute="' + o[0] + '" data-certa="' + (o[0] === certa ? 1 : 0) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" });
-      S.push({ cor: "#a259ff", escuro: true, kicker: "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
+      S.push({ cor: "#a259ff", escuro: true, kicker: meses < 2 ? "ACHEI ISSO PINGANDO NO CARTÃO" : "ACHEI ISSO PINGANDO TODO MÊS", grande: brl0(r.assinaturas.anual) + "/ano",
         texto: curto
           ? r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura") + " no seu cartão. Se cobram todo mês, dão isso no ano. A que mais pesa:"
           : r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " cobranças se repetem" : " cobrança se repete") + " todo mês no seu cartão. A que mais pesa:", zoeira: "Isso dá " + Math.max(1, Math.round(r.assinaturas.anual / 60)) + " pizzas por ano. 🍕",
@@ -353,7 +369,7 @@
     if (F.length >= 2) {
       var fm = F.filter(function (f) { return f.mes; }).sort(function (a, b) { return b.gastos - a.gastos; })[0];
       if (fm) S.push({ cor: "#ff4fa3", kicker: "A FATURA MAIS CARA", grande: fm.mes, texto: brl0(fm.gastos) + " só nela.", zoeira: zoeiraMes(fm.mes) });
-    } else if (!F.length && meses >= 2) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele.", zoeira: zoeiraMes(r.mesMaisCaro.mes),
+    } else if (!F.length && meses >= 2) S.push({ cor: "#ff4fa3", kicker: "O MÊS MAIS CARO", grande: r.mesMaisCaro.mes, texto: brl0(r.mesMaisCaro.total) + " só nele" + (r.mesMaisCaro.ano && r.mesMaisCaro.ano !== r.ano ? " (" + r.mesMaisCaro.mes + " de " + r.mesMaisCaro.ano + ")." : "."), zoeira: zoeiraMes(r.mesMaisCaro.mes),
       extra: '<div class="meses">' + r.porMes.map(function (m) { return '<div class="' + (m.mes === r.mesMaisCaro.mes ? "top" : "") + '" style="height:' + Math.max(3, m.total / max * 100) + '%"><i>' + m.mes[0].toUpperCase() + "</i></div>"; }).join("") + "</div>" });
 
     // quantos dias o cartão descansou, e o dia em que ele mais apanhou (parcela não conta: não foi compra daquele dia)
@@ -509,6 +525,7 @@
   }
 
   function mostrar(i) {
+    estado.irOferta = 0;
     var S = estado.slides;
     estado.i = Math.max(0, Math.min(S.length - 1, i));
     var s = S[estado.i], el = $("#slide");
@@ -675,7 +692,8 @@
       m.innerHTML = '<img alt="Sua imagem pros stories" src="' + fr.result + '"><p><b>Segura o dedo na imagem e toca em Salvar</b><br>Ou tira um print desta tela 📸</p>' +
         '<div class="mp-botoes"><button class="btn" data-copiar>Copiar o link pro adesivo</button><button class="btn-fantasma" data-fechar>Fechar</button></div>';
       document.body.appendChild(m);
-      m.querySelector("[data-fechar]").addEventListener("click", function () { m.remove(); });
+      empilhar({ tela: telaAtual, print: 1 });
+      m.querySelector("[data-fechar]").addEventListener("click", function () { history.back(); });
       m.querySelector("[data-copiar]").addEventListener("click", copiarLink);
     };
     fr.readAsDataURL(blob);
@@ -917,7 +935,9 @@
       : "<b>✓ Seu acesso tá liberado neste navegador</b><span>Solta a fatura e o seu plano completo abre.</span>";
     caixa.hidden = false;
     if (g) $("#abrir-salvo").addEventListener("click", function () {
-      try { abrirGuardado(g); marcar("voltou_pro_plano"); } catch (e) { caixa.hidden = true; }
+      var atual = recuperarGuardado();
+      if (!atual) { caixa.hidden = true; return; }
+      try { abrirGuardado(atual); marcar("voltou_pro_plano"); } catch (e) { caixa.hidden = true; }
     });
   })();
 
