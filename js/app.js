@@ -31,16 +31,18 @@
   // contagem de eventos (o nome do evento e, no máximo, o lugar do botão e a origem; nenhum dado do extrato sai daqui).
   // o que acontece antes do Umami carregar espera na fila, em vez de se perder
   var fila = [];
+  // no servidor local (meus testes) nada é contado: a medição é só de visita de verdade
+  var MEDIR = !!C.UMAMI_ID && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   // semExemplo: evento da capa, que conta igual mesmo pra quem já abriu o exemplo e voltou
   function marcar(evento, dados, semExemplo) {
     var nome = evento + (estado.exemplo && !semExemplo ? "_exemplo" : "");
     try {
-      if (!C.UMAMI_ID) return;
+      if (!MEDIR) return;
       if (window.umami) { if (dados) window.umami.track(nome, dados); else window.umami.track(nome); }
       else fila.push([nome, dados]);
     } catch (e) {}
   }
-  if (C.UMAMI_ID) {
+  if (MEDIR) {
     var s = document.createElement("script");
     s.defer = true; s.src = "https://cloud.umami.is/script.js"; s.setAttribute("data-website-id", C.UMAMI_ID);
     s.onload = function () {
