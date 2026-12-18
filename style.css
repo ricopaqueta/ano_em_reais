@@ -672,3 +672,29 @@ body.papel .previa::after { display: none; }
 .btn-oferta { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 13px; padding-bottom: 13px; line-height: 1.15; }
 .btn-oferta b { font: 900 17px/1.15 var(--display); letter-spacing: -0.02em; }
 .btn-oferta small { font: 800 13px/1.2 var(--display); opacity: .8; }
+
+/* o chute antes da fatura: uma pergunta por tela, no papel */
+.btn-chute { display: block; width: 100%; margin: 14px 0 0; padding: 14px 16px; background: #fffaf0; color: var(--preto); border: 2px solid var(--preto); border-radius: 14px; font: 800 15.5px var(--display); letter-spacing: -0.01em; cursor: pointer; }
+.btn-chute:active { background: var(--amarelo); }
+.tela-chute h2 { font-size: clamp(30px, 8.8vw, 42px); line-height: 1; margin: 0 0 14px; }
+.tela-chute .sub-arquivo { margin: 0 0 18px; }
+.chute-corpo { display: flex; flex-direction: column; }
+.palpites { display: grid; gap: 10px; }
+.palpites button { text-align: left; padding: 17px 18px; background: #fffaf0; color: var(--preto); border: 2.5px solid var(--preto); border-radius: 14px; box-shadow: 4px 4px 0 var(--preto); font: 900 19px var(--display); letter-spacing: -0.02em; cursor: pointer; }
+.palpites button:active { background: var(--amarelo); transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--preto); }
+.chute-nota { margin: 16px 0 0; font-size: 14px; color: #4f473b; text-align: center; }
+.palpite-lista { list-style: none; margin: 4px 0 20px; padding: 4px 14px; background: #fffaf0; border: 2px solid var(--preto); border-radius: 12px; }
+.palpite-lista li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font-size: 15.5px; color: #4f473b; }
+.palpite-lista li + li { border-top: 1px solid #cbbda2; }
+.palpite-lista b { font: 900 16px var(--display); color: var(--preto); white-space: nowrap; }
+/* a resposta do chute, dentro da história */
+.confere { display: grid; gap: 9px; }
+.cf { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); }
+.cf.cf-ok { border-color: var(--lima); }
+.cf-e { font-size: 24px; }
+.cf-m { flex: 1; min-width: 0; }
+.cf-m b, .cf-v b { display: block; font: 800 16px var(--display); color: #fff; }
+.cf-m small, .cf-v small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, 0.66); margin-top: 2px; }
+.cf-v { text-align: right; white-space: nowrap; }
+.cf-v b { font-size: 18px; }
+.cf.cf-ok .cf-v small { color: var(--lima); }

@@ -63,7 +63,7 @@
     if (voltando && telaAtual === "historia" && estado.i > 0) { recuar(); empilhar({ tela: "historia" }); return; }
     var t = st.tela;
     if (t === "lendo") t = "arquivo";
-    if (t !== "inicio" && !estado.r && t !== "arquivo") t = "inicio";
+    if (t !== "inicio" && !estado.r && t !== "arquivo" && t !== "chute") t = "inicio";
     // redesenha a tela de destino com o estado de agora (quem pagou não vê oferta de novo; quem saiu do exemplo não vê o exemplo)
     doHistorico = true;
     try {
@@ -80,7 +80,7 @@
     if (!doHistorico && id !== telaAtual) empilhar({ tela: id, aba: aba || null }, telaAtual === "lendo");
     telaAtual = id;
     // capa, arquivo e contagem são o papel da revista; dentro (história, painel, capa, dossiê) são as páginas pretas
-    document.body.classList.toggle("papel", id === "inicio" || id === "arquivo" || id === "lendo");
+    document.body.classList.toggle("papel", id === "inicio" || id === "arquivo" || id === "lendo" || id === "chute");
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
     var nav = $("#nav"); aba = aba || COM_NAV[id]; abaAtual = aba || null;
     nav.hidden = !aba || !estado.r;
@@ -89,7 +89,7 @@
     var cad = nav.querySelector("[data-cadeado]"); if (cad) cad.hidden = liberado() || estado.exemplo;
     document.body.classList.toggle("em-historia", id === "historia");
     window.scrollTo(0, 0);
-    if (id === "arquivo") precarregar();
+    if (id === "arquivo") { precarregar(); $("#chute-guardado").hidden = !palpiteSalvo() || !$("#aviso-pago").hidden; }
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ir]");
@@ -243,17 +243,81 @@
   }
 
   // quem chegou sem a fatura na mão guarda o link (sem pegar dado nenhum)
-  $("#guardar-depois").addEventListener("click", function () {
-    var url = "https://" + (C.SITE || "ano.ringue.app") + "/?utm_source=lembrete";
-    marcar("guardou_pra_depois");
+  function guardarPraDepois() {
+    // o chute (só as três faixas tocadas) vai junto no link: quem volta por outro navegador não perde a comparação
+    var pal = palpiteSalvo();
+    var url = "https://" + (C.SITE || "ano.ringue.app") + "/?utm_source=lembrete" + (pal ? "&p=" + PERGUNTAS.map(function (q) { return pal[q.id]; }).join("") : "");
+    marcar("guardou_pra_depois", null, true);
     var copiar = function () {
       var ok = function () { aviso("Link copiado. Cola no seu WhatsApp ou nas notas pra lembrar. E segue o " + IG + " 😉"); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { aviso("Anota: " + url); });
       else aviso("Anota: " + url);
     };
-    if (navigator.share) navigator.share({ title: "CADÊ?", text: "Lembrar de investigar pra onde foi meu dinheiro", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copiar(); });
+    if (navigator.share) navigator.share({ title: "CADÊ?", text: pal ? "Conferir meu chute com a fatura do cartão" : "Lembrar de investigar pra onde foi meu dinheiro", url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copiar(); });
     else copiar();
+  }
+  $("#guardar-depois").addEventListener("click", guardarPraDepois);
+
+  // ---------------- o chute antes da fatura ----------------
+  // quem chega sem o PDF na mão começa por aqui: chuta em três toques e a fatura vira o jeito de conferir.
+  // As faixas são por mês, no cartão, e batem com as categorias do raio-x.
+  var CHAVE_PALPITE = "anoemreais_palpite";
+  var PERGUNTAS = [
+    { id: "delivery", emoji: "🛵", nome: "Delivery", titulo: "Quanto você acha que vai por mês em <em>delivery?</em>", sub: "iFood, Rappi, Zé Delivery… tudo que chega na porta e passa no cartão.", cortes: [100, 300, 600] },
+    { id: "assinaturas", emoji: "📺", nome: "Assinaturas", titulo: "E em <em>assinatura?</em>", sub: "Streaming, app, academia: tudo que cobra sozinho todo mês no cartão.", cortes: [50, 150, 300] },
+    { id: "transporte", emoji: "🚗", nome: "Uber, 99 e transporte", titulo: "E em Uber, 99 e <em>transporte?</em>", sub: "Corrida de app, táxi, metrô e ônibus que passam no cartão.", cortes: [50, 150, 400] }
+  ];
+  function palpiteValido(p) { return !!p && PERGUNTAS.every(function (q) { return p[q.id] === 0 || p[q.id] === 1 || p[q.id] === 2 || p[q.id] === 3; }); }
+  function palpiteSalvo() { try { var p = JSON.parse(localStorage.getItem(CHAVE_PALPITE) || "null"); return palpiteValido(p) ? p : null; } catch (e) { return null; } }
+  function faixa(q, k) { var c = q.cortes; return k === 0 ? "até " + brl0(c[0]) : k === 3 ? "mais de " + brl0(c[2]) : brl0(c[k - 1]) + " a " + brl0(c[k]); }
+  function faixaDe(q, v) { return v <= q.cortes[0] ? 0 : v <= q.cortes[1] ? 1 : v <= q.cortes[2] ? 2 : 3; }
+  var passoChute = 0, palpite = {};
+  function chuteNaCapa() { var b = $("#ir-chute"); if (b && palpiteSalvo()) b.textContent = "Seu chute tá guardado · conferir com a fatura →"; }
+  function abrirChute() {
+    var salvo = palpiteSalvo();
+    palpite = salvo || {}; passoChute = salvo ? PERGUNTAS.length : 0;
+    marcar(salvo ? "voltou_pro_chute" : "abriu_chute", null, true);
+    ir("chute"); desenharChute();
+  }
+  function desenharChute() {
+    var el = $("#chute-corpo"), n = PERGUNTAS.length;
+    if (passoChute < n) {
+      var q = PERGUNTAS[passoChute];
+      el.innerHTML = '<p class="kicker">CHUTA · ' + (passoChute + 1) + " DE " + n + "</p><h2>" + q.titulo + '</h2><p class="sub-arquivo">' + esc(q.sub) + '</p><div class="palpites">' +
+        [0, 1, 2, 3].map(function (k) { var t = faixa(q, k); return '<button type="button" data-palpite="' + k + '">' + t.charAt(0).toUpperCase() + t.slice(1) + "</button>"; }).join("") +
+        '</div><p class="chute-nota">Sem pensar muito: vale o primeiro número que vier na cabeça.</p>';
+    } else {
+      el.innerHTML = '<p class="kicker">SEU CHUTE</p><h2>Agora vê se você <em>acertou.</em></h2><ul class="palpite-lista">' +
+        PERGUNTAS.map(function (q) { return "<li><span>" + q.emoji + " " + esc(q.nome) + "</span><b>" + faixa(q, palpite[q.id]) + "/mês</b></li>"; }).join("") + "</ul>" +
+        '<button class="btn btn-grande" data-ir="arquivo">Conferir com a minha fatura →</button>' +
+        '<p class="sob-botao">Solta o PDF da fatura do cartão e eu comparo o seu chute com o que passou de verdade.<br>Grátis · sem cadastro · a fatura não sai do seu celular</p>' +
+        '<div class="depois"><button class="btn-link" type="button" data-guardar>Tá sem a fatura agora? Guarda o link pra depois</button>' +
+        '<button class="btn-link" type="button" id="chute-refazer">Chutar de novo</button></div>';
+    }
+    window.scrollTo(0, 0);
+  }
+  $("#chute-corpo").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-palpite]");
+    if (b) {
+      palpite[PERGUNTAS[passoChute].id] = +b.getAttribute("data-palpite"); passoChute++;
+      if (passoChute === PERGUNTAS.length) { try { localStorage.setItem(CHAVE_PALPITE, JSON.stringify(palpite)); } catch (er) {} marcar("chutou_tudo", null, true); chuteNaCapa(); }
+      else marcar("chutou_" + passoChute, null, true);
+      desenharChute(); return;
+    }
+    if (e.target.closest("[data-guardar]")) guardarPraDepois();
+    if (e.target.closest("#chute-refazer")) { palpite = {}; passoChute = 0; try { localStorage.removeItem(CHAVE_PALPITE); } catch (er) {} marcar("chutou_de_novo", null, true); desenharChute(); }
   });
+  $("#chute-voltar").addEventListener("click", function () {
+    if (passoChute > 0 && passoChute < PERGUNTAS.length) { passoChute--; desenharChute(); } else ir("inicio");
+  });
+  $("#ir-chute").addEventListener("click", abrirChute);
+  // o chute que veio no link guardado (outro navegador) e a entrada direta pelo chute (?e=chute)
+  try {
+    var qc = new URLSearchParams(location.search), pLink = (qc.get("p") || "").match(/^[0-3]{3}$/);
+    if (pLink && !palpiteSalvo()) { var pl = {}; PERGUNTAS.forEach(function (q, k) { pl[q.id] = +pLink[0][k]; }); localStorage.setItem(CHAVE_PALPITE, JSON.stringify(pl)); }
+    chuteNaCapa();
+    if (qc.get("e") === "chute" && !/liberar=/.test(location.search + location.hash)) abrirChute();
+  } catch (e) {}
 
   // o leitor de PDF fica pronto uns segundos depois da capa abrir: quem testar o modo avião não leva erro
   function precarregar() {
@@ -266,6 +330,7 @@
   // ---------------- contagem ----------------
   function comecar(r) {
     estado.r = r; estado.marcas = {}; estado.i = 0; estado.vistos = {}; estado.chute = null; estado.voltarPara = null; estado.naoGuardar = false; estado.vistosSlides = {};
+    if (!estado.exemplo && palpiteSalvo()) marcar("subiu_com_chute");
     ir("lendo");
     var frases = ["Senta que lá vem a fatura…", "Prometo não contar pra ninguém…", "A fatura não mente. Bora ver…", "Contando os iFoods… pode demorar.", "Juntando as provas…", "Respira. Vai dar tudo certo. Acho.", "Abrindo a caixa-preta do seu cartão…", "Achando o que você esqueceu que assinou…"];
     $("#lendo-frase").textContent = frases[Math.floor(Math.random() * frases.length)];
@@ -347,6 +412,23 @@
       zoeira: r.porDia >= 100 ? "É um jantar fora por dia. Todo santo dia. 🍝" : r.porDia >= 50 ? "Um rodízio por dia, mais ou menos. 🍣" : "Até que tá tranquilo. Até.",
       extra: !F.length && naoLidos ? naoLidos : "" });
 
+    // quem chutou antes de mandar a fatura recebe a resposta aqui, logo depois do total
+    var pal = !estado.exemplo && palpiteSalvo();
+    if (pal) {
+      var linhasP = PERGUNTAS.map(function (q) {
+        var c = r.categorias.filter(function (x) { return x.id === q.id; })[0], v = (c ? c.total : 0) / meses;
+        return { q: q, v: v, certo: pal[q.id] === faixaDe(q, v), menos: pal[q.id] < faixaDe(q, v) };
+      });
+      var nCertos = linhasP.filter(function (l) { return l.certo; }).length;
+      S.push({ cor: "#a259ff", medio: true, kicker: "SEU CHUTE × A FATURA",
+        grande: nCertos === linhasP.length ? "Na mosca nas " + nCertos + " 🎯" : nCertos === 0 ? "Errou as " + linhasP.length + " 👀" : "Acertou " + nCertos + " de " + linhasP.length,
+        texto: meses > 1 ? "O que você chutou por mês e a média do que passou no cartão." : "O que você chutou por mês e o que passou nessa fatura.",
+        extra: '<div class="confere">' + linhasP.map(function (l) {
+          return '<div class="cf' + (l.certo ? " cf-ok" : "") + '"><span class="cf-e">' + l.q.emoji + '</span><div class="cf-m"><b>' + esc(l.q.nome) + "</b><small>Você chutou " + faixa(l.q, pal[l.q.id]) + '</small></div>' +
+            '<div class="cf-v"><b>' + brl0(l.v) + "</b><small>" + (l.certo ? "🎯 acertou" : l.menos ? "chutou pra menos" : "chutou pra mais") + "</small></div></div>";
+        }).join("") + "</div>" });
+    }
+
     // o raio-x: cada categoria com as lojas que entraram nela (pra ninguém ficar na dúvida do que é o quê)
     var top = r.categorias.filter(function (c) { return c.id !== "pix" && c.id !== "fatura" && c.id !== "outros"; });
     var naoId = r.categorias.filter(function (c) { return c.id === "outros"; })[0];
@@ -394,7 +476,7 @@
       var c1 = redondo(real * (noMeio ? 0.6 : 0.4)), c2 = redondo(real * (noMeio ? 1.4 : 0.75));
       if (c2 <= c1) c2 = c1 * 2;
       var certa = real <= c1 ? "ate" : real <= c2 ? "meio" : "mais";
-      S.push({ cor: "#a259ff", medio: true, chute: true, kicker: "CHUTA", grande: "Quanto vai embora por ano em assinatura?",
+      if (!pal) S.push({ cor: "#a259ff", medio: true, chute: true, kicker: "CHUTA", grande: "Quanto vai embora por ano em assinatura?",
         texto: "Streaming, app, academia: tudo que cobra sozinho todo mês no seu cartão.",
         extra: '<div class="chute">' + [["ate", "Até " + brl0(c1)], ["meio", "De " + brl0(c1) + " a " + brl0(c2)], ["mais", "Mais de " + brl0(c2)]].map(function (o) {
           return '<button class="acao" data-chute="' + o[0] + '" data-certa="' + (o[0] === certa ? 1 : 0) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" });
@@ -611,7 +693,7 @@
     if (a && estado.r && !estado.exemplo && !estado.naoGuardar) guardarParaDepois();
   }, true);
 
-  var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"], [/FORMIG/, "🐜"], [/CHUTA/, "🤔"], [/NESSE RITMO/, "🔮"],
+  var ICONES = [[/CONFERI/, "✅"], [/PARCELAS/, "🧾"], [/DELIVERY/, "🛵"], [/UBER/, "🚗"], [/LUGARES/, "📍"], [/MAIS CAR/, "📈"], [/DIA DE GASTAR/, "📅"], [/FORMIG/, "🐜"], [/SEU CHUTE/, "🎯"], [/CHUTA/, "🤔"], [/NESSE RITMO/, "🔮"],
     [/BANCO/, "🏦"], [/APOSTAS/, "🎰"], [/PINGANDO/, "💧"], [/COMPLETA/, "🔓"], [/PERFIL/, "🏆"], [/AVISO/, "⚠️"], [/FATURA DE|GASTOS DE|INVESTIGADO|ÚLTIMOS/, "💳"]];
 
   // o número grande sobe contando (R$ 0 → R$ 4.874,52)
