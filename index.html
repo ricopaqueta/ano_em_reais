@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-title" content="CADÊ?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
 <link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612191800">
+<link rel="stylesheet" href="style.css?v=202612192100">
 </head>
 <body class="papel">
 <main id="app">
@@ -34,26 +34,25 @@
   <section class="tela tela-inicio" id="inicio">
     <div class="marca">CADÊ?<button class="ja-topo" id="ja-topo">Já comprei</button></div>
     <div class="volta" id="volta" hidden></div>
-    <p class="kicker">EDIÇÃO Nº 001 · CASO ABERTO</p>
-    <h1>Você sabe quanto gastou. Mas sabe <em>com o quê?</em></h1>
-    <p class="sub">Solta a fatura do cartão e a gente investiga o que mais levou seu dinheiro (iFood? Uber?) e quanto pinga todo mês.</p>
-    <button class="btn btn-grande" data-ir="arquivo">Investigar minha fatura · grátis</button>
-    <p class="sob-botao">Qualquer banco · sem cadastro<br>A fatura não sai do seu celular<br>Tudo aberto + planilha: <span data-preco>R$ 19,90</span>, uma vez só</p>
-    <button class="btn-link" data-exemplo>Sem a fatura aí? Vê um exemplo antes →</button>
-    <button class="previa" id="previa" data-exemplo aria-label="Ver um exemplo"></button>
+    <p class="kicker">A RETROSPECTIVA DO SEU CARTÃO</p>
+    <h1>Pra onde foi o seu <em>dinheiro?</em></h1>
+    <button class="previa" id="previa" data-exemplo aria-label="Ver o exemplo inteiro"></button>
+    <button class="btn btn-grande" data-ir="arquivo">Ver a minha · grátis</button>
+    <p class="sob-botao">Solta a fatura do cartão e sai a sua, igual a essa.<br>Qualquer banco · sem cadastro · a fatura não sai do seu celular<br>Retrospectiva completa + planilha: <span data-preco>R$ 19,90</span>, uma vez só</p>
+    <button class="btn-link" data-exemplo>Sem a fatura aí? Vê o exemplo inteiro →</button>
     <section class="galeria" aria-label="O que você recebe">
       <p class="g-titulo">O que você recebe <small>telas reais, com dados inventados<span class="g-arrasta"> · arrasta pro lado →</span></small></p>
       <div class="g-trilho">
-        <figure><img src="telas/raiox.jpg?v=202612191800" alt="Tela: as 3 maiores categorias da fatura" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>As 3 categorias que mais levaram seu dinheiro</figcaption></figure>
+        <figure><img src="telas/raiox.jpg?v=202612192100" alt="Tela: as 3 maiores categorias da fatura" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>As 3 categorias que mais levaram seu dinheiro</figcaption></figure>
         <figure><img src="telas/pingando.jpg" alt="Tela: quanto pinga por ano e a assinatura que mais pesa" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>Quanto pinga por ano e a assinatura que mais pesa</figcaption></figure>
         <figure><img src="telas/capa.jpg" alt="Exemplo da capa pra postar nos stories" loading="lazy" width="480" height="853"><figcaption><b class="g-gratis">GRÁTIS</b>Sua capa pra postar, sem valor em reais nem nome de loja</figcaption></figure>
-        <figure><img src="telas/completa.jpg" alt="Tela: a investigação completa, passo a passo" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Passo a passo pra decidir o que fica</figcaption></figure>
+        <figure><img src="telas/completa.jpg" alt="Tela: a retrospectiva completa, passo a passo" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Passo a passo pra decidir o que fica</figcaption></figure>
         <figure><img src="telas/assinaturas.jpg" alt="Tela: cada assinatura com o caminho pra cancelar" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Todas as cobranças, com o caminho pra cancelar</figcaption></figure>
       </div>
-      <p class="g-nota">As duas últimas vêm na investigação completa: <span data-preco>R$ 19,90</span>, uma vez só, com a planilha junto. Tudo abre aqui no site.</p>
+      <p class="g-nota">As duas últimas vêm na retrospectiva completa: <span data-preco>R$ 19,90</span>, uma vez só, com a planilha junto. Tudo abre aqui no site.</p>
     </section>
     <details class="ja-paguei ja-capa" id="ja-capa" hidden>
-      <summary>Já comprei · abrir a investigação completa</summary>
+      <summary>Já comprei · abrir a retrospectiva completa</summary>
       <form data-codigo>
         <input placeholder="ANO26-XXXXXX" autocomplete="off" autocapitalize="characters" aria-label="Código de acesso">
         <button class="btn" type="submit">Entrar</button>
@@ -64,7 +63,7 @@
     <ul class="confia">
       <li><b>A fatura não sai do seu celular</b>A conta é feita aqui no navegador. O arquivo não é enviado pra lugar nenhum.</li>
       <li><b>Não conecta na sua conta, não pede senha do banco nem cadastro</b>Você só escolhe o PDF que o banco já te manda por e-mail.</li>
-      <li><b>Dá pra conferir</b>Toca em "Investigar minha fatura", liga o modo avião e só depois escolhe a fatura: funciona igual.</li>
+      <li><b>Dá pra conferir</b>Toca em "Ver a minha", liga o modo avião e só depois escolhe a fatura: funciona igual.</li>
     </ul>
     <a class="link-privacidade" href="privacidade.html">Como a gente cuida da sua privacidade →</a>
   </section>
@@ -72,7 +71,7 @@
   <!-- 2. o arquivo: o botão vem primeiro, a ajuda vem embaixo e fechada -->
   <section class="tela tela-arquivo" id="arquivo" hidden>
     <button class="voltar" data-ir="inicio" aria-label="Voltar">←</button>
-    <p class="ok-pago" id="aviso-pago" hidden>✓ Seu acesso tá liberado! Escolhe as faturas e a sua investigação completa abre no final.</p>
+    <p class="ok-pago" id="aviso-pago" hidden>✓ Seu acesso tá liberado! Escolhe as faturas e a sua retrospectiva completa abre no final.</p>
     <p class="kicker">A ÚNICA PROVA QUE EU PRECISO</p>
     <h2>Escolhe o PDF da fatura do cartão</h2>
     <p class="sub-arquivo">Uma fatura já mostra pra onde foi o dinheiro e as assinaturas que passaram nela. Tem mais meses salvos? Escolhe todas de uma vez: com 3 ou mais eu confirmo o que cobra todo mês.</p>
@@ -142,7 +141,7 @@
     </div>
     <div class="card-exemplo" id="card-exemplo" hidden>
       <p><b>Essa é a capa do ano inventado.</b> A sua sai com o seu perfil de verdade.</p>
-      <button class="btn btn-grande" data-ir="arquivo">Investigar a minha, grátis</button>
+      <button class="btn btn-grande" data-ir="arquivo">Fazer a minha, grátis</button>
     </div>
     <img class="card-previa" id="card-previa" alt="Sua capa do CADÊ?">
     <p class="nota centro">A capa não mostra valor em reais nem nome de loja.</p>
@@ -152,8 +151,8 @@
     <a class="segue" data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">Segue o <b data-ig>@cade.fatura</b> pra ver as próximas investigações 👀</a>
 
     <div class="oferta" id="oferta">
-      <p class="kicker">CADÊ? · A INVESTIGAÇÃO COMPLETA</p>
-      <h2 id="oferta-titulo">Sua investigação completa tá pronta</h2>
+      <p class="kicker">CADÊ? · A RETROSPECTIVA COMPLETA</p>
+      <h2 id="oferta-titulo">Sua retrospectiva completa tá pronta</h2>
       <p class="preco-mini"><span data-preco>R$ 19,90</span> · uma vez só · 7 dias de garantia</p>
       <p class="nota" id="oferta-nota">Já tá calculado com a sua fatura. Abre na hora, aqui no site: os passos pra você decidir o que fica e o que vai, mais a planilha (abre no Excel e no Google Planilhas):</p>
       <div id="oferta-corpo"></div>
@@ -162,7 +161,7 @@
       <p class="vale-sempre">Vale pra todas as próximas faturas, não só essa.</p>
       <div id="oferta-botao"></div>
       <p class="garantia">Pix ou cartão, pago na Hotmart · 7 dias de garantia · abre aqui no site depois do pagamento</p>
-      <details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Vale pras próximas faturas</b>: neste aparelho fica salvo; em outro, é só entrar com o código do guia.</li><li><b>Depois de pagar</b>, a investigação completa abre sozinha aqui. A Hotmart também te manda um e-mail com o acesso à área de membros: lá tem um guia curto em PDF com o seu código, pra abrir em outro celular ou no computador. O produto é o site, não o PDF.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li><li><b>Ficou com dúvida?</b> Chama no direct do <a data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">@cade.fatura</a><span data-contato-email></span>.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>
+      <details class="como-compra"><summary>🔒 É seguro? Como funciona a compra</summary><ul><li><b>Quem cobra é a Hotmart</b>, com Pix ou cartão. Ela pede nome, e-mail e CPF (é exigência da nota fiscal). A sua fatura ela nunca vê.</li><li><b>Vale pras próximas faturas</b>: neste aparelho fica salvo; em outro, é só entrar com o código do guia.</li><li><b>Depois de pagar</b>, a retrospectiva completa abre sozinha aqui. A Hotmart também te manda um e-mail com o acesso à área de membros: lá tem um guia curto em PDF com o seu código, pra abrir em outro celular ou no computador. O produto é o site, não o PDF.</li><li><b>Não curtiu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</li><li><b>Ficou com dúvida?</b> Chama no direct do <a data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">@cade.fatura</a><span data-contato-email></span>.</li></ul><a href="privacidade.html">Privacidade, contato e reembolso →</a></details>
       <details class="ja-paguei">
         <summary>Pagou e não abriu? Usa o código do guia</summary>
         <form id="form-codigo" data-codigo>
@@ -188,11 +187,11 @@
 </nav>
 <div class="toast" id="toast" hidden></div>
 <footer class="rodape">CADÊ? · feito pra você descobrir pra onde vai o seu dinheiro. Não é banco nem consultoria financeira. A sua fatura não sai do seu aparelho.<br><a href="privacidade.html">Privacidade, contato e reembolso</a> · <a data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">@cade.fatura</a></footer>
-<script src="js/config.js?v=202612191800"></script>
-<script src="js/nucleo.js?v=202612191800"></script>
-<script src="js/painel.js?v=202612191800"></script>
-<script src="js/completo.js?v=202612191800"></script>
-<script src="js/app.js?v=202612191800"></script>
-<script type="module" src="js/pdf.mjs?v=202612191800"></script>
+<script src="js/config.js?v=202612192100"></script>
+<script src="js/nucleo.js?v=202612192100"></script>
+<script src="js/painel.js?v=202612192100"></script>
+<script src="js/completo.js?v=202612192100"></script>
+<script src="js/app.js?v=202612192100"></script>
+<script type="module" src="js/pdf.mjs?v=202612192100"></script>
 </body>
 </html>

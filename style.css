@@ -645,3 +645,30 @@ body.papel .rodape a { color: #4f473b; }
 .slide .fechar-hist { position: absolute; top: 22px; right: 14px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #fff; font: 700 16px/1 var(--display); cursor: pointer; }
 .slide .partilhar { right: 58px; }
 .slide .fazer-meu { position: absolute; top: 25px; right: 56px; z-index: 5; padding: 6px 10px; border-radius: 999px; border: 2px solid #16130f; background: #ffd23f; color: #16130f; font: 900 12px var(--display); cursor: pointer; white-space: nowrap; }
+
+/* capa: a tela do produto (com o exemplo) vem antes do botão */
+body.papel .tela-inicio .marca { margin-bottom: 14px; }
+.tela-inicio .kicker { margin-bottom: 8px; }
+.tela-inicio h1 { font-size: clamp(30px, 9.2vw, 44px); margin-bottom: 12px; }
+body.papel .previa { max-height: none; margin: 0 0 14px; padding: 12px; border: 2.5px solid var(--preto); border-radius: 12px; box-shadow: 5px 5px 0 var(--preto); }
+body.papel .previa::after { display: none; }
+.previa .pv-selo { position: absolute; top: 10px; right: 10px; padding: 3px 7px; color: #ff5a4c; border: 2px solid #ff5a4c; border-radius: 3px; font: 900 10px var(--display); letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-5deg); }
+.previa .pv-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.previa .pv-cab .p-rosca { width: 70px; flex: none; margin: 0; }
+.previa .pv-total small { display: block; font-size: 11.5px; color: rgba(255,255,255,.62); }
+.previa .pv-total b { display: block; font: 900 28px/1.05 var(--display); letter-spacing: -0.04em; color: #fff; }
+.previa .raiox { gap: 6px; }
+.previa .rx { padding: 6px 10px 6px 7px; border-radius: 10px; grid-template-columns: 30px 1fr auto; gap: 8px; }
+.previa .rx-e { width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
+.previa .rx-m b { font-size: 13.5px; }
+.previa .rx-m small { font-size: 11px; margin: 0 0 4px; }
+.previa .rx-v b { font-size: 14px; }
+.previa .rx-v small { font-size: 11px; }
+.previa .pv-pinga { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255,210,63,.12); border: 1px dashed rgba(255,210,63,.55); font: 700 13px var(--display); color: #fff; }
+.previa .pv-pinga i { margin-left: auto; font-style: normal; font-weight: 900; color: #ffd23f; white-space: nowrap; }
+.tela-inicio .sob-botao { font-size: 13px; line-height: 1.5; }
+
+/* botão de compra em duas linhas: o que é, e o preço com "uma vez só" */
+.btn-oferta { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 13px; padding-bottom: 13px; line-height: 1.15; }
+.btn-oferta b { font: 900 17px/1.15 var(--display); letter-spacing: -0.02em; }
+.btn-oferta small { font: 800 13px/1.2 var(--display); opacity: .8; }

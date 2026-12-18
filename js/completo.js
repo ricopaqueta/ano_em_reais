@@ -39,9 +39,9 @@
     function inicio() {
       var prox = passos.filter(function (p) { return !vistos[p.id]; })[0];
       var h = '<button class="voltar" data-ir="card" aria-label="Voltar">←</button>';
-      if (opcoes.exemplo) h += '<p class="aviso-exemplo">Esta é a investigação completa de um ano inventado, pra você ver o que libera. Com a sua fatura, aparecem os seus números.</p>';
-      h += '<p class="kicker">SUA INVESTIGAÇÃO COMPLETA</p>';
-      h += "<h2>" + (prox ? "Sua investigação em " + passos.length + " passos" : "Caso resolvido. Agora é seguir") + "</h2>";
+      if (opcoes.exemplo) h += '<p class="aviso-exemplo">Esta é a retrospectiva completa de um ano inventado, pra você ver o que libera. Com a sua fatura, aparecem os seus números.</p>';
+      h += '<p class="kicker">SUA RETROSPECTIVA COMPLETA</p>';
+      h += "<h2>" + (prox ? "Sua retrospectiva em " + passos.length + " passos" : "Caso resolvido. Agora é seguir") + "</h2>";
       h += '<p class="sub-plano">' + (prox ? "Faz um de cada vez, no seu tempo. Cada passo é uma tela curta." : "Volta aqui quando quiser rever qualquer passo.") + "</p>";
       h += '<div class="passos-plano">';
       passos.forEach(function (p, i) {
@@ -55,18 +55,18 @@
             '<button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
           : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>' +
             (opcoes.embutido ? '<p class="nota" id="nota-planilha">Dentro do Instagram a planilha às vezes não baixa. Se travar: 3 pontinhos lá em cima → <b>Abrir no navegador</b> → <b>Já comprei</b>, com o código do guia.</p>' : "")) + "</div>";
-      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">A investigação completa fica salva neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia (tá na área de membros da Hotmart; o acesso chega no e-mail da compra).</p>' +
+      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">A retrospectiva completa fica salva neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia (tá na área de membros da Hotmart; o acesso chega no e-mail da compra).</p>' +
         '<button class="btn-link" id="apagar-dados">Apagar minha fatura deste aparelho</button></div>';
       return h;
     }
 
     function topo(id, titulo, nota) {
-      return '<button class="voltar voltar-texto" data-passo="inicio">← Minha investigação</button><p class="kicker">PASSO ' + (pos(id) + 1) + " DE " + passos.length + "</p><h2>" + titulo + "</h2>" + (nota ? '<p class="sub-plano">' + nota + "</p>" : "");
+      return '<button class="voltar voltar-texto" data-passo="inicio">← Minha retrospectiva</button><p class="kicker">PASSO ' + (pos(id) + 1) + " DE " + passos.length + "</p><h2>" + titulo + "</h2>" + (nota ? '<p class="sub-plano">' + nota + "</p>" : "");
     }
     function rodape(id) {
       var p = passos[pos(id) + 1];
       return (p ? '<button class="btn btn-grande prox-passo" data-passo="' + p.id + '">Próximo: ' + esc(p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1)) + " →</button>" : "") +
-        '<button class="btn-link" data-passo="inicio">Voltar pra minha investigação</button>';
+        '<button class="btn-link" data-passo="inicio">Voltar pra minha retrospectiva</button>';
     }
 
     var telas = {
