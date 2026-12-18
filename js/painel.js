@@ -2,8 +2,8 @@
    Só desenha: quem analisa é o Nucleo, quem guarda as correções é o app.js (opcoes.aoAjustar). */
 (function () {
   "use strict";
-  var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var brl0 = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
+  var brl = function (v) { return "R$\u00a0" + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var brl0 = function (v) { return "R$\u00a0" + Math.round(v).toLocaleString("pt-BR"); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var dm = function (d) { return d.getDate() + " " + Nucleo.MESES[d.getMonth()].slice(0, 3); };
   var pct = function (p) { return p < 1 ? "<1%" : Math.round(p) + "%"; };
@@ -40,7 +40,7 @@
     var cats = r.categorias.filter(function (c) { return c.id !== "fatura"; });
     var ordenadas = cats.filter(function (c) { return c.id !== "outros"; }).concat(cats.filter(function (c) { return c.id === "outros"; }));
     var F = r.faturas || [];
-    var titulo = F.length === 1 && F[0].mes ? "Fatura de " + F[0].mes : r.periodo.completo ? "Seu " + r.ano : F.length > 1 ? F.length + " faturas" : "Seus gastos";
+    var titulo = F.length === 1 && (F[0].gastouEm || F[0].mes) ? (F[0].gastouEm ? "Gastos de " + F[0].gastouEm : "Fatura de " + F[0].mes) : r.periodo.completo ? "Seu " + r.ano : F.length > 1 ? F.length + " faturas" : "Seus gastos";
     var periodo = (F.length && F[0].de && F[F.length - 1].ate ? dm(F[0].de) + " a " + dm(F[F.length - 1].ate) : dm(r.periodo.de) + " a " + dm(r.periodo.ate));
     var trancada = function (c) { return c.id === "assinaturas" && !o.liberado; };
     // sem o plano: só as 3 maiores categorias abrem, e dentro delas só os 3 maiores lugares
@@ -65,7 +65,10 @@
     var D = [];
     var pc = r.parcelado;
     if (pc && pc.futuro > 0) D.push(["🧾", "Parcelas que ainda vêm", brl0(pc.futuro), o.liberado ? pc.abertas + (pc.abertas > 1 ? " compras parceladas" : " compra parcelada") : "🔒 quais e até quando", "plano"]);
-    if (r.assinaturas.ativas) D.push(["💧", "Pingando todo mês", brl0(r.assinaturas.mensal) + "/mês", r.assinaturas.ativas + (r.assinaturas.ativas > 1 ? " assinaturas" : " assinatura")]);
+    // cobrança que veio uma vez só não entra no "por mês" (senão vira um valor que nunca foi cobrado)
+    var ativasA = r.assinaturas.lista.filter(function (a) { return a.ativa; }), fixasA = ativasA.filter(function (a) { return !a.avulsa; }), umaA = ativasA.length - fixasA.length;
+    if (fixasA.length) D.push(["💧", "Pingando todo mês", brl0(fixasA.reduce(function (t, a) { return t + a.mensal; }, 0)) + "/mês", fixasA.length + (fixasA.length > 1 ? " assinaturas" : " assinatura") + (umaA ? " + " + umaA + " de 1 vez" : "")]);
+    else if (umaA) D.push(["💧", "Assinaturas", brl0(ativasA.reduce(function (t, a) { return t + a.total; }, 0)), umaA + (umaA > 1 ? " cobranças de 1 vez" : " cobrança de 1 vez")]);
     if (r.maiorGasto) D.push(["🏔️", "Maior compra", brl0(r.maiorGasto.valor), r.maiorGasto.lugar]);
     if (r.transporte.n >= 4) D.push(["🚗", "Corridas de app", String(r.transporte.n), brl0(r.transporte.total) + " no total"]);
     if (r.delivery.n >= 4) D.push(["🛵", "Pedidos de delivery", String(r.delivery.n), brl0(r.delivery.total) + " no total"]);
@@ -77,24 +80,31 @@
 
     // categorias
     var maxC = Math.max.apply(null, ordenadas.map(function (c) { return c.total; })) || 1;
-    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">' + (o.liberado ? "Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque." : "As " + GRATIS + " maiores tão abertas: toca pra ver. As outras abrem na investigação completa.") + '</p><div class="raiox">';
+    h += '<h3 class="p-h">Pra onde foi</h3><p class="nota p-sub">' + (o.liberado ? "Toca numa categoria pra ver compra por compra. Caiu no lugar errado? Você corrige com um toque." : "As " + GRATIS + " maiores tão abertas: toca pra ver." + (livre.assinaturas && r.assinaturas.descoberta ? " Em assinaturas, a que mais pesa é grátis; as outras abrem na investigação completa." : " As outras abrem na investigação completa.")) + '</p><div class="raiox">';
     ordenadas.forEach(function (c) {
       if (fechada(c)) {
         // o valor e as lojas nem entram na página: só o nome da categoria e o cadeado
         h += '<button class="rx rx-fechada" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>🔒 abre na investigação completa</small><i><u style=\"width:" + Math.max(8, Math.min(70, c.total / maxC * 100)) + '%"></u></i></div><div class="rx-v"><b class="rx-oculto">R$ •••</b></div></button>';
         return;
       }
-      var nomes = trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · na investigação completa"
+      var desc = r.assinaturas.descoberta, resto = r.assinaturas.ativas - 1;
+      var nomes = trancada(c) && desc ? esc(desc.nome) + (resto > 0 ? " + " + resto + " 🔒 na investigação completa" : " · grátis")
+        : trancada(c) ? "🔒 " + r.assinaturas.lista.length + (r.assinaturas.lista.length > 1 ? " assinaturas" : " assinatura") + " · na investigação completa"
         : c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + (c.nLojas > 3 ? " +" + (c.nLojas - 3) : "");
-      h += '<button class="rx" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + nomes + "</small>" +
+      h += '<button class="rx" data-cat="' + c.id + '"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small" + (trancada(c) && desc ? ' class="rx-quebra"' : "") + ">" + nomes + "</small>" +
         '<i><u style="width:' + Math.max(4, c.total / maxC * 100) + "%;background:" + c.cor + '"></u></i></div>' +
         '<div class="rx-v"><b>' + brl0(c.total) + "</b><small>" + pct(c.pct) + "</small></div></button>";
     });
     h += "</div>";
 
-    // o plano (pago)
+    // o plano (pago): só promete os passos que o completo vai ter com essa fatura (completo.js)
+    var temPassos = [];
+    if (r.assinaturas.ativas) temPassos.push("Cada cobrança com o caminho pra cancelar");
+    if (pc && pc.lista && pc.lista.length) temPassos.push(temPassos.length ? "as parcelas que ainda vêm" : "As parcelas que ainda vêm");
+    temPassos.push(temPassos.length ? "a meta de 2027" : "A meta de 2027");
+    var oQueTem = temPassos.join(", ") + ", compra por compra e a planilha.";
     h += '<h3 class="p-h">Tem mais pra investigar</h3><button class="p-plano" data-p="plano"><span>' + (o.liberado ? "✂️" : "🔒") + "</span><div><b>A investigação completa</b><small>" +
-      (o.exemplo ? "Toca pra ver como fica a investigação completa do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : "Todas as categorias compra por compra, cada cobrança que se repete, as parcelas que ainda vêm, orçamento de 2027 e a planilha.") + "</small></div><em>›</em></button>";
+      (o.exemplo ? "Toca pra ver como fica a investigação completa do exemplo." : o.liberado ? "Liberado. Toca pra abrir." : oQueTem) + "</small></div><em>›</em></button>";
 
     h += '<div class="p-folha" id="p-folha" hidden><div class="p-folha-fundo" data-p="fechar"></div><div class="p-folha-corpo" id="p-folha-corpo"></div></div>';
     el.innerHTML = h;

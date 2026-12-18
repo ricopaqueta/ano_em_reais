@@ -129,6 +129,20 @@
   var NAO_E_COMPRA = /^(total|subtotal|saldo|limite|vencimento|fechamento|emissao|melhor (dia|data)|valor (minimo|total)|pagamento minimo|fatura anterior|lancamentos|transacoes|compras parceladas|resumo|encargos (maximos|para o proximo))/;
   var FUTURO = /proxima(s)? fatura|lancamentos futuros|parcelas futuras|compras parceladas - proxima/;
 
+  // várias faturas no mesmo PDF: dois vencimentos (ou dois períodos) com 20 dias ou mais de distância.
+  // Devolve o pedaço da mensagem que explica o que eu vi, ou null. Na dúvida, não barra.
+  function variasFaturas(vencs, ates) {
+    var longe = function (ds) {
+      if (ds.length < 2) return null;
+      var t = ds.map(function (d) { return +d; }), mn = Math.min.apply(null, t), mx = Math.max.apply(null, t);
+      return mx - mn >= 20 * 864e5 ? [new Date(mn), new Date(mx)] : null;
+    };
+    var dm = function (d) { return d.getDate() + "/" + MESES[d.getMonth()].slice(0, 3); };
+    var v = longe(vencs || []);
+    if (v) return "(vi vencimento em " + dm(v[0]) + " e " + dm(v[1]) + ")";
+    return longe(ates || []) ? "(vi dois períodos diferentes)" : null;
+  }
+
   function lerFaturaPDF(nome, linhas) {
     linhas = (linhas || []).map(function (l) { return String(l).replace(/[−–—]/g, "-").replace(/\s+/g, " ").trim(); });
     var tn = normalizar(linhas.join("\n"));
@@ -142,14 +156,26 @@
     }
     // mês/ano de referência: o vencimento; sem ele, a data completa mais recente
     var reCompleta = new RegExp("(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})\\s*/\\s*(20\\d{2}|\\d{2})\\b|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?\\s+(?:de\\s+)?(20\\d{2}))", "i");
-    var ref = null;
+    var ref = null, vencs = [];
+    // linha que fala de outro vencimento sem ser outra fatura (anterior, próxima, parcelamento, juros): não conta como 2ª fatura
+    // (validade do cartão, vigência de seguro: também não são o vencimento da fatura)
+    var OUTRO_VENC = /proxim|anterior|vencid|parcel|minimo|juros|encargo|simula|validade|vigencia/;
+    // o vencimento é a palavra inteira (não "provence", "convence") e a data que vem logo depois dela
+    var reVenc = /\b(vencimento|vence)\b/;
+    var reDataVenc = new RegExp("\\b(?:vencimento|vence)\\b[^0-9]{0,30}" + reCompleta.source, "i");
+    var dataDe = function (m) {
+      var a = m[3] ? +m[3] : +m[5]; if (a < 100) a += 2000;
+      return new Date(a, m[2] ? +m[2] - 1 : MES_PDF[m[4].toLowerCase().slice(0, 3)], +m[1]);
+    };
     linhas.forEach(function (l) {
       var m = l.match(reCompleta);
       if (!m) return;
-      var a = m[3] ? +m[3] : +m[5]; if (a < 100) a += 2000;
-      var d = new Date(a, m[2] ? +m[2] - 1 : MES_PDF[m[4].toLowerCase().slice(0, 3)], +m[1]);
+      var d = dataDe(m);
       if (isNaN(d)) return;
-      var venc = /vencimento|vence/.test(normalizar(l));
+      var n = normalizar(l);
+      var venc = reVenc.test(n) && !/validade|vigencia/.test(n);
+      var mv = venc && !OUTRO_VENC.test(n) && n.match(reDataVenc);
+      if (mv) { var dv = dataDe(mv); if (!isNaN(dv)) vencs.push(dv); }
       if (venc && (!ref || !ref.venc)) ref = { d: d, venc: true };
       else if (!ref || (!ref.venc && d > ref.d)) ref = { d: d, venc: false };
     });
@@ -158,17 +184,21 @@
     // período da fatura ("27 OUT a 26 NOV", "27/10 a 26/11") e o total que o banco informa
     var reDM = "(\\d{1,2})\\s*(?:/\\s*(\\d{1,2})|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?)";
     var rePer = new RegExp(reDM + "(?:\\s*/?\\s*20\\d{2})?\\s+(?:a|ate|-)\\s+" + reDM, "i");
-    var de = null, ate = null, totaisCand = [];
+    var de = null, ate = null, totaisCand = [], ates = [], rotuloPer = null;
     linhas.forEach(function (l) {
       var n = normalizar(l);
-      if (!de && /periodo|transacoes de|lancamentos de|compras de|movimentacoes de/.test(n)) {
+      var rotulo = n.match(/periodo|transacoes de|lancamentos de|compras de|movimentacoes de/);
+      // período de vigência do seguro, de pontos, de cashback: não é o período da fatura
+      if (rotulo && !/pontos|cashback|milhas|seguro|vigencia|validade/.test(n)) {
         var p = n.match(rePer);
         if (p) {
           var m1 = p[2] ? +p[2] - 1 : MES_PDF[p[3].slice(0, 3)], m2 = p[5] ? +p[5] - 1 : MES_PDF[p[6].slice(0, 3)];
           if (m1 >= 0 && m1 <= 11 && m2 >= 0 && m2 <= 11) {
             var a2 = refD.getFullYear() - (m2 > refD.getMonth() ? 1 : 0);
-            ate = new Date(a2, m2, +p[4]);
-            de = new Date(a2 - (m1 > m2 ? 1 : 0), m1, +p[1]);
+            var ateL = new Date(a2, m2, +p[4]);
+            // 2ª fatura só pelo mesmo tipo de linha do 1º período ("transações de" com "transações de")
+            if (!OUTRO_VENC.test(n) && (!rotuloPer || rotuloPer === rotulo[0])) { rotuloPer = rotulo[0]; ates.push(ateL); }
+            if (!de) { ate = ateL; de = new Date(a2 - (m1 > m2 ? 1 : 0), m1, +p[1]); }
           }
         }
       }
@@ -177,6 +207,8 @@
       }
     });
     var vencD = ref && ref.venc ? ref.d : null;
+    var juntas = variasFaturas(vencs, ates);
+    if (juntas) throw new Error("Esse PDF tem mais de uma fatura junta " + juntas + ". Assim eu misturo os meses e erro as contas. No app do banco (Cartão → Faturas), baixa cada mês separado e escolhe todos juntos aqui.");
     var refMes = vencD ? vencD.getFullYear() + "-" + (vencD.getMonth() + 1) : null;
 
     var reData = new RegExp("(?:^|\\s)(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{4}|\\d{2}))?|\\s+(?:de\\s+)?(" + RE_MES + ")[a-z]*\\.?(?:\\s+(20\\d{2}))?)(?=\\s)", "gi");
@@ -224,6 +256,9 @@
         if (k === cortes.length || reFim.test(pedaco)) { trecho(pedaco); ini = fimT; }
       }
     });
+    if (!lanc.length && /linha digitavel|codigo de barras|beneficiario|valor do documento|comprovante/.test(tn)) {
+      throw new Error("Esse é o boleto (ou comprovante) da fatura, não a fatura com as compras. No app do banco: Cartão → Faturas → baixar o PDF. É o arquivo que lista compra por compra.");
+    }
     if (!lanc.length) throw new Error("Não achei as compras dentro de " + nome + ". Precisa ser o PDF da fatura do cartão (se for foto ou print, não dá pra ler).");
     var soma = lanc.reduce(function (t, x) { return especial(x.desc, "cartao") === "ignorar" ? t : t + x.valor; }, 0);
     // a fatura tem vários "total a pagar" (parcelamento, simulações): fica o que mais se aproxima das compras lidas
@@ -555,12 +590,16 @@
       var mensal = mediana(Object.keys(x.meses).map(function (k) { return x.meses[k].soma; }));
       // ainda ativa se cobrou nos últimos ~45 dias do período lido
       var ativa = (ultimo - x.ultima) / 864e5 <= 45;
-      return { nome: x.nome, link: x.link, mensal: mensal, anual: mensal * 12, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada, duplicada: x.duplicada || null };
+      // cobrou uma vez só em 2 meses ou mais lidos: plano anual ou compra avulsa, não vira ×12
+      var avulsa = mesesEquiv >= 2 && nM === 1;
+      var anual = avulsa ? x.total : mensal * 12;
+      return { nome: x.nome, link: x.link, mensal: avulsa ? x.total / 12 : mensal, anual: anual, avulsa: avulsa, meses: nM, total: x.total, primeira: x.primeira, ultima: x.ultima, ativa: ativa, detectada: x.detectada, duplicada: x.duplicada || null };
     }).sort(function (a, b) { return b.total - a.total; });
     var ativas = assinaturas.filter(function (a) { return a.ativa; });
     var mensalAssin = ativas.reduce(function (s, a) { return s + a.mensal; }, 0);
-    // a descoberta grátis: a cobrança ativa que mais pesa no ano
-    var descoberta = ativas.slice().sort(function (a, b) { return b.anual - a.anual; })[0] || null;
+    // a descoberta grátis: a cobrança ativa que mais pesa no ano (a que se repete ganha da que veio uma vez só)
+    var descoberta = ativas.filter(function (a) { return !a.avulsa; }).sort(function (a, b) { return b.anual - a.anual; })[0] ||
+      ativas.slice().sort(function (a, b) { return b.anual - a.anual; })[0] || null;
 
     var cat = function (id) { return porCat[id] || { total: 0, n: 0 }; };
     var semanas = Math.max(1, dias / 7);
@@ -708,7 +747,7 @@
     return [{ tipo: "cartao", lancamentos: cartao }, { tipo: "conta", lancamentos: conta }];
   }
 
-  var Nucleo = { normalizar: normalizar, lerCSV: lerCSV, lerValor: lerValor, lerData: lerData, lerArquivo: lerArquivo, lerFaturaPDF: lerFaturaPDF,
+  var Nucleo = { normalizar: normalizar, lerCSV: lerCSV, lerValor: lerValor, lerData: lerData, lerArquivo: lerArquivo, lerFaturaPDF: lerFaturaPDF, variasFaturas: variasFaturas,
     categoria: categoria, nomeLugar: nomeLugar, analisar: analisar, exemplo: exemplo, CATEGORIAS: CATEGORIAS, MESES: MESES };
   if (typeof module !== "undefined" && module.exports) module.exports = Nucleo;
   else raiz.Nucleo = Nucleo;

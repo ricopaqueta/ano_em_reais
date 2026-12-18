@@ -65,13 +65,15 @@ ok(e.assinaturas.lista.some(s => /vinho/i.test(s.nome) && s.detectada), "clube d
   const M = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
   const brl = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   // fatura estilo Nubank: vence dia d do mês m (0-11) do ano a; compras no mês anterior
-  const fat = (banco, d, m, compras, a = 2026) => {
+  const linhasFat = (banco, d, m, compras, a = 2026) => {
     const mc = (m + 11) % 12;
     const tot = compras.reduce((t, c) => t + c[1], 0);
     const l = [banco, "Data de vencimento: " + d + " " + M[m] + " " + a, "Total a pagar " + brl(tot), "TRANSAÇÕES DE 01 " + M[mc] + " A 28 " + M[mc]];
     compras.forEach(c => l.push(c[2] + " " + M[mc] + " " + c[0] + " " + (c[1] < 0 ? "-" : "") + brl(Math.abs(c[1]))));
-    return N.lerFaturaPDF(banco + ".pdf", l);
+    return l;
   };
+  const fat = (banco, d, m, compras, a = 2026) => N.lerFaturaPDF(banco + ".pdf", linhasFat(banco, d, m, compras, a));
+  const erroDe = (l) => { try { N.lerFaturaPDF("x.pdf", l); return ""; } catch (e) { return e.message; } };
   // dois cartões que vencem no mesmo dia: as duas faturas contam, e é 1 mês só
   const nu = fat("Nubank", 10, 10, [["Netflix.Com", 44.9, "05"], ["Ifood *Ifood", 80, "07"], ["Mercado Extra", 500, "12"]]);
   const it = fat("Itau Cartao", 10, 10, [["Posto Shell", 250, "03"], ["Renner", 300, "09"], ["Drogasil", 120, "15"]]);
@@ -120,7 +122,69 @@ ok(e.assinaturas.lista.some(s => /vinho/i.test(s.nome) && s.detectada), "clube d
   csv += "\n02/01/2027,150.00,z,Transferência Recebida - Fulano";
   const jn = N.analisar([N.lerArquivo("e.csv", csv)]);
   ok(Math.abs(jn.total - 1200) < 0.01 && jn.periodo.completo, "entrada em 2027 não corta janeiro, veio " + jn.total);
+
+  // ---------- cobrança única não vira ×12 (18/12) ----------
+  const base = [["Netflix.Com", 44.9, "05"], ["Mercado Extra", 300, "10"]];
+  const av = N.analisar([fat("Nubank", 10, 9, base), fat("Nubank", 10, 10, base), fat("Nubank", 10, 11, base.concat([["Amazonprimebr", 166.8, "14"]]))]);
+  const amz = av.assinaturas.lista.find(x => /amazon/i.test(x.nome));
+  ok(amz && amz.avulsa, "Amazon 1 vez em 3 faturas: marcada como avulsa");
+  ok(amz && Math.abs(amz.anual - 166.8) < 0.01, "Amazon 1 vez em 3 faturas: R$ 166,80/ano, não ×12, veio " + (amz && amz.anual));
+  ok(av.assinaturas.descoberta && /netflix/i.test(av.assinaturas.descoberta.nome), "Amazon 1 vez não vira a descoberta, veio " + (av.assinaturas.descoberta && av.assinaturas.descoberta.nome));
+  ok(Math.abs(av.assinaturas.anual - (44.9 * 12 + 166.8)) < 0.01, "total anual das assinaturas sem ×12 da cobrança única, veio " + av.assinaturas.anual);
+  const nf = av.assinaturas.lista.find(x => /netflix/i.test(x.nome));
+  ok(nf && !nf.avulsa && Math.abs(nf.anual - 44.9 * 12) < 0.01, "Netflix todo mês continua ×12");
+  // só a cobrança única: ainda aparece, mas pelo valor que foi cobrado
+  const so = N.analisar([fat("Nubank", 10, 9, [["Mercado Extra", 300, "10"]]), fat("Nubank", 10, 10, [["Mercado Extra", 300, "10"], ["Amazonprimebr", 166.8, "14"]])]);
+  ok(so.assinaturas.descoberta && so.assinaturas.descoberta.avulsa && Math.abs(so.assinaturas.anual - 166.8) < 0.01, "só cobrança única: R$ 166,80 no ano, veio " + so.assinaturas.anual);
+  // uma fatura só: não dá pra saber, segue como hoje (mensal × 12)
+  const um = N.analisar([fat("Nubank", 10, 11, base.concat([["Amazonprimebr", 166.8, "14"]]))]);
+  const amz1 = um.assinaturas.lista.find(x => /amazon/i.test(x.nome));
+  ok(amz1 && !amz1.avulsa && Math.abs(amz1.anual - 166.8 * 12) < 0.01, "1 fatura só: sem marcar avulsa");
+
+  // ---------- várias faturas num PDF só e boleto: barra e explica (18/12) ----------
+  const out = linhasFat("Nubank", 10, 10, [["Netflix.Com", 44.9, "05"], ["Ifood *Ifood", 80, "07"]]);
+  const nov = linhasFat("Nubank", 10, 11, [["Netflix.Com", 44.9, "05"], ["Mercado Extra", 500, "12"]]);
+  const junta = erroDe(out.concat(["<<PAGINA>>"], nov));
+  ok(/mais de uma fatura/.test(junta) && /10\/nov e 10\/dez/.test(junta), "2 faturas juntas no PDF: barra, veio '" + junta + "'");
+  const semVenc = l => l.filter(x => !/vencimento/i.test(x));
+  const junta2 = erroDe(semVenc(out).concat(["<<PAGINA>>"], semVenc(nov)));
+  ok(/mais de uma fatura/.test(junta2) && /dois períodos diferentes/.test(junta2), "2 faturas juntas sem vencimento: barra pelos períodos, veio '" + junta2 + "'");
+  const boleto = erroDe(["Nu Pagamentos S.A.", "Beneficiário: Nu Pagamentos S.A.", "Vencimento 10/12/2026", "Valor do documento R$ 544,90", "Linha digitável 26090.00000 00000.000000 00000.000000 1 00000000054490"]);
+  ok(/é o boleto/.test(boleto), "boleto: explica, veio '" + boleto + "'");
+  // fatura de um mês só que cita outro vencimento (anterior, parcelamento, próxima) continua passando
+  const umMes = linhasFat("Itau Cartao", 10, 10, [["Posto Shell", 250, "03"], ["Renner", 300, "09"]])
+    .concat(["Vencimento da fatura anterior 10/10/2026", "Parcelamento da fatura: 1ª parcela vence em 10/12/2026", "Próximo vencimento: 10 DEZ 2026", "Pagamento mínimo até o vencimento 10/11/2026 R$ 82,50"]);
+  ok(erroDe(umMes) === "", "fatura de 1 mês que cita outros vencimentos passa, veio '" + erroDe(umMes) + "'");
+  ok(erroDe(out.concat(["<<PAGINA>>", "Data de vencimento: 10 NOV 2026", "Pague até o vencimento"])) === "", "mesmo vencimento repetido na outra página passa");
+  // linhas comuns de fatura de 1 mês que citam outras datas não barram (revisão 18/12)
+  const umMes2 = linhasFat("Banco", 10, 10, [["Posto Shell", 250, "03"], ["Renner", 300, "09"]]);
+  [["Seguro Cartão Protegido - período de vigência 01/01/2026 a 31/12/2026", "seguro com vigência"],
+   ["Pontos acumulados no período de 01/09 a 30/09", "pontos do período"],
+   ["Compra PROVENCE CAFE em 02/10/2026", "loja com 'vence' no nome"],
+   ["Validade: seu cartão vence em 05/10/2029", "validade do cartão"],
+   ["Emissão 12/10/2026 Vencimento 10/11/2026", "emissão e vencimento na mesma linha"]].forEach(([linha, nome]) => {
+    const e = erroDe(umMes2.concat([linha]));
+    ok(e === "", "fatura de 1 mês com " + nome + " passa, veio '" + e + "'");
+  });
+  ok(N.variasFaturas([new Date(2026, 10, 10), new Date(2026, 10, 15)], []) === null, "vencimentos a 5 dias: não barra");
+  ok(N.variasFaturas([], [new Date(2026, 9, 28), new Date(2026, 10, 28)]) === "(vi dois períodos diferentes)", "períodos a 1 mês: barra");
 }
 
-console.log(falhas ? falhas + " falha(s)" : "tudo ok");
-process.exit(falhas ? 1 : 0);
+// PDFs de verdade (os de teste/pdf e os passados na linha de comando): fatura de um mês só não pode ser barrada
+(async () => {
+  const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
+  const pdfs = fs.readdirSync(path.join(__dirname, "pdf")).filter(f => /\.pdf$/i.test(f)).map(f => path.join(__dirname, "pdf", f)).concat(process.argv.slice(2));
+  const log = console.log;
+  console.log = (...x) => { if (!/^Warning:/.test(String(x[0]))) log(...x); }; // avisos do pdf.js no node
+  try {
+    const { linhasDoPDF } = await import(pathToFileURL(path.join(__dirname, "..", "js", "pdf.mjs")).href);
+    for (const arq of pdfs) {
+      let msg = "";
+      try { const f = N.lerFaturaPDF(path.basename(arq), await linhasDoPDF(new Uint8Array(fs.readFileSync(arq)))); if (!f.lancamentos.length) msg = "sem compras"; } catch (e) { msg = e.message; }
+      ok(msg === "", path.basename(arq) + " (1 mês) passa, veio '" + msg + "'");
+    }
+  } catch (e) { ok(false, "leitor de PDF no node: " + e.message); }
+  console.log = log;
+  console.log(falhas ? falhas + " falha(s)" : "tudo ok");
+  process.exit(falhas ? 1 : 0);
+})();

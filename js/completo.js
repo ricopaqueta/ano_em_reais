@@ -1,8 +1,8 @@
 /* O plano pago: uma lista de passos e cada passo na sua tela (assinaturas, parcelas, meta, raio-x) + a planilha. Tudo montado no aparelho. */
 (function () {
   "use strict";
-  var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var brl0 = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
+  var brl = function (v) { return "R$\u00a0" + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var brl0 = function (v) { return "R$\u00a0" + Math.round(v).toLocaleString("pt-BR"); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var mesCurto = function (d) { return Nucleo.MESES[d.getMonth()].slice(0, 3); };
 
@@ -50,10 +50,12 @@
       });
       h += "</div>";
       h += '<div class="bloco bloco-planilha"><b>📊 A planilha</b><p class="nota">Os ' + r.n + " gastos já separados por categoria. Abre no Excel e no Google Planilhas.</p>" +
-        (opcoes.exemplo ? '<p class="nota">No exemplo a planilha não baixa: ela vem com os seus gastos, quando você libera a sua investigação completa.</p><button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
+        (opcoes.exemplo ? '<p class="nota">Essa é a planilha do ano inventado. A sua vem com os seus gastos.</p><button class="btn-fantasma" id="baixar-planilha">Baixar a planilha do exemplo</button>' +
+            (opcoes.embutido ? '<p class="nota" id="nota-planilha">Dentro do Instagram a planilha às vezes não baixa. Se travar: 3 pontinhos lá em cima → <b>Abrir no navegador</b>.</p>' : "") +
+            '<button class="btn btn-grande" data-ir="arquivo">Fazer o meu</button>'
           : '<button class="btn-fantasma" id="baixar-planilha">Baixar a planilha</button>' +
-            (opcoes.embutido ? '<p class="nota" id="nota-planilha" hidden>Dentro do Instagram a planilha pode não baixar. Toca nos 3 pontinhos lá em cima → <b>Abrir no navegador</b>, e lá usa <b>Já comprei</b> com o código do guia.</p>' : "")) + "</div>";
-      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">A investigação completa fica salva neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia que a Hotmart te mandou por e-mail.</p>' +
+            (opcoes.embutido ? '<p class="nota" id="nota-planilha">Dentro do Instagram a planilha às vezes não baixa. Se travar: 3 pontinhos lá em cima → <b>Abrir no navegador</b> → <b>Já comprei</b>, com o código do guia.</p>' : "")) + "</div>";
+      if (!opcoes.exemplo && opcoes.aoApagar) h += '<div class="bloco bloco-acesso"><b>🔑 Seu acesso não vence</b><p class="nota">A investigação completa fica salva neste navegador: é só abrir o site por ele. Abriu pelo Instagram e quer ver no Safari ou no Chrome? Lá, toca em <b>Já comprei</b>. Trocou de celular ou limpou o navegador? Toca em <b>Já comprei</b> na primeira tela e usa o código do guia (tá na área de membros da Hotmart; o acesso chega no e-mail da compra).</p>' +
         '<button class="btn-link" id="apagar-dados">Apagar minha fatura deste aparelho</button></div>';
       return h;
     }
@@ -74,8 +76,9 @@
         ativas.forEach(function (a, i) {
           var m = marcas[a.nome] || "";
           h += '<div class="item-corte' + (m ? " " + m : "") + '" data-i="' + i + '">';
-          h += '<div class="item-topo"><b>' + esc(a.nome) + "</b><span>" + brl(a.mensal) + "/mês</span></div>";
-          h += '<p class="item-sub">' + brl0(a.anual) + " por ano · cobrando desde " + mesCurto(a.primeira) + (a.detectada ? " · mesmo valor todo mês" : "") + "</p>";
+          h += '<div class="item-topo"><b>' + esc(a.nome) + "</b><span>" + (a.avulsa ? brl(a.total) + " · 1 vez" : brl(a.mensal) + "/mês") + "</span></div>";
+          h += '<p class="item-sub">' + (a.avulsa ? "Cobrou 1 vez no período, em " + mesCurto(a.primeira) + ": pode ser plano anual ou compra avulsa"
+            : brl0(a.anual) + " por ano · cobrando desde " + mesCurto(a.primeira) + (a.detectada ? " · mesmo valor todo mês" : "")) + "</p>";
           if (a.duplicada) h += '<p class="item-sub aviso-dup">⚠️ Veio 2x em ' + esc(a.duplicada.mes) + " com o mesmo valor: confere no app do banco se não foi cobrança duplicada.</p>";
           h += '<p class="item-q">Você ainda usa?</p>';
           h += '<div class="escolha"><button data-marca="uso"' + (m === "uso" ? ' class="sim"' : "") + '>Vou manter</button><button data-marca="revisar"' + (m === "revisar" ? ' class="sim"' : "") + ">Quero cancelar</button></div>";
@@ -187,19 +190,20 @@
       linhas.push([dt(g.data), Nucleo.MESES[g.data.getMonth()], cel(g.lugar), cel(g.desc), cel(Nucleo.CATEGORIAS[g.categoria].nome), num(g.valor), g.origem === "cartao" ? "Cartão" : "Conta"].join(";"));
     });
     linhas.push("");
-    linhas.push(["Cobrança que se repete", "Por mês", "Por ano", "Sua decisão"].join(";"));
+    linhas.push(["Cobrança", "Por mês", "Por ano", "Sua decisão"].join(";"));
+    // a que veio uma vez só: sem "por mês" (seria um valor que nunca foi cobrado), o total vai no ano
     r.assinaturas.lista.filter(function (a) { return a.ativa; }).forEach(function (a) {
-      linhas.push([cel(a.nome), num(a.mensal), num(a.anual), marcas[a.nome] === "revisar" ? "Cancelar" : marcas[a.nome] === "uso" ? "Manter" : ""].join(";"));
+      linhas.push([cel(a.nome), a.avulsa ? "1 vez" : num(a.mensal), num(a.anual), marcas[a.nome] === "revisar" ? "Cancelar" : marcas[a.nome] === "uso" ? "Manter" : ""].join(";"));
     });
     var blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    var nome = "meu-ano-em-reais-" + r.ano + ".csv";
+    var nome = "cade-minha-fatura-" + r.ano + ".csv";
     try {
       var arq = new File([blob], nome, { type: "text/csv" });
       if (navigator.canShare && navigator.canShare({ files: [arq] }) && window.matchMedia && matchMedia("(pointer: coarse)").matches) { navigator.share({ files: [arq] }).catch(function () {}); return true; }
     } catch (e) {}
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "meu-ano-em-reais-" + r.ano + ".csv";
+    a.download = nome;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     return false;
