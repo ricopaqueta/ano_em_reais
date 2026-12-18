@@ -117,7 +117,7 @@
   document.querySelectorAll("[data-exemplo]").forEach(function (b) {
     b.addEventListener("click", function () {
       estado.exemplo = true; estado.ajustes = {}; estado.naoLidos = [];
-      estado.lidos = Nucleo.exemplo();
+      estado.lidos = Nucleo.exemplo().filter(function (x) { return x.tipo === "cartao"; }); // o exemplo é a retrospectiva do cartão, igual à prévia da capa
       marcar("abriu_exemplo");
       comecar(analisar(estado.lidos));
     });
@@ -466,7 +466,7 @@
     S.push({ cor: r.perfil.cor, escuro: true, medio: r.perfil.titulo.length > 16, kicker: r.periodo.completo ? "SEU PERFIL DE " + r.ano : "SEU PERFIL DE GASTOS", grande: r.perfil.titulo, texto: r.perfil.frase,
       perfil: !estado.exemplo,
       extra: estado.exemplo
-        ? '<p class="inclui">Gostou? Esse era um ano inventado, com tudo aberto. Na sua fatura, as 3 maiores categorias, quanto pinga por ano e a assinatura que mais pesa são grátis. O resto abre no completo: ' + esc(C.PRECO || "R$ 19,90") + ', uma vez só.</p><button class="btn btn-grande acao" data-ir="arquivo">Fazer a minha, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
+        ? '<p class="inclui">Gostou? Esse era um ano inventado, com tudo aberto. Na sua fatura, as 3 maiores categorias, quanto pinga por ano e a assinatura que mais pesa são grátis. O resto abre na retrospectiva completa: ' + esc(C.PRECO || "R$ 19,90") + ', uma vez só.</p><button class="btn btn-grande acao" data-ir="arquivo">Fazer a minha, grátis</button><button class="btn-fantasma acao" id="ver-painel">Ver compra por compra do exemplo</button>'
         : '<button class="btn btn-grande acao" id="ver-card">Ver a minha capa</button><button class="btn-fantasma acao" id="ver-painel">' + (liberado() ? "Abrir minha retrospectiva completa" : aberto ? "Ver compra por compra" : "Ver meus gastos") + "</button>" });
 
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
