@@ -472,6 +472,11 @@
     if (r.semCartao) S.splice(1, 0, { cor: "#f6f2ff", kicker: "UM AVISO", grande: "Falta a fatura",
       texto: "Você mandou só o extrato da conta. O que foi no cartão aparece como \"pagamento de fatura\", sem detalhe. Manda também os PDFs das faturas do cartão que aí eu vejo tudo." });
 
+    // o exemplo é a amostra: curto, pra chegar logo no "agora faz o seu"
+    if (estado.exemplo) {
+      var manter = /INVESTIGADO|RAIO-X|CHUTA|PINGANDO|DELIVERY/;
+      S = S.filter(function (x, j) { return j === S.length - 1 || x.oferta || manter.test(x.kicker || ""); });
+    }
     estado.slides = S;
     $("#barras").innerHTML = S.map(function () { return "<span></span>"; }).join("");
   }
@@ -634,7 +639,7 @@
     el.style.setProperty("--c", s.oferta ? "#ffd23f" : corDaMarca(s.cor));
     el.scrollTop = 0; // o slide da oferta rola com a explicação aberta: o próximo começa do topo
     var icone = ""; ICONES.some(function (ic) { if (ic[0].test(s.kicker)) { icone = ic[1]; return true; } });
-    el.innerHTML = '<p class="topo-slide"><b>?</b>CADÊ?' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO · ano inventado</span>' : "") + "</p>" + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
+    el.innerHTML = '<p class="topo-slide"><b>?</b>CADÊ?' + (estado.exemplo ? '<span class="tag-exemplo">EXEMPLO</span>' : "") + "</p>" + '<button class="fechar-hist" id="fechar-hist" aria-label="Fechar">✕</button>' + (estado.exemplo ? '<button class="fazer-meu" id="fazer-meu">Fazer o meu →</button>' : "") + (partilhavel(s) ? '<button class="partilhar" id="partilhar-slide">Postar ↗</button>' : "") + (icone ? '<span class="emoji-fundo" aria-hidden="true">' + icone + "</span>" : "") + '<p class="kicker">' + esc(s.kicker) + '</p><h2 class="grande">' + esc(s.grande) + "</h2>" +
       (s.texto ? '<p class="texto">' + esc(s.texto) + "</p>" : "") + (s.zoeira ? '<p class="zoeira">' + esc(s.zoeira) + "</p>" : "") + (s.extra ? '<div class="extra">' + s.extra + "</div>" : "");
     // o que a pessoa chutou aparece em cima do número de verdade
     if (s.descoberta && estado.chute) el.querySelector(".kicker").insertAdjacentHTML("afterend", '<p class="chute-res">' + (estado.chute.certa ? "🎯 Na mosca. Você chutou " : "Você chutou ") + esc(estado.chute.texto.charAt(0).toLowerCase() + estado.chute.texto.slice(1)) + (estado.chute.certa ? "." : ". Olha o número de verdade:") + "</p>");
@@ -646,6 +651,9 @@
       });
     });
     ligarOferta(el);
+    $("#fechar-hist").addEventListener("click", function (e) { e.stopPropagation(); fecharHistoria(); });
+    var fm = $("#fazer-meu");
+    if (fm) fm.addEventListener("click", function (e) { e.stopPropagation(); marcar("fazer_o_meu"); ir("arquivo"); });
     if (!s.oferta) estado.voltarPara = null;
     var ultimo = estado.i === S.length - 1;
     $("#hist-conta").textContent = (estado.i + 1) + " de " + S.length;
@@ -688,6 +696,11 @@
         mostrar(k);
       });
     });
+  }
+  // ✕ do topo: o exemplo volta pra capa; a fatura de verdade vai pros gastos (nada se perde)
+  function fecharHistoria() {
+    if (estado.exemplo) { marcar("fechou_exemplo"); ir("inicio"); scrollTo(0, 0); return; }
+    marcar("fechou_historia"); abrirPainel();
   }
   function avancar() {
     if (estado.irOferta && estado.slides[estado.i] && estado.slides[estado.i].descoberta) {

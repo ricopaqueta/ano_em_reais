@@ -640,3 +640,8 @@ body.papel .rodape a { color: #4f473b; }
 @media (min-width: 700px) { .g-trilho { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; } .g-arrasta { display: none; } }
 
 .vale-sempre { margin: -4px 0 12px; font: 800 14px/1.35 var(--display); color: #ffd23f; text-align: center; }
+
+/* sair da história a qualquer momento (como no Stories) e, no exemplo, ir pro seu */
+.slide .fechar-hist { position: absolute; top: 22px; right: 14px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #fff; font: 700 16px/1 var(--display); cursor: pointer; }
+.slide .partilhar { right: 58px; }
+.slide .fazer-meu { position: absolute; top: 25px; right: 56px; z-index: 5; padding: 6px 10px; border-radius: 999px; border: 2px solid #16130f; background: #ffd23f; color: #16130f; font: 900 12px var(--display); cursor: pointer; white-space: nowrap; }
