@@ -1220,6 +1220,7 @@
     try {
       var q = new URLSearchParams(location.search), e = q.get("e");
       if (/liberar=/.test(location.search + location.hash) || e === "capa" || telaAtual !== "inicio") return;
+      if (e === "arquivo") { marcar("abriu_arquivo_direto", null, true); ir("arquivo"); return; }
       var deAnuncio = q.get("utm_medium") === "paid" || !!q.get("utm_campaign");
       if (e !== "chute" && (!deAnuncio || liberado() || !$("#volta").hidden)) return;
       abrirChute(true);

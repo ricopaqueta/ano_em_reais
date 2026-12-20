@@ -1,0 +1,45 @@
+/* páginas de entrada (planilha, mensal, aluguel): o mesmo papel da capa, numa folha só */
+@font-face { font-family: "Inter Tight"; src: url("fontes/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("fontes/instrument-serif-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+:root { --papel: #f3ecdd; --preto: #16130f; --suave: #4f473b; --amarelo: #ffd23f; --vermelho: #e2231a; --display: "Inter Tight", -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papel); color: var(--preto); font: 16px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 24px 20px 56px; }
+.marca { display: inline-flex; align-items: center; gap: 8px; font: 900 24px var(--display); letter-spacing: -0.04em; color: var(--preto); text-decoration: none; }
+.marca b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--amarelo); border: 2.5px solid var(--preto); font-size: 19px; }
+.topo { padding-bottom: 12px; border-bottom: 4px solid var(--preto); margin-bottom: 22px; }
+.kicker { display: inline-block; background: var(--vermelho); color: #fff; font: 800 12px var(--display); letter-spacing: 0.15em; padding: 5px 9px; border-radius: 2px; margin: 0 0 12px; }
+h1 { font: 900 clamp(32px, 9.4vw, 46px)/0.98 var(--display); letter-spacing: -0.05em; margin: 0 0 14px; }
+h1 em, h2 em { font: italic 400 1.08em "Instrument Serif", Georgia, serif; letter-spacing: -0.01em; padding: 0 0.08em; background: linear-gradient(180deg, transparent 55%, var(--amarelo) 55%, var(--amarelo) 92%, transparent 92%); }
+h2 { font: 900 22px/1.1 var(--display); letter-spacing: -0.03em; margin: 34px 0 10px; }
+p { color: var(--suave); margin: 0 0 14px; }
+b, strong { color: var(--preto); }
+.sub { font-size: 17px; }
+.btn { display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer; background: var(--amarelo); color: var(--preto); border: 2.5px solid var(--preto); border-radius: 14px; box-shadow: 4px 4px 0 var(--preto); font: 900 18px var(--display); padding: 18px 20px; margin: 18px 0 0; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--preto); }
+.btn[disabled] { background: #fffaf0; box-shadow: none; cursor: default; }
+.sob { text-align: center; font-size: 13.5px; margin: 12px 0 0; }
+.folha { background: #fffaf0; border: 2.5px solid var(--preto); border-radius: 10px; box-shadow: 5px 5px 0 var(--preto); overflow: hidden; margin: 6px 0 4px; }
+.folha table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.folha th { text-align: left; background: var(--preto); color: var(--papel); font: 800 11.5px var(--display); letter-spacing: 0.08em; padding: 8px 10px; }
+.folha td { padding: 8px 10px; border-top: 1px solid #d8cbb2; color: var(--suave); white-space: nowrap; }
+.folha td:nth-child(2) { color: var(--preto); font-weight: 700; }
+.folha td:last-child, .folha th:last-child { text-align: right; }
+.folha .resto td { text-align: center; font-size: 12.5px; white-space: normal; }
+.lista { list-style: none; padding: 0; margin: 0; background: #fffaf0; border: 2px solid var(--preto); border-radius: 8px; }
+.lista li { padding: 13px 14px; color: var(--suave); font-size: 15px; }
+.lista li + li { border-top: 1px solid #cbbda2; }
+.lista b { display: block; font: 800 15.5px var(--display); }
+.passos { counter-reset: p; list-style: none; padding: 0; margin: 0; }
+.passos li { counter-increment: p; position: relative; padding: 0 0 12px 40px; color: var(--suave); }
+.passos li::before { content: counter(p); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; display: grid; place-items: center; background: var(--preto); color: var(--amarelo); border-radius: 50%; font: 900 14px var(--display); }
+.resposta { background: #fff3c4; border: 2px solid var(--preto); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.resposta p { color: var(--preto); margin: 0 0 8px; }
+.resposta a { color: var(--vermelho); font-weight: 800; }
+.preco { font: 900 20px var(--display); letter-spacing: -0.02em; color: var(--preto); margin: 16px 0 0; }
+.preco small { font: 600 14px -apple-system, system-ui, sans-serif; color: var(--suave); letter-spacing: 0; }
+.rodape { margin-top: 36px; font-size: 13px; text-align: center; }
+.rodape a { color: var(--vermelho); font-weight: 700; }
+/* a página do aluguel é outra marca: sem amarelo e vermelho, mais sóbria */
+body.aluguel { --amarelo: #c9f2d3; --vermelho: #1f6f43; --papel: #f6f7f4; }
+body.aluguel .marca b { font-size: 15px; }

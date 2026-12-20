@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Planilha de gastos do cartão que já vem preenchida · CADÊ?</title>
+<meta name="description" content="Solta o PDF da fatura do cartão e sai a planilha de gastos pronta: cada compra com data, lugar e categoria. Sem digitar nada. A fatura não sai do seu aparelho.">
+<meta name="theme-color" content="#f3ecdd">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
+<link rel="preload" href="../fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../paginas.css?v=202612210400">
+</head>
+<body>
+<main>
+  <div class="topo"><a class="marca" href="../"><b>?</b>CADÊ?</a></div>
+  <p class="kicker">PLANILHA DE GASTOS DO CARTÃO</p>
+  <h1>A planilha que já vem <em>preenchida.</em></h1>
+  <p class="sub">Você solta o PDF da fatura do cartão e sai a planilha pronta: cada compra com data, lugar e categoria. Sem digitar nada.</p>
+  <div class="folha">
+    <table>
+      <tr><th>Data</th><th>Lugar</th><th>Categoria</th><th>Valor</th></tr>
+      <tr><td>03/11</td><td>iFood</td><td>Delivery</td><td>48,90</td></tr>
+      <tr><td>05/11</td><td>Uber</td><td>Transporte</td><td>23,40</td></tr>
+      <tr><td>07/11</td><td>Netflix</td><td>Assinaturas</td><td>44,90</td></tr>
+      <tr><td>09/11</td><td>Carrefour</td><td>Supermercado</td><td>312,75</td></tr>
+      <tr class="resto"><td colspan="4">… e todas as outras compras da fatura · exemplo com dados inventados</td></tr>
+    </table>
+  </div>
+  <a class="btn" href="../?r=planilha&amp;e=arquivo" data-marcar="planilha_comecar">Soltar a minha fatura →</a>
+  <p class="sob">Ver pra onde foi o dinheiro é grátis. A planilha vem na retrospectiva completa: <b data-preco>R$ 19,90</b>, uma vez só.<span data-prazo></span></p>
+
+  <h2>Como funciona</h2>
+  <ol class="passos">
+    <li><b>Pega o PDF da fatura.</b> O banco manda todo mês no e-mail, e também tem no app, em Cartão → Faturas.</li>
+    <li><b>Solta aqui.</b> Em segundos aparece pra onde foi o dinheiro: as categorias que mais pesaram e as assinaturas que passaram no cartão. Essa parte é grátis.</li>
+    <li><b>Baixa a planilha.</b> Na retrospectiva completa, todas as compras saem separadas por categoria, com as assinaturas numa lista à parte.</li>
+  </ol>
+
+  <h2>O que vem na planilha</h2>
+  <ul class="lista">
+    <li><b>Todas as compras da fatura</b>Data, mês, lugar, descrição original do banco, categoria e valor.</li>
+    <li><b>As assinaturas numa lista só</b>Quanto cada uma cobra por mês e por ano, com a sua decisão: manter ou cancelar.</li>
+    <li><b>Abre no Excel e no Google Planilhas</b>É um arquivo CSV: dá pra filtrar, somar e montar o seu orçamento em cima.</li>
+    <li><b>Mais de uma fatura?</b>Solta todas de uma vez e a planilha sai com os meses juntos.</li>
+  </ul>
+
+  <h2>E a minha fatura, vai pra onde?</h2>
+  <ul class="lista">
+    <li><b>Pra lugar nenhum</b>A conta é feita no seu navegador. O arquivo não é enviado pra nenhum servidor.</li>
+    <li><b>Sem cadastro e sem senha do banco</b>Você só escolhe o PDF que o banco já te manda.</li>
+    <li><b>Dá pra conferir</b>Abre a página, liga o modo avião e só depois escolhe a fatura: funciona igual.</li>
+  </ul>
+  <a class="btn" href="../?r=planilha&amp;e=arquivo" data-marcar="planilha_comecar">Soltar a minha fatura →</a>
+  <p class="rodape"><a href="../?r=planilha&amp;e=capa">Ver um exemplo inteiro antes</a> · <a href="../privacidade.html">Privacidade e reembolso</a></p>
+</main>
+<script src="../js/config.js?v=202612210400"></script>
+<script src="../js/paginas.js?v=202612210400"></script>
+</body>
+</html>
