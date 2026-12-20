@@ -7,6 +7,10 @@ window.CONFIG = {
   // link do checkout da plataforma de pagamento (Kiwify, Hotmart...). Vazio = botão "em breve".
   CHECKOUT_URL: "https://pay.hotmart.com/V108989057X",
   PRECO: "R$ 19,90",
+  // preço de lançamento: até PRECO_ATE (ano-mês-dia) vale o PRECO; depois o site passa a mostrar o PRECO_DEPOIS sozinho.
+  // Trocar também o preço na Hotmart no dia seguinte ao PRECO_ATE. Vazio = sem prazo.
+  PRECO_ATE: "2026-12-31",
+  PRECO_DEPOIS: "R$ 29,90",
   // e-mail de suporte do projeto (aparece na página de privacidade). Vazio = só o direct do Instagram.
   CONTATO_EMAIL: "",
   // o @ do Instagram (sem o @). Trocou o @ no Instagram? Troca aqui e no rodapé tudo acompanha.

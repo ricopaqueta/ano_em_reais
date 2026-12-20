@@ -698,3 +698,11 @@ body.papel .previa::after { display: none; }
 .cf-v { text-align: right; white-space: nowrap; }
 .cf-v b { font-size: 18px; }
 .cf.cf-ok .cf-v small { color: var(--lima); }
+
+/* preço com prazo e a marca no topo do chute */
+.prazo-preco { margin: 10px 0 0; font: 800 14px var(--display); color: var(--lima); text-align: center; }
+.prazo-linha { display: block; font-weight: 800; }
+.prazo-linha:not([hidden])::before { content: "⏳ "; }
+.marca-chute { margin-bottom: 22px; font-size: 22px; }
+.marca-chute .voltar { padding: 0 6px 0 0; font-size: 24px; order: -1; align-self: center; }
+.btn-chute { margin-top: 12px; }

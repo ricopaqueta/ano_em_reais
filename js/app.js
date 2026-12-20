@@ -10,6 +10,17 @@
   var EH_PERFIL = SITE.charAt(0) === "@";
   var IG = "@" + (C.INSTAGRAM || "cade.fatura");
   document.querySelectorAll("[data-ig]").forEach(function (a) { if (a.tagName === "A") a.href = "https://instagram.com/" + IG.slice(1); if (!a.children.length) a.textContent = IG; });
+  // preço com prazo de verdade: até o dia marcado vale o PRECO e o site avisa a data; depois ele passa a mostrar o novo, sozinho
+  var PRAZO = "", PRAZO_CURTO = "";
+  try {
+    if (C.PRECO_ATE && C.PRECO_DEPOIS) {
+      var fimPreco = new Date(C.PRECO_ATE + "T23:59:59");
+      if (new Date() > fimPreco) C.PRECO = C.PRECO_DEPOIS;
+      else PRAZO = (C.PRECO || "R$ 19,90").replace(" ", "\u00a0") + " só até " + fimPreco.getDate() + "/" + (fimPreco.getMonth() + 1) + ". Em janeiro vai pra " + C.PRECO_DEPOIS.replace(" ", "\u00a0") + ".";
+      if (PRAZO) PRAZO_CURTO = (C.PRECO || "R$ 19,90").replace(" ", "\u00a0") + " até " + fimPreco.getDate() + "/" + (fimPreco.getMonth() + 1) + " · depois " + C.PRECO_DEPOIS.replace(" ", "\u00a0");
+    }
+  } catch (e) {}
+  document.querySelectorAll("[data-prazo]").forEach(function (el) { el.textContent = PRAZO; el.hidden = !PRAZO; });
   document.querySelectorAll("[data-preco]").forEach(function (el) { el.textContent = (C.PRECO || "R$ 19,90").replace(" ", "\u00a0"); });
   // e-mail de contato só aparece se estiver preenchido no config (vazio = só o direct)
   var CONTATO = C.CONTATO_EMAIL ? ' ou no e-mail <a href="mailto:' + esc(C.CONTATO_EMAIL) + '">' + esc(C.CONTATO_EMAIL) + "</a>" : "";
@@ -275,24 +286,33 @@
   function faixaDe(q, v) { return v <= q.cortes[0] ? 0 : v <= q.cortes[1] ? 1 : v <= q.cortes[2] ? 2 : 3; }
   var passoChute = 0, palpite = {};
   function chuteNaCapa() { var b = $("#ir-chute"); if (b && palpiteSalvo()) b.textContent = "Seu chute tá guardado · conferir com a fatura →"; }
-  function abrirChute() {
+  var chuteDireto = false; // chegou do anúncio e caiu direto na primeira pergunta
+  function abrirChute(direto) {
     var salvo = palpiteSalvo();
     palpite = salvo || {}; passoChute = salvo ? PERGUNTAS.length : 0;
-    marcar(salvo ? "voltou_pro_chute" : "abriu_chute", null, true);
+    chuteDireto = direto === true;
+    marcar(salvo ? "voltou_pro_chute" : chuteDireto ? "chute_direto" : "abriu_chute", null, true);
     ir("chute"); desenharChute();
+  }
+  // o que o chute dá no ano: soma das faixas tocadas, vezes 12
+  function chuteNoAno(p) {
+    var lo = 0, hi = 0, aberto = false;
+    PERGUNTAS.forEach(function (q) { var k = p[q.id], c = q.cortes; lo += k ? c[k - 1] : 0; if (k === 3) aberto = true; else hi += c[k]; });
+    return aberto ? "mais de " + brl0(lo * 12) : lo === 0 ? "até " + brl0(hi * 12) : brl0(lo * 12) + " a " + brl0(hi * 12);
   }
   function desenharChute() {
     var el = $("#chute-corpo"), n = PERGUNTAS.length;
     if (passoChute < n) {
       var q = PERGUNTAS[passoChute];
-      el.innerHTML = '<p class="kicker">CHUTA · ' + (passoChute + 1) + " DE " + n + "</p><h2>" + q.titulo + '</h2><p class="sub-arquivo">' + esc(q.sub) + '</p><div class="palpites">' +
+      var primeira = passoChute === 0;
+      el.innerHTML = '<p class="kicker">' + (primeira ? "RETROSPECTIVA DO CARTÃO" : "CHUTA") + " · " + (passoChute + 1) + " DE " + n + "</p><h2>" + (primeira ? "Chuta: quanto vai por mês em <em>delivery?</em>" : q.titulo) + '</h2><p class="sub-arquivo">' + esc(q.sub) + (primeira ? " Depois a sua fatura diz se você acertou." : "") + '</p><div class="palpites">' +
         [0, 1, 2, 3].map(function (k) { var t = faixa(q, k); return '<button type="button" data-palpite="' + k + '">' + t.charAt(0).toUpperCase() + t.slice(1) + "</button>"; }).join("") +
-        '</div><p class="chute-nota">Sem pensar muito: vale o primeiro número que vier na cabeça.</p>';
+        '</div><p class="chute-nota">' + (primeira ? "3 toques · grátis · sem cadastro" : "Sem pensar muito: vale o primeiro número que vier na cabeça.") + "</p>";
     } else {
-      el.innerHTML = '<p class="kicker">SEU CHUTE</p><h2>Agora vê se você <em>acertou.</em></h2><ul class="palpite-lista">' +
+      el.innerHTML = '<p class="kicker">SEU CHUTE</p><h2>Pelo seu chute, vão <em>' + chuteNoAno(palpite) + '</em> por ano nisso.</h2><ul class="palpite-lista">' +
         PERGUNTAS.map(function (q) { return "<li><span>" + q.emoji + " " + esc(q.nome) + "</span><b>" + faixa(q, palpite[q.id]) + "/mês</b></li>"; }).join("") + "</ul>" +
         '<button class="btn btn-grande" data-ir="arquivo">Conferir com a minha fatura →</button>' +
-        '<p class="sob-botao">Solta o PDF da fatura do cartão e eu comparo o seu chute com o que passou de verdade.<br>Grátis · sem cadastro · a fatura não sai do seu celular</p>' +
+        '<p class="sob-botao">Chute é chute. A fatura do cartão diz o número de verdade em segundos: eu comparo um por um.<br>Ela chega todo mês no seu e-mail: busca <b>fatura</b> e baixa o PDF.<br>Grátis · sem cadastro · a fatura não sai do seu celular</p>' +
         '<div class="depois"><button class="btn-link" type="button" data-guardar>Tá sem a fatura agora? Guarda o link pra depois</button>' +
         '<button class="btn-link" type="button" id="chute-refazer">Chutar de novo</button></div>';
     }
@@ -318,7 +338,6 @@
     var qc = new URLSearchParams(location.search), pLink = (qc.get("p") || "").match(/^[0-3]{3}$/);
     if (pLink && !palpiteSalvo()) { var pl = {}; PERGUNTAS.forEach(function (q, k) { pl[q.id] = +pLink[0][k]; }); localStorage.setItem(CHAVE_PALPITE, JSON.stringify(pl)); }
     chuteNaCapa();
-    if (qc.get("e") === "chute" && !/liberar=/.test(location.search + location.hash)) abrirChute();
   } catch (e) {}
 
   // o leitor de PDF fica pronto uns segundos depois da capa abrir: quem testar o modo avião não leva erro
@@ -591,7 +610,7 @@
     if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir minha retrospectiva completa</button>';
     if (!C.CHECKOUT_URL) return '<span class="btn btn-grande desligado">Em breve</span>';
     var href = C.CHECKOUT_URL + (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + "src=" + encodeURIComponent(ORIGEM) + "&sck=" + encodeURIComponent(lugar);
-    return '<a class="btn btn-grande btn-oferta acao" data-comprar data-lugar="' + esc(lugar) + '" href="' + esc(href) + '" target="_blank" rel="noopener"><b>Ver a retrospectiva completa</b><small>' + esc(C.PRECO || "R$ 19,90").replace(" ", "\u00a0") + " · uma vez só</small></a>";
+    return '<a class="btn btn-grande btn-oferta acao" data-comprar data-lugar="' + esc(lugar) + '" href="' + esc(href) + '" target="_blank" rel="noopener"><b>Ver a retrospectiva completa</b><small>' + (PRAZO_CURTO ? esc(PRAZO_CURTO) : esc(C.PRECO || "R$ 19,90").replace(" ", "\u00a0") + " · uma vez só") + "</small></a>";
   }
 
   // o brilho das páginas pretas fica na paleta do CADÊ?: vermelho pro que é alerta, amarelo pro resto
@@ -1194,6 +1213,18 @@
     });
   }
   boasVindas();
+
+  // quem vem de anúncio começa pela primeira pergunta do chute, não pela capa: na capa, 9 em cada 10 saíam sem tocar em nada.
+  // ?e=capa força a capa; ?e=chute força o chute.
+  (function entradaPeloChute() {
+    try {
+      var q = new URLSearchParams(location.search), e = q.get("e");
+      if (/liberar=/.test(location.search + location.hash) || e === "capa" || telaAtual !== "inicio") return;
+      var deAnuncio = q.get("utm_medium") === "paid" || !!q.get("utm_campaign");
+      if (e !== "chute" && (!deAnuncio || liberado() || !$("#volta").hidden)) return;
+      abrirChute(true);
+    } catch (er) {}
+  })();
 
   (function voltaDoPagamento() {
     var m = (location.search + location.hash).match(/liberar=([A-Za-z0-9-]+)/);
