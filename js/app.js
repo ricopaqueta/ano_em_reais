@@ -121,6 +121,13 @@
     marcar("rolou_capa", null, true);
   }
   window.addEventListener("scroll", rolouCapa, { passive: true });
+  // quem cai direto no chute e não toca: chegou a olhar a pergunta (3s, 10s) ou saiu na hora?
+  var segundosNoChute = 0, relogioChute = setInterval(function () {
+    if (telaAtual !== "chute" || document.visibilityState !== "visible") return;
+    segundosNoChute++;
+    if (segundosNoChute === 3) marcar("chute_3s", null, true);
+    if (segundosNoChute >= 10) { clearInterval(relogioChute); marcar("chute_10s", null, true); }
+  }, 1000);
   var segundosNaCapa = 0, relogioCapa = setInterval(function () {
     if (telaAtual !== "inicio" || document.visibilityState !== "visible") { segundosNaCapa = 0; return; }
     if (++segundosNaCapa >= 15) { clearInterval(relogioCapa); marcar("ficou_15s", null, true); }
