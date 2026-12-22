@@ -706,3 +706,126 @@ body.papel .previa::after { display: none; }
 .marca-chute { margin-bottom: 22px; font-size: 22px; }
 .marca-chute .voltar { padding: 0 6px 0 0; font-size: 24px; order: -1; align-self: center; }
 .btn-chute { margin-top: 12px; }
+
+/* ============ dez/2026: a capa e as telas de papel na linguagem da página de venda ============ */
+/* mesmas cores, mesmas letras e os mesmos botões de sempre; muda o acabamento (cor chapada, sombra macia, movimento) */
+:root { --branco: #fffaf0; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; --solta: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes c-sobe { from { transform: translateY(110%); } }
+@keyframes c-entra { from { opacity: 0; transform: translateY(14px); } }
+@keyframes c-corre { to { transform: translateX(-50%); } }
+
+body.papel { background-image: none; }
+body.papel .btn { background: var(--preto); color: var(--branco); border: 0; border-radius: 16px; box-shadow: 0 14px 26px -14px rgba(22, 19, 15, 0.75); transition: transform 0.15s var(--solta); }
+body.papel .btn:active { transform: scale(0.97); box-shadow: 0 14px 26px -14px rgba(22, 19, 15, 0.75); }
+body.papel .kicker { font: 800 11.5px/1 var(--display); letter-spacing: 0.15em; padding: 6px 9px; border-radius: 3px; }
+body.papel .marca::before { background: var(--preto); color: var(--amarelo); border: 0; }
+body.papel .volta, body.papel .ok-pago { border: 1px solid rgba(22, 19, 15, 0.14); border-radius: 14px; }
+body.papel .confia { border: 1px solid rgba(22, 19, 15, 0.14); border-radius: 18px; }
+body.papel .ja-paguei input, body.papel .senha-linha input { border-width: 1.5px; border-radius: 12px; }
+
+/* ---- a capa: palco amarelo com o exemplo, depois o papel ---- */
+body[data-tela="inicio"] #app { max-width: none; }
+.tela-inicio { padding: 0; }
+.capa-palco { --px: max(20px, calc(50vw - 220px)); position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 44px var(--px) 24px; background: var(--amarelo); color: var(--preto); }
+.capa-resto { display: flex; flex-direction: column; padding: 34px max(20px, calc(50vw - 220px)) 40px; }
+.capa-palco .ticker { position: absolute; top: 0; left: 0; right: 0; height: 28px; overflow: hidden; white-space: nowrap; background: var(--preto); color: var(--papel); font: 600 10.5px/28px var(--mono); letter-spacing: 0.06em; }
+.capa-palco .ticker-in { display: inline-block; animation: c-corre 40s linear infinite; }
+.capa-palco .ticker span { margin-right: 26px; }
+.capa-palco .ticker b { color: var(--amarelo); font-weight: 700; }
+body.papel .tela-inicio .marca { font-size: 24px; padding-bottom: 0; border-bottom: 0; box-shadow: none; margin-bottom: 16px; }
+body.papel .tela-inicio .marca::before { width: 30px; height: 30px; font-size: 19px; border-radius: 9px; border: 0; }
+body.papel .ja-topo { border: 2px solid var(--preto); padding: 7px 13px; font: 800 13px/1 var(--display); }
+.tela-inicio .kicker { margin-bottom: 10px; }
+body.papel .tela-inicio h1 { letter-spacing: -0.055em; word-spacing: 0.07em; margin-bottom: 14px; }
+body.papel .tela-inicio h1 em { background: linear-gradient(180deg, transparent 52%, var(--branco) 52%, var(--branco) 90%, transparent 90%); padding: 0 0.06em; }
+.tela-inicio h1 .pl { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.03em 0.16em; margin: -0.1em 0 -0.16em; }
+.tela-inicio h1 .pl > span { display: inline-block; }
+body.papel .previa { border: 0; border-radius: 22px; background: #16130f; box-shadow: 0 26px 44px -22px rgba(22, 19, 15, 0.7); padding: 14px; margin: 0 0 16px; transition: transform 0.2s var(--solta); -webkit-tap-highlight-color: transparent; }
+body.papel .previa:active { transform: scale(0.985); }
+.capa-palco .previa .pv-selo { top: 14px; right: 16px; }
+.capa-palco .btn-grande { border-radius: 18px; padding: 18px 22px; }
+.capa-palco .btn-chute { background: transparent; border: 2.5px solid var(--preto); border-radius: 18px; text-wrap: balance; transition: transform 0.15s var(--solta), background-color 0.15s, color 0.15s; }
+.capa-palco .btn-chute:active { background: var(--preto); color: var(--amarelo); transform: scale(0.98); }
+body.papel .capa-palco .sob-botao { color: #4a3f22; }
+body.papel .capa-palco .btn-link { color: var(--preto); font-weight: 700; text-underline-offset: 3px; }
+body.papel .capa-palco .volta { background: var(--branco); border: 0; box-shadow: 0 14px 30px -18px rgba(22, 19, 15, 0.55); }
+/* quem chega de anúncio já vê a primeira pergunta (ou a tela da fatura) pintada, antes do site terminar de carregar (js/pre.js) */
+html[data-entrada] #inicio { display: none; }
+html[data-entrada="chute"] #chute, html[data-entrada="arquivo"] #arquivo { display: flex !important; } /* vence o [hidden] da folha */
+html[data-entrada] body[data-tela="inicio"] #app { max-width: 480px; }
+/* a chegada: as palavras sobem, o exemplo e os botões entram em seguida (só na primeira vez) */
+.chegou .tela-inicio h1 .pl > span { animation: c-sobe 0.8s var(--solta) backwards; animation-delay: calc(var(--i) * 55ms + 60ms); }
+.chegou .capa-palco .kicker { animation: c-entra 0.6s var(--solta) backwards; }
+.chegou .capa-palco .previa { animation: c-entra 0.7s var(--solta) 0.3s backwards; }
+.chegou .capa-palco .btn-grande { animation: c-entra 0.6s var(--solta) 0.42s backwards; }
+.chegou .capa-palco .btn-chute { animation: c-entra 0.6s var(--solta) 0.5s backwards; }
+.chegou .capa-palco .sob-botao, .chegou .capa-palco > .btn-link { animation: c-entra 0.6s var(--solta) 0.58s backwards; }
+/* o resto da capa, no papel */
+.capa-resto .galeria { margin: 0 0 8px; }
+.g-titulo { font-size: 27px; letter-spacing: -0.045em; }
+.g-titulo small { font: 600 10.5px/1.5 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; margin-top: 8px; }
+.g-arrasta { white-space: nowrap; }
+.g-trilho { gap: 14px; padding-bottom: 22px; }
+.g-trilho img { border: 0; border-radius: 18px; box-shadow: 0 18px 28px -18px rgba(22, 19, 15, 0.65); }
+.g-gratis { border: 0; }
+.rv-on .capa-resto .rv { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.8s var(--solta); }
+.rv-on .capa-resto .rv.viu { opacity: 1; transform: none; }
+
+/* ---- o chute: uma pergunta por tela, com as opções entrando uma a uma ---- */
+.palpites button { position: relative; padding-right: 46px; border: 2px solid var(--preto); border-radius: 16px; box-shadow: none; transition: transform 0.15s var(--solta), background-color 0.15s; -webkit-tap-highlight-color: transparent; }
+.palpites button::after { content: "→"; position: absolute; right: 18px; top: 50%; margin-top: -0.6em; font: 900 18px/1.2 var(--display); opacity: 0.3; }
+.palpites button:active { background: var(--amarelo); transform: scale(0.98); box-shadow: none; }
+.palpite-lista { border: 1px solid rgba(22, 19, 15, 0.14); border-radius: 18px; }
+.chute-corpo > * { animation: c-entra 0.45s var(--solta) backwards; }
+.chute-corpo > h2 { animation-delay: 0.04s; }
+.chute-corpo > .sub-arquivo { animation-delay: 0.08s; }
+.chute-corpo > .palpites { animation: none; }
+.palpites button { animation: c-entra 0.45s var(--solta) backwards; }
+.palpites button:nth-child(1) { animation-delay: 0.12s; }
+.palpites button:nth-child(2) { animation-delay: 0.17s; }
+.palpites button:nth-child(3) { animation-delay: 0.22s; }
+.palpites button:nth-child(4) { animation-delay: 0.27s; }
+
+/* ---- a fatura: a caixa de escolher o arquivo com cara de botão ---- */
+body.papel .soltar { border: 2px dashed var(--preto); border-radius: 22px; padding: 26px 16px 22px; gap: 8px; transition: transform 0.15s var(--solta), background-color 0.2s; -webkit-tap-highlight-color: transparent; }
+body.papel .soltar:active { transform: scale(0.99); }
+body.papel .soltar-texto { display: inline-block; background: var(--preto); color: var(--branco); padding: 13px 20px; border-radius: 999px; font: 900 16.5px/1.1 var(--display); letter-spacing: -0.01em; box-shadow: 0 12px 22px -12px rgba(22, 19, 15, 0.7); }
+body.papel .como-pego { border: 1px solid rgba(22, 19, 15, 0.14); }
+body.papel .senha-box { border: 1.5px solid var(--preto); border-radius: 18px; }
+
+/* ---- notebook: a capa usa a tela toda, texto de um lado e o exemplo do outro ---- */
+@media (min-width: 900px) {
+  .capa-palco { --px: max(48px, calc(50vw - 560px)); --pw: clamp(360px, 31vw, 440px); min-height: 100vh; justify-content: center; padding: 110px calc(50vw + 16px) 48px var(--px); }
+  .capa-palco .ticker { height: 30px; font-size: 11px; line-height: 30px; }
+  body.papel .tela-inicio .marca { position: absolute; top: 56px; left: var(--px); right: calc(50vw + 16px); margin: 0; font-size: 26px; }
+  body.papel .tela-inicio h1 { font-size: clamp(46px, min(5.6vw, 9.6vh), 88px); margin-bottom: 20px; text-wrap: balance; }
+  .tela-inicio .kicker { margin-bottom: 16px; }
+  body.papel .previa { position: absolute; top: 30px; bottom: 0; left: calc(75vw - var(--px) / 2 - var(--pw) / 2); width: var(--pw); height: -moz-fit-content; height: fit-content; margin: auto 0; padding: 20px; border-radius: 28px; }
+  .previa .pv-cab { gap: 16px; margin-bottom: 14px; }
+  .previa .pv-cab .p-rosca { width: 92px; }
+  .previa .pv-total b { font-size: 36px; }
+  .previa .pv-total small { font-size: 13px; }
+  .previa .raiox { gap: 8px; }
+  .previa .rx { padding: 9px 13px 9px 9px; grid-template-columns: 36px 1fr auto; gap: 10px; }
+  .previa .rx-e { width: 36px; height: 36px; font-size: 18px; }
+  .previa .rx-m b { font-size: 15px; }
+  .previa .rx-m small, .previa .rx-v small { font-size: 12px; }
+  .previa .rx-v b { font-size: 15.5px; }
+  .previa .pv-pinga { margin-top: 8px; padding: 11px 13px; font-size: clamp(13px, 1.1vw, 14.5px); }
+  .previa .pv-pinga b { white-space: nowrap; }
+  .capa-palco .btn-grande, .capa-palco .btn-chute { max-width: 440px; }
+  .capa-palco .btn-grande { font-size: 19px; padding: 20px 22px; }
+  .capa-palco .sob-botao { text-align: left; max-width: 440px; font-size: 13.5px; }
+  .capa-palco > .btn-link { margin-left: 0; padding-left: 0; text-align: left; }
+  .capa-palco .volta { max-width: 440px; }
+  .capa-resto { padding: 76px max(48px, calc(50vw - 560px)) 56px; }
+  .g-titulo { font-size: 40px; margin-bottom: 22px; }
+  .g-trilho { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+  .capa-resto .ja-capa { max-width: 480px; margin-left: auto; margin-right: auto; }
+  body.papel .capa-resto .confia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 34px; padding: 10px 26px; margin-top: 34px; }
+  body.papel .capa-resto .confia li { border-top: 0; padding: 18px 0 18px 30px; }
+  .capa-resto .confia li::before { top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capa-palco .ticker-in, .chegou .tela-inicio h1 .pl > span, .chegou .capa-palco .kicker, .chegou .capa-palco .previa, .chegou .capa-palco .btn-grande, .chegou .capa-palco .btn-chute, .chegou .capa-palco .sob-botao, .chegou .capa-palco > .btn-link, .chute-corpo > *, .palpites button { animation: none; }
+}

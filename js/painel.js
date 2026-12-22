@@ -182,13 +182,16 @@
   function previa(el, r) {
     var cats = r.categorias.filter(function (c) { return c.id !== "fatura"; });
     var maxC = cats[0] ? cats[0].total : 1, A = r.assinaturas || {};
-    el.innerHTML = '<span class="pv-selo">exemplo</span><div class="pv-cab"><div class="p-rosca">' + rosca(cats, r.total) + '</div>' +
+    var html = '<span class="pv-selo">exemplo</span><div class="pv-cab"><div class="p-rosca">' + rosca(cats, r.total) + '</div>' +
       '<div class="pv-total"><small>Seu cartão em ' + r.ano + "</small><b>" + brl0(r.total) + "</b><small>" + r.n + " compras · dados inventados</small></div></div>" +
       '<div class="raiox">' + cats.filter(function (c) { return c.id !== "outros"; }).slice(0, 3).map(function (c) {
         return '<div class="rx"><span class="rx-e">' + c.emoji + '</span><div class="rx-m"><b>' + esc(c.nome) + "</b><small>" + c.lojas.slice(0, 3).map(function (l) { return esc(l.nome); }).join(", ") + "</small>" +
           '<i><u style="width:' + Math.max(4, c.total / maxC * 100) + "%;background:" + c.cor + '"></u></i></div><div class="rx-v"><b>' + brl0(c.total) + "</b><small>" + pct(c.pct) + "</small></div></div>";
       }).join("") + "</div>" +
       (A.ativas ? '<div class="pv-pinga"><span>💧</span><b>' + A.ativas + (A.ativas > 1 ? " assinaturas pingando" : " assinatura pingando") + "</b><i>" + brl0(A.anual) + "/ano</i></div>" : "");
+    // a capa já traz essa prévia escrita no index.html (pra aparecer antes do site carregar): só troca se o conteúdo mudou
+    var novo = document.createElement("div"); novo.innerHTML = html;
+    if (el.innerHTML !== novo.innerHTML) el.innerHTML = html;
   }
 
   window.Painel = { render: render, previa: previa };

@@ -92,6 +92,8 @@
     // a tela "lendo" não fica no histórico: voltar da história leva pro arquivo, não pro carregando
     if (!doHistorico && id !== telaAtual) empilhar({ tela: id, aba: aba || null }, telaAtual === "lendo");
     telaAtual = id;
+    document.documentElement.removeAttribute("data-entrada"); // a tela pintada antes do site carregar (js/pre.js) dá lugar à de verdade
+    document.body.setAttribute("data-tela", id); // o CSS sabe qual tela tá aberta (a capa usa a largura toda no notebook)
     // capa, arquivo e contagem são o papel da revista; dentro (história, painel, capa, dossiê) são as páginas pretas
     document.body.classList.toggle("papel", id === "inicio" || id === "arquivo" || id === "lendo" || id === "chute");
     document.querySelectorAll(".tela").forEach(function (t) { t.hidden = t.id !== id; });
@@ -103,7 +105,25 @@
     document.body.classList.toggle("em-historia", id === "historia");
     window.scrollTo(0, 0);
     if (id === "arquivo") { precarregar(); $("#chute-guardado").hidden = !palpiteSalvo() || !$("#aviso-pago").hidden; }
+    if (id === "inicio" && rvs) setTimeout(verRv, 0);
   }
+  // capa: o que fica abaixo da primeira tela aparece quando entra na tela (sem isso, tudo já nasce visível)
+  var rvs = [].slice.call(document.querySelectorAll(".capa-resto .rv"));
+  function verRv() {
+    if (telaAtual !== "inicio" || !rvs.length) return;
+    var alt = window.innerHeight;
+    rvs = rvs.filter(function (el) { if (el.getBoundingClientRect().top < alt * 0.92) { el.classList.add("viu"); return false; } return true; });
+  }
+  try {
+    if (rvs.length && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      document.documentElement.classList.add("rv-on");
+      window.addEventListener("scroll", verRv, { passive: true });
+      window.addEventListener("resize", verRv);
+      verRv();
+    } else rvs = [];
+  } catch (e) { rvs = []; document.documentElement.classList.remove("rv-on"); }
+  // a entrada da capa (palavras subindo, cartão chegando) roda só na chegada, não a cada volta pra capa
+  setTimeout(function () { document.documentElement.classList.remove("chegou"); }, 2200);
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-ir]");
     if (b) {
@@ -309,6 +329,9 @@
   }
   function desenharChute() {
     var el = $("#chute-corpo"), n = PERGUNTAS.length;
+    // a primeira pergunta já vem escrita no index.html (pra aparecer antes do site carregar): não redesenha por cima dela
+    var pronta = el.getAttribute("data-pronto") === "0"; el.removeAttribute("data-pronto");
+    if (pronta && passoChute === 0) { window.scrollTo(0, 0); return; }
     if (passoChute < n) {
       var q = PERGUNTAS[passoChute];
       var primeira = passoChute === 0;
@@ -1233,6 +1256,8 @@
       abrirChute(true);
     } catch (er) {}
   })();
+  // se o site decidiu ficar na capa (quem já passou por aqui), a tela pintada antes da hora (js/pre.js) sai
+  document.documentElement.removeAttribute("data-entrada");
 
   (function voltaDoPagamento() {
     var m = (location.search + location.hash).match(/liberar=([A-Za-z0-9-]+)/);
