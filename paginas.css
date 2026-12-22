@@ -43,3 +43,39 @@ b, strong { color: var(--preto); }
 /* a página do aluguel é outra marca: sem amarelo e vermelho, mais sóbria */
 body.aluguel { --amarelo: #c9f2d3; --vermelho: #1f6f43; --papel: #f6f7f4; }
 body.aluguel .marca b { font-size: 15px; }
+
+/* páginas de venda (retrospectiva, planilha): botão de compra logo no topo, telas do produto, garantia, dúvidas e a barra que acompanha */
+.topo { display: flex; align-items: center; justify-content: space-between; }
+.topo .ja { font: 800 13px var(--display); color: var(--preto); text-decoration: none; border: 2px solid var(--preto); border-radius: 999px; padding: 6px 12px; }
+.btn b { display: block; }
+.btn small { display: block; font: 700 13.5px var(--display); letter-spacing: 0; margin-top: 3px; }
+.btn.desligado { background: #fffaf0; box-shadow: none; pointer-events: none; }
+.link-sec { display: block; text-align: center; margin: 14px 0 0; font-size: 14.5px; font-weight: 700; color: var(--preto); text-underline-offset: 3px; }
+.telas { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 6px 20px 12px; margin: 26px -20px 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.telas::-webkit-scrollbar { display: none; }
+.telas figure { flex: 0 0 46%; max-width: 230px; margin: 0; scroll-snap-align: center; }
+.telas img { display: block; width: 100%; height: auto; border: 2.5px solid var(--preto); border-radius: 16px; box-shadow: 4px 4px 0 var(--preto); background: #16130f; }
+.telas figcaption { font-size: 12.5px; line-height: 1.3; color: var(--suave); margin-top: 9px; text-align: center; }
+.telas-nota { font-size: 12.5px; text-align: center; margin: 0; }
+.garantia { display: flex; gap: 14px; align-items: center; background: #fff3c4; border: 2px solid var(--preto); border-radius: 10px; padding: 14px 16px; margin: 26px 0 0; }
+.garantia .num { font: 900 46px/1 var(--display); letter-spacing: -0.05em; }
+.garantia p { margin: 0; color: var(--preto); font-size: 14.5px; }
+.garantia b { display: block; font: 900 17px var(--display); }
+details.faq { border-top: 1px solid #cbbda2; }
+details.faq:last-of-type { border-bottom: 1px solid #cbbda2; }
+details.faq summary { cursor: pointer; list-style: none; position: relative; padding: 14px 30px 14px 0; font: 800 16px var(--display); }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::after { content: "+"; position: absolute; right: 4px; top: 9px; font: 900 22px var(--display); }
+details.faq[open] summary::after { content: "–"; }
+details.faq p { margin: 0 0 14px; font-size: 15px; }
+details.faq a { color: var(--vermelho); font-weight: 800; }
+.barra-compra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--preto); color: var(--papel); transform: translateY(110%); transition: transform 0.2s ease; }
+.barra-compra.ativa { transform: none; }
+.barra-compra > span { font: 900 16px/1.15 var(--display); }
+.barra-compra small { display: block; font: 600 12px var(--display); opacity: 0.8; }
+.barra-compra a { flex: 0 0 auto; background: var(--amarelo); color: var(--preto); border-radius: 10px; padding: 12px 18px; font: 900 15px var(--display); text-decoration: none; }
+body.venda main { padding-bottom: 120px; }
+@media (min-width: 700px) { .telas figure { flex-basis: 31%; } .barra-compra { justify-content: center; gap: 24px; } }
+@media (prefers-reduced-motion: reduce) { .barra-compra { transition: none; } }
+.folha-demo { margin-top: 26px; }
+.folha-demo + .telas { margin-top: 18px; }
