@@ -12,72 +12,271 @@
 <meta property="og:url" content="https://ano.ringue.app/retrospectiva/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta name="theme-color" content="#f3ecdd">
+<meta name="theme-color" content="#ffd23f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
 <link rel="preload" href="../fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../paginas.css?v=202612220100">
+<link rel="preload" href="../fontes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../venda.css?v=202612221500">
+<script src="../js/venda-pre.js?v=202612221500"></script>
 </head>
-<body class="venda" data-pagina="retro">
+<body class="v" data-pagina="retro">
+
+<!-- O palco: a capa e o passeio pelo produto. Com JS ele gruda na tela e troca de capítulo conforme a rolagem; sem JS vira uma coluna normal. -->
+<div class="tour" id="tour">
+<div class="palco" id="palco" data-i="0">
+  <i class="fundo c-papel"></i><i class="fundo c-preto"></i><i class="fundo c-vermelho"></i><i class="fundo c-papel"></i><i class="fundo c-preto"></i>
+  <div class="ticker" aria-hidden="true"><div class="ticker-in">
+    <span>CADÊ O DINHEIRO DO <b>IFOOD</b>?</span><span>CADÊ O DO <b>UBER</b>?</span><span>CADÊ A <b>NETFLIX</b> QUE NINGUÉM ASSISTE?</span><span>CADÊ A PARCELA DA <b>SHEIN</b>?</span><span>CADÊ A <b>ACADEMIA</b> QUE VOCÊ NÃO VAI?</span><span>CADÊ A <b>SHOPEE</b> DAS 3 DA MANHÃ?</span>
+    <span>CADÊ O DINHEIRO DO <b>IFOOD</b>?</span><span>CADÊ O DO <b>UBER</b>?</span><span>CADÊ A <b>NETFLIX</b> QUE NINGUÉM ASSISTE?</span><span>CADÊ A PARCELA DA <b>SHEIN</b>?</span><span>CADÊ A <b>ACADEMIA</b> QUE VOCÊ NÃO VAI?</span><span>CADÊ A <b>SHOPEE</b> DAS 3 DA MANHÃ?</span>
+  </div></div>
+  <div class="mini" aria-hidden="true"><span class="marca"><b>?</b>CADÊ?</span><span class="conta" id="conta">1 / 6</span></div>
+
+  <section class="cap cap0 on">
+    <div class="topo"><a class="marca" href="../?e=capa"><b>?</b>CADÊ?</a><a class="ja" href="../?e=capa" data-marcar="retro_ja_comprei">Já comprei</a></div>
+    <p class="chip">A RETROSPECTIVA DO SEU CARTÃO</p>
+    <h1 aria-label="Pra onde foi o seu dinheiro em 2026?"><span aria-hidden="true"><span class="p"><span style="--i:0">Pra</span></span> <span class="p"><span style="--i:1">onde</span></span> <span class="p"><span style="--i:2">foi</span></span> <span class="p"><span style="--i:3">o</span></span> <span class="p"><span style="--i:4">seu</span></span> <span class="p"><span style="--i:5"><em>dinheiro</em></span></span> <span class="p"><span style="--i:6">em</span></span> <span class="p"><span style="--i:7">2026?</span></span></span></h1>
+    <p class="sub">Solta o PDF da fatura e em segundos aparece: o iFood, o Uber, a assinatura esquecida e a parcela que ainda vem.</p>
+    <a class="bt bt-preto" id="cta-topo" href="../" data-checkout="retro_topo" data-marcar="retro_comprar_topo">Quero a minha retrospectiva completa<small data-preco-botao>R$ 19,90 · uma vez só</small></a>
+    <p class="garante">Pix ou cartão · sem mensalidade · 7 dias de garantia</p>
+    <a class="livre" href="../?e=arquivo" data-marcar="retro_gratis_topo">Ver a parte grátis antes: solta a fatura aqui →</a>
+    <p class="rola" aria-hidden="true">Rola pra ver por dentro ↓</p>
+  </section>
+
+  <!-- o celular: é o exemplo do produto (ano inventado), refeito em HTML pra acompanhar a rolagem -->
+  <div class="fone" id="fone" role="img" aria-label="Exemplo da retrospectiva num celular, com dados inventados">
+    <div class="fone-in"><div class="tela">
+      <div class="t-barras"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="t-topo"><span class="t-marca"><b>?</b>CADÊ?</span><span class="t-ex">EXEMPLO</span></div>
+
+      <div class="sl on">
+        <span class="k">SEU 2026 NO CARTÃO</span>
+        <p class="g" data-n="43912">R$ 43.912</p>
+        <p class="pq">512 compras em 12 faturas</p>
+        <div class="rosca"></div>
+        <ul class="leg"><li><i class="c1"></i>Supermercado e feira<b>29%</b></li><li><i class="c2"></i>Delivery<b>25%</b></li><li><i class="c3"></i>Assinaturas<b>11%</b></li></ul>
+      </div>
+
+      <div class="sl">
+        <span class="k">O RAIO-X DA SUA FATURA</span>
+        <p class="tt">Pra onde foi cada real</p>
+        <ul class="rx">
+          <li><span>🛒</span><div><b>Supermercado e feira</b><i style="--w:100%"></i></div><strong>R$ 12.942</strong></li>
+          <li><span>🛵</span><div><b>Delivery</b><i style="--w:84%"></i></div><strong>R$ 10.852</strong></li>
+          <li><span>📺</span><div><b>Assinaturas</b><i style="--w:36%"></i></div><strong>R$ 4.655</strong></li>
+        </ul>
+        <p class="rx-mais">🔒 Mais 8 categorias · R$ 15.463<small>Abre na completa</small></p>
+      </div>
+
+      <div class="sl">
+        <span class="k">PINGANDO TODO MÊS</span>
+        <p class="g" data-n="4850">R$ 4.850<small>/ano</small></p>
+        <ul class="pg">
+          <li><b>Smart Fit</b><span>R$ 129,90 por mês</span><u>como cancelar →</u></li>
+          <li><b>Clube do Vinho</b><span>R$ 99,90 por mês</span><u>como cancelar →</u></li>
+          <li><b>Netflix</b><span>R$ 44,90 por mês</span><u>como cancelar →</u></li>
+          <li><b>Disney+</b><span>R$ 43,90 por mês</span><u>como cancelar →</u></li>
+        </ul>
+        <p class="nota">+ 4 cobranças no exemplo</p>
+      </div>
+
+      <div class="sl">
+        <span class="k">AINDA VAI CAIR</span>
+        <p class="g" data-n="3509">R$ 3.509</p>
+        <p class="pq">em parcela que já tá no cartão</p>
+        <div class="pc">
+          <b>Magalu</b><span>10x de R$ 389,90 · já foi 1</span>
+          <div class="pts"><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <small>Faltam 9 · acaba em setembro de 2027</small>
+        </div>
+      </div>
+
+      <div class="sl">
+        <span class="k">SUA META DE 2027</span>
+        <p class="g" data-n="4156">R$ 4.156<small>/ano</small></p>
+        <p class="pq">sobrando, sem zerar nada</p>
+        <ul class="mt">
+          <li>🛵 Delivery<b><s>R$ 904</s> R$ 769</b></li>
+          <li>📺 Assinaturas<b><s>R$ 388</s> R$ 330</b></li>
+          <li>🍻 Bares e restaurantes<b><s>R$ 366</s> R$ 311</b></li>
+          <li>🚗 Uber e 99<b><s>R$ 323</s> R$ 275</b></li>
+        </ul>
+        <p class="nota">Meta por mês, feita do ano do exemplo</p>
+      </div>
+
+      <div class="sl">
+        <span class="k">A PLANILHA</span>
+        <p class="tt">512 gastos, já separados</p>
+        <table class="pl">
+          <tr><th>ONDE</th><th>CATEGORIA</th><th>R$</th></tr>
+          <tr><td>Magalu</td><td>Casa</td><td>389,90</td></tr>
+          <tr><td>McDonald's</td><td>Delivery</td><td>86,16</td></tr>
+          <tr><td>Zé Delivery</td><td>Delivery</td><td>80,69</td></tr>
+          <tr><td>Clube do Vinho</td><td>Assinaturas</td><td>99,90</td></tr>
+          <tr><td>Sushi Kyoto</td><td>Delivery</td><td>39,52</td></tr>
+          <tr><td>Hortifruti</td><td>Mercado</td><td>166,24</td></tr>
+          <tr><td>Uber</td><td>Transporte</td><td>37,44</td></tr>
+        </table>
+      </div>
+    </div></div>
+  </div>
+
+  <section class="cap">
+    <span class="tag">DE GRAÇA</span>
+    <h2>Primeiro, <em>o estrago.</em></h2>
+    <p>As 3 categorias que mais levaram, quanto pinga por ano em assinatura e a que mais pesa.</p>
+  </section>
+  <section class="cap">
+    <span class="tag tag-c">NA COMPLETA</span>
+    <h2>As assinaturas, <em>uma por uma.</em></h2>
+    <p>Cada cobrança que se repete: quanto leva por mês, por ano, e o caminho pra cancelar.</p>
+  </section>
+  <section class="cap">
+    <span class="tag tag-c">NA COMPLETA</span>
+    <h2>As parcelas que <em>ainda vêm.</em></h2>
+    <p>Quais são e até quando vão. No exemplo, a compra de novembro só acaba em setembro.</p>
+  </section>
+  <section class="cap">
+    <span class="tag tag-c">NA COMPLETA</span>
+    <h2>A meta de 2027, <em>feita do seu ano.</em></h2>
+    <p>Quanto dá pra sobrar, com meta por categoria. Sai da sua fatura, não de fórmula pronta.</p>
+  </section>
+  <section class="cap">
+    <span class="tag tag-c">NA COMPLETA</span>
+    <h2>E a planilha <em>já preenchida.</em></h2>
+    <p>Compra por compra, separada por categoria. Abre no Excel e no Google Planilhas.</p>
+  </section>
+</div>
+</div>
+
 <main>
-  <div class="topo"><a class="marca" href="../?e=capa"><b>?</b>CADÊ?</a><a class="ja" href="../?e=capa" data-marcar="retro_ja_comprei">Já comprei</a></div>
-  <p class="kicker">A RETROSPECTIVA DO SEU CARTÃO</p>
-  <h1>Pra onde foi o seu <em>dinheiro</em> em 2026?</h1>
-  <p class="sub">Solta o PDF da fatura do cartão e em segundos aparece: quanto foi em iFood, em Uber, a assinatura que você esqueceu e a parcela que ainda vem.</p>
-  <a class="btn" id="cta-topo" href="../" data-checkout="retro_topo" data-marcar="retro_comprar_topo"><b>Quero a minha retrospectiva completa</b><small data-preco-botao>R$ 19,90 · uma vez só</small></a>
-  <p class="sob">Pix ou cartão pela Hotmart · sem mensalidade · 7 dias de garantia</p>
-  <a class="link-sec" href="../?e=arquivo" data-marcar="retro_gratis_topo">Quer ver a parte grátis antes? Solta a fatura aqui →</a>
-  <div class="telas" aria-label="Telas do produto">
-    <figure><img src="../telas/raiox.jpg?v=202612220100" alt="Tela: as categorias que mais levaram dinheiro na fatura" width="480" height="849"><figcaption>Pra onde foi: as categorias que mais pesaram</figcaption></figure>
-    <figure><img src="../telas/pingando.jpg?v=202612220100" alt="Tela: quanto pinga por ano em assinatura" width="480" height="849"><figcaption>Quanto pinga por ano em assinatura</figcaption></figure>
-    <figure><img src="../telas/completa.jpg?v=202612220100" alt="Tela: a retrospectiva completa, passo a passo" width="480" height="849" loading="lazy"><figcaption>O passo a passo pra decidir o que fica</figcaption></figure>
-    <figure><img src="../telas/assinaturas.jpg?v=202612220100" alt="Tela: cada assinatura com o caminho pra cancelar" width="480" height="849" loading="lazy"><figcaption>Cada cobrança com o caminho pra cancelar</figcaption></figure>
-  </div>
-  <p class="telas-nota">Telas reais, com dados inventados · arrasta pro lado →</p>
+  <section class="sec s-chute" id="chute">
+    <div class="cx">
+      <div class="ladoA">
+        <p class="rot rv">ANTES DA FATURA</p>
+        <h2 class="t rv" style="--d:1">Chuta: quanto vai <em>por mês?</em></h2>
+        <div class="chips rv" style="--d:2">
+          <button class="chip-b on" type="button" data-q="0" aria-pressed="true">🛵 Delivery</button>
+          <button class="chip-b" type="button" data-q="1" aria-pressed="false">📺 Assinaturas</button>
+          <button class="chip-b" type="button" data-q="2" aria-pressed="false">🚗 Uber e 99</button>
+        </div>
+      </div>
+      <div class="mesa rv" style="--d:3">
+        <p class="mesa-q" id="mesa-q">iFood, Rappi, Zé Delivery… tudo que chega na porta e passa no cartão.</p>
+        <output class="mesa-v" id="mesa-v" for="mesa-r">R$ 300<small>/mês</small></output>
+        <input type="range" id="mesa-r" min="0" max="1000" step="10" value="300" aria-label="Quanto vai por mês em delivery">
+        <div class="mesa-esc"><span>R$ 0</span><span id="mesa-max">R$ 1.000+</span></div>
+        <p class="mesa-ano">Somando os três, em um ano:<b id="mesa-ano">R$ 6.600</b></p>
+        <p class="mesa-res" id="mesa-res">Delivery R$ 300 · Assinaturas R$ 100 · Uber e 99 R$ 150</p>
+      </div>
+      <div class="ladoA">
+        <p class="chute-fim rv">Chute é chute. A fatura do cartão diz o número de verdade, e eu comparo um por um.</p>
+        <a class="bt bt-linha rv" id="chute-ir" href="../?e=arquivo" data-marcar="retro_chute_conferir">Conferir de graça com a minha fatura →</a>
+      </div>
+    </div>
+  </section>
 
-  <h2>O que abre quando você paga</h2>
-  <ul class="lista">
-    <li><b>🔁 Suas assinaturas, uma por uma</b>O nome de cada cobrança que se repete, quanto leva por mês e por ano, e o caminho pra cancelar.</li>
-    <li><b>🧾 As parcelas que ainda vêm</b>Quais são e até quando cada uma vai.</li>
-    <li><b>🔎 Compra por compra</b>Todas as categorias abertas. Caiu alguma coisa no lugar errado? Você corrige.</li>
-    <li><b>🎯 Sua meta de 2027</b>Quanto dá pra sobrar, com meta por categoria, feita do seu ano de verdade.</li>
-    <li><b>📊 A planilha</b>Todos os gastos separados por categoria. Abre no Excel e no Google Planilhas.</li>
-  </ul>
+  <section class="sec s-como">
+    <div class="cx">
+      <p class="rot rv">COMO FUNCIONA</p>
+      <h2 class="t rv" style="--d:1">Três passos e <em>pronto.</em></h2>
+      <ol class="passos3">
+        <li class="rv"><span class="n">01</span><div><h3>Você garante o acesso.</h3><p><b data-preco>R$ 19,90</b> na Hotmart, com Pix ou cartão.<span data-prazo></span></p></div></li>
+        <li class="rv" style="--d:1"><span class="n">02</span><div><h3>O site abre liberado.</h3><p>Depois de pagar você volta pra cá e ele pede a fatura. O acesso também chega no e-mail da compra, com um código pra usar em outro aparelho.</p></div></li>
+        <li class="rv" style="--d:2"><span class="n">03</span><div><h3>Você solta o PDF da fatura.</h3><p>A retrospectiva completa abre na hora, com a planilha pra baixar. Vale pras próximas faturas também.</p></div></li>
+      </ol>
+      <p class="dica rv"><b>Cadê a fatura?</b> O banco manda todo mês no e-mail (busca por <b>fatura</b>) e também dá pra baixar no app do banco. Com uma já funciona; com várias, os meses saem juntos.</p>
+    </div>
+  </section>
 
-  <h2>Como funciona</h2>
-  <ol class="passos">
-    <li><b>Você garante o acesso.</b> <span data-preco>R$ 19,90</span> na Hotmart, com Pix ou cartão.<span data-prazo></span></li>
-    <li><b>O site abre liberado.</b> Depois de pagar você volta pra cá e ele pede a fatura. O acesso também chega no e-mail da compra, com um código pra usar em outro aparelho.</li>
-    <li><b>Você solta o PDF da fatura.</b> A retrospectiva completa abre na hora, com a planilha pra baixar. Vale pras próximas faturas também.</li>
-  </ol>
-  <div class="garantia">
-    <span class="num">7</span>
-    <p><b>dias de garantia</b>Não curtiu, ou a sua fatura não abriu? São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</p>
-  </div>
+  <section class="sec s-priv">
+    <div class="cx">
+      <p class="rot rv">E A MINHA FATURA, VAI PRA ONDE?</p>
+      <h2 class="t rv" style="--d:1">Pra <em>lugar nenhum.</em></h2>
+      <div class="zeros">
+        <div class="rv"><b>0</b><span>arquivos enviados. A conta é feita no seu navegador.</span></div>
+        <div class="rv" style="--d:1"><b>0</b><span>cadastros no site. Você só escolhe o PDF que o banco já te manda.</span></div>
+        <div class="rv" style="--d:2"><b>0</b><span>senhas de banco. Ninguém pede, nem agora nem depois.</span></div>
+      </div>
+      <div class="aviao rv" id="aviao">
+        <div class="aviao-topo"><span>✈️ Modo avião</span><button class="chave" type="button" role="switch" aria-checked="false" aria-label="Ligar o modo avião da demonstração" id="chave"></button></div>
+        <div class="aviao-log" aria-live="polite">
+          <p><span>Internet</span><b id="av-net">ligada</b></p>
+          <p><span>fatura.pdf</span><b id="av-pdf">esperando</b></p>
+          <p><span>Saiu do aparelho</span><b>0 bytes</b></p>
+        </div>
+        <div class="aviao-barra"><i></i></div>
+        <small><b>Isso aqui é uma demonstração: liga a chave.</b> O teste de verdade é seu: na tela de escolher a fatura, espera aparecer "Leitor pronto", liga o modo avião do celular e só depois escolhe o arquivo. Funciona igual.</small>
+      </div>
+      <details class="ti"><summary>PRA QUEM É DE TI</summary><p>O site é estático e a conta roda no navegador. A página tem uma regra de segurança (Content-Security-Policy) que proíbe o navegador de se conectar com qualquer endereço que não seja o próprio ano.ringue.app, fora o contador de visitas, que não leva nenhum dado da fatura: nenhum valor, loja ou categoria. Dá pra ver na aba Rede do inspetor.</p></details>
+    </div>
+  </section>
 
-  <h2>E a minha fatura, vai pra onde?</h2>
-  <ul class="lista">
-    <li><b>Pra lugar nenhum</b>A conta é feita no seu navegador. O arquivo não é enviado pra nenhum servidor.</li>
-    <li><b>Sem cadastro e sem senha do banco</b>Você só escolhe o PDF que o banco já te manda.</li>
-    <li><b>Dá pra conferir</b>Na tela de escolher a fatura, espera aparecer "Leitor pronto", liga o modo avião e só depois escolhe o arquivo: funciona igual.</li>
-  </ul>
+  <section class="sec s-oferta" id="oferta">
+    <div class="cx">
+      <div class="ladoA">
+        <p class="rot rv">A CONTA</p>
+        <h2 class="t rv" style="--d:1">Tudo isso por <em data-preco>R$ 19,90.</em></h2>
+      </div>
+      <div class="cupom rv">
+        <p class="cupom-t">CADÊ? · RETROSPECTIVA COMPLETA</p>
+        <ul>
+          <li>Assinaturas, uma por uma<i></i><b>incluso</b></li>
+          <li>Parcelas que ainda vêm<i></i><b>incluso</b></li>
+          <li>Compra por compra, com correção<i></i><b>incluso</b></li>
+          <li>Meta de 2027<i></i><b>incluso</b></li>
+          <li>Planilha (Excel e Google)<i></i><b>incluso</b></li>
+          <li>Próximas faturas<i></i><b>incluso</b></li>
+          <li>Mensalidade<i></i><b>R$ 0,00</b></li>
+        </ul>
+        <p class="cupom-total">TOTAL<b data-preco>R$ 19,90</b></p>
+        <p class="cupom-obs">uma vez só<span data-prazo-extra></span></p>
+        <span class="carimbo">7 DIAS DE<br>GARANTIA</span>
+      </div>
+      <div class="ladoA">
+        <a class="bt bt-preto rv" href="../" data-checkout="retro_oferta" data-marcar="retro_comprar_oferta">Quero a minha retrospectiva completa<small data-preco-botao>R$ 19,90 · uma vez só</small></a>
+        <p class="garante rv">Pix ou cartão pela Hotmart · sem mensalidade</p>
+        <p class="troco rv"><b>Não curtiu, ou a sua fatura não abriu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</p>
+      </div>
+    </div>
+  </section>
 
-  <h2>Antes de comprar</h2>
-  <details class="faq"><summary>Preciso de quê?</summary><p>Só do PDF da fatura do cartão. O banco manda todo mês no e-mail (busca por <b>fatura</b>) e também dá pra baixar no app do banco. Com uma fatura já funciona; com várias, os meses saem juntos.</p></details>
-  <details class="faq"><summary>Funciona com o meu banco?</summary><p>Foi feito pra ler fatura em PDF de qualquer banco. Se a sua não abrir, são 7 dias pra pedir o dinheiro de volta.</p></details>
-  <details class="faq"><summary>É assinatura?</summary><p>Não. Você paga uma vez. Neste aparelho o acesso fica salvo; em outro, é só entrar com o código que chega pela Hotmart.</p></details>
-  <details class="faq"><summary>Quem cobra? Que dados pedem?</summary><p>Quem cobra é a Hotmart, com Pix ou cartão. Ela pede nome, e-mail e CPF, que é exigência da nota fiscal. A sua fatura ela nunca vê.</p></details>
-  <details class="faq"><summary>Dá pra ver alguma coisa antes de pagar?</summary><p>Dá. A parte grátis mostra as 3 maiores categorias, quanto pinga por ano em assinatura e a assinatura que mais pesa. <a href="../?e=arquivo" data-marcar="retro_gratis_faq">Solta a fatura aqui →</a></p></details>
+  <section class="sec s-faq">
+    <div class="cx">
+      <p class="rot rv">ANTES DE COMPRAR</p>
+      <h2 class="t rv" style="--d:1">Pode <em>perguntar.</em></h2>
+      <details class="faq"><summary>Preciso de quê?</summary><p>Só do PDF da fatura do cartão. O banco manda todo mês no e-mail (busca por <b>fatura</b>) e também dá pra baixar no app do banco. Com uma fatura já funciona; com várias, os meses saem juntos.</p></details>
+      <details class="faq"><summary>Funciona com o meu banco?</summary><p>Foi feito pra ler fatura em PDF de qualquer banco. Se a sua não abrir, são 7 dias pra pedir o dinheiro de volta.</p></details>
+      <details class="faq"><summary>É assinatura?</summary><p>Não. Você paga uma vez. Neste aparelho o acesso fica salvo; em outro, é só entrar com o código que chega pela Hotmart.</p></details>
+      <details class="faq"><summary>Quem cobra? Que dados pedem?</summary><p>Quem cobra é a Hotmart, com Pix ou cartão. Ela pede nome, e-mail e CPF, que é exigência da nota fiscal. A sua fatura ela nunca vê.</p></details>
+      <details class="faq"><summary>Dá pra ver alguma coisa antes de pagar?</summary><p>Dá. A parte grátis mostra as 3 maiores categorias, quanto pinga por ano em assinatura e a assinatura que mais pesa. <a href="../?e=arquivo" data-marcar="retro_gratis_faq">Solta a fatura aqui →</a></p></details>
+    </div>
+  </section>
 
-  <a class="btn" id="cta-fim" href="../" data-checkout="retro_fim" data-marcar="retro_comprar_fim"><b>Quero a minha retrospectiva completa</b><small data-preco-botao>R$ 19,90 · uma vez só</small></a>
-  <p class="sob">Pix ou cartão pela Hotmart · sem mensalidade · 7 dias de garantia</p>
-  <a class="link-sec" href="../?e=arquivo" data-marcar="retro_gratis_fim">Quer ver a parte grátis antes? Solta a fatura aqui →</a>
-  <p class="rodape"><a href="../?e=capa">Ver o site e um exemplo inteiro</a> · <a href="../privacidade.html">Privacidade, contato e reembolso</a></p>
+  <section class="sec s-fim">
+    <div class="cx">
+      <h2 class="t rv">E o seu, <em>cadê?</em></h2>
+      <a class="bt bt-preto rv" id="cta-fim" href="../" data-checkout="retro_fim" data-marcar="retro_comprar_fim">Quero a minha retrospectiva completa<small data-preco-botao>R$ 19,90 · uma vez só</small></a>
+      <p class="garante rv">Pix ou cartão pela Hotmart · sem mensalidade · 7 dias de garantia</p>
+      <a class="livre rv" href="../?e=arquivo" data-marcar="retro_gratis_fim">Ver a parte grátis antes: solta a fatura aqui →</a>
+    </div>
+  </section>
 </main>
-<div class="barra-compra" id="barra-compra">
+
+<footer class="rodape">
+  <div class="cx">
+    <p class="marcona" aria-hidden="true"><b>?</b>CADÊ?</p>
+    <p>O CADÊ? não é banco, não pede senha e não guarda a sua fatura.</p>
+    <p>Dúvida? Chama no direct do <a data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">@cade.fatura</a>.</p>
+    <p><a href="../?e=capa">Ver o site e um exemplo inteiro</a> · <a href="../privacidade.html">Privacidade, contato e reembolso</a></p>
+  </div>
+</footer>
+
+<div class="barra" id="barra-compra">
   <span><span data-preco>R$ 19,90</span><small data-prazo-curto>uma vez só</small></span>
   <a href="../" data-checkout="retro_barra" data-marcar="retro_comprar_barra">Quero a minha</a>
 </div>
-<script src="../js/config.js?v=202612220100"></script>
-<script src="../js/paginas.js?v=202612220100"></script>
+<script src="../js/config.js?v=202612221500"></script>
+<script src="../js/paginas.js?v=202612221500"></script>
+<script src="../js/venda.js?v=202612221500"></script>
 </body>
 </html>

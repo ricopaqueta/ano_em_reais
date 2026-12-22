@@ -17,6 +17,9 @@
   cada("[data-prazo]", function (el) { el.textContent = prazo; });
   cada("[data-prazo-curto]", function (el) { el.textContent = prazoCurto; });
   cada("[data-preco-botao]", function (el) { el.textContent = nb(preco) + " " + (prazo ? prazoCurto : "· uma vez só"); });
+  cada("[data-prazo-extra]", function (el) { el.textContent = prazo ? " · " + prazoCurto : ""; });
+  // o @ do Instagram vem da configuração: trocou lá, troca aqui
+  if (C.INSTAGRAM) cada("[data-ig]", function (a) { a.href = "https://instagram.com/" + C.INSTAGRAM; a.textContent = "@" + C.INSTAGRAM; });
 
   // de onde a pessoa chegou (anúncio, bio...): só o nome curto do link, limpo, e fica só nesta aba. O site principal lê o mesmo valor.
   var ORIGEM = PAG;
@@ -34,6 +37,7 @@
   // contagem só no site de verdade (no servidor local não conta nada)
   var medir = !!C.UMAMI_ID && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), fila = [];
   function marcar(nome) { try { if (!medir) return; if (window.umami) window.umami.track(nome); else fila.push(nome); } catch (e) {} }
+  window.CadeMarcar = marcar; // a página de venda com movimento (venda.js) conta os toques dela por aqui
   if (medir) {
     var s = document.createElement("script");
     s.defer = true; s.src = "https://cloud.umami.is/script.js"; s.setAttribute("data-website-id", C.UMAMI_ID);
@@ -60,15 +64,33 @@
     abriuDuvida = true; marcar(PAG + "_duvida");
   }, true);
 
-  // a barra de compra aparece depois que o botão do topo saiu da tela e some quando o do fim aparece
+  // a barra de compra aparece depois que o botão do topo saiu de cena e some enquanto outro botão grande de compra estiver na tela
   var barra = document.getElementById("barra-compra"), topo = document.getElementById("cta-topo"), fimCta = document.getElementById("cta-fim");
+  var palco = document.querySelector(".palco"), outros = [];
+  cada("a[data-checkout]", function (a) { if (barra && !barra.contains(a) && a !== topo && a !== fimCta) outros.push(a); });
   function ajustarBarra() {
     if (!barra || !topo) return;
-    var passou = topo.getBoundingClientRect().bottom < 0;
-    var noFim = fimCta && fimCta.getBoundingClientRect().top < window.innerHeight;
-    barra.classList.toggle("ativa", passou && !noFim);
+    var alt = window.innerHeight;
+    // no palco que troca de capítulo, o botão do topo some sem sair da tela: aí quem manda é o capítulo
+    var noPalco = palco && document.documentElement.classList.contains("js") && palco.getBoundingClientRect().bottom > 0;
+    var passou = noPalco ? palco.getAttribute("data-i") !== "0" : topo.getBoundingClientRect().bottom < 0;
+    var noFim = fimCta && fimCta.getBoundingClientRect().top < alt;
+    var outro = outros.some(function (a) { var r = a.getBoundingClientRect(); return r.bottom > 0 && r.top < alt; });
+    barra.classList.toggle("ativa", passou && !noFim && !outro);
   }
-  if (barra && topo) { window.addEventListener("scroll", ajustarBarra, { passive: true }); window.addEventListener("resize", ajustarBarra); ajustarBarra(); }
+  // na rolagem, uma conta por quadro (não uma por evento)
+  var barraPedida = false;
+  function pedirBarra() {
+    if (barraPedida) return;
+    barraPedida = true;
+    (window.requestAnimationFrame || setTimeout)(function () { barraPedida = false; ajustarBarra(); });
+  }
+  if (barra && topo) {
+    window.addEventListener("scroll", pedirBarra, { passive: true });
+    window.addEventListener("resize", pedirBarra);
+    document.addEventListener("cade:capitulo", ajustarBarra);
+    ajustarBarra();
+  }
 
   document.addEventListener("click", function (e) {
     var m = e.target.closest("[data-marcar]");
