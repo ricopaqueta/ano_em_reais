@@ -49,9 +49,22 @@
       fundos.forEach(function (f, k) { f.classList.toggle("on", fixo && k < i); });
       if (conta) conta.textContent = (i + 1) + " / " + caps.length;
       trocarTela(i);
+      auto();
       if (i >= 1) marcar("retro_tour");
       if (i === caps.length - 1) marcar("retro_tour_fim");
       try { document.dispatchEvent(new Event("cade:capitulo")); } catch (e) {}
+    }
+
+    // na capa, antes de rolar, o aparelho passa as telas sozinho (igual stories): o produto aparece funcionando sem a pessoa fazer nada.
+    // Saiu da capa, quem manda é a rolagem.
+    var tAuto = 0;
+    function auto() {
+      clearTimeout(tAuto);
+      if (calmo || atual !== 0 || slides.length < 2) return;
+      tAuto = setTimeout(function () {
+        if (atual === 0 && !document.hidden) trocarTela((tela + 1) % slides.length);
+        auto();
+      }, tela <= 0 ? 3000 : 2400);
     }
 
     // mede a tela e decide: palco fixo (cabe a capa inteira) ou coluna normal (celular deitado, janela baixa)
@@ -99,7 +112,7 @@
       // tocar no aparelho passa pra próxima tela, igual stories
       fone.addEventListener("click", function () {
         marcar("retro_fone");
-        if (!fixo) { trocarTela((tela + 1) % slides.length); return; }
+        if (!fixo) { trocarTela((tela + 1) % slides.length); auto(); return; }
         var topo = tour.getBoundingClientRect().top + window.pageYOffset;
         var alvo = atual < caps.length - 1 ? topo + passo * (atual + 1) : topo + tour.offsetHeight;
         try { window.scrollTo({ top: alvo, behavior: calmo ? "auto" : "smooth" }); } catch (e) { window.scrollTo(0, alvo); }

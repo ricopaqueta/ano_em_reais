@@ -28,10 +28,17 @@
     ORIGEM = (q.get("utm_campaign") || q.get("utm_source") || q.get("r") || sessionStorage.getItem("cade_origem") || PAG).replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || PAG;
     sessionStorage.setItem("cade_origem", ORIGEM);
   } catch (e) {}
+  // quem veio de anúncio da Meta: o código daquele clique (o "fbclid" que a própria Meta põe no link) segue junto pro checkout da Hotmart,
+  // pra plataforma de anúncio saber que o anúncio gerou a venda. Fica só nesta aba e nenhum dado da fatura vai junto. Está dito na página de privacidade.
+  var CLIQUE = "";
+  try {
+    CLIQUE = (new URLSearchParams(location.search).get("fbclid") || sessionStorage.getItem("cade_clique") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 600);
+    if (CLIQUE) sessionStorage.setItem("cade_clique", CLIQUE);
+  } catch (e) {}
   // botão de compra: o checkout da Hotmart, com a origem e o lugar do botão pro relatório de vendas
   cada("[data-checkout]", function (a) {
     if (!C.CHECKOUT_URL) { a.removeAttribute("href"); a.classList.add("desligado"); a.textContent = "Em breve"; return; }
-    a.href = C.CHECKOUT_URL + (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + "src=" + encodeURIComponent(ORIGEM) + "&sck=" + encodeURIComponent(a.getAttribute("data-checkout"));
+    a.href = C.CHECKOUT_URL + (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + "src=" + encodeURIComponent(ORIGEM) + "&sck=" + encodeURIComponent(a.getAttribute("data-checkout")) + (CLIQUE ? "&fbclid=" + CLIQUE : "");
   });
 
   // contagem só no site de verdade (no servidor local não conta nada)

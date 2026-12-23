@@ -33,6 +33,14 @@
     sessionStorage.setItem("cade_origem", ORIGEM);
   } catch (e) {}
 
+  // quem veio de anúncio da Meta: o código daquele clique (o "fbclid" que a própria Meta põe no link) segue junto pro checkout da Hotmart,
+  // pra plataforma de anúncio saber que o anúncio gerou a venda. Fica só nesta aba e nenhum dado da fatura vai junto. Está dito na página de privacidade.
+  var CLIQUE = "";
+  try {
+    CLIQUE = (new URLSearchParams(location.search).get("fbclid") || sessionStorage.getItem("cade_clique") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 600);
+    if (CLIQUE) sessionStorage.setItem("cade_clique", CLIQUE);
+  } catch (e) {}
+
   var estado = { r: null, exemplo: false, slides: [], i: 0, marcas: {}, lidos: null, ajustes: {}, vistos: {}, chute: null, voltarPara: null, naoGuardar: false, vistosSlides: {} };
   // correções de categoria que a pessoa fez (loja -> categoria). Ficam só neste aparelho.
   var CHAVE_AJUSTES = "anoemreais_ajustes";
@@ -363,6 +371,9 @@
     if (passoChute > 0 && passoChute < PERGUNTAS.length) { passoChute--; desenharChute(); } else ir("inicio");
   });
   $("#ir-chute").addEventListener("click", abrirChute);
+  // "Ver a completa por dentro", no quadro de graça × completa da capa: leva pra página de venda
+  var verCompleta = $("#ver-completa");
+  if (verCompleta) verCompleta.addEventListener("click", function () { marcar("capa_ver_completa", null, true); });
   // o chute que veio no link guardado (outro navegador) e a entrada direta pelo chute (?e=chute)
   try {
     var qc = new URLSearchParams(location.search), pLink = (qc.get("p") || "").match(/^[0-3]{3}$/);
@@ -639,7 +650,7 @@
     if (estado.exemplo) return '<button class="btn btn-grande acao" data-abrir-completo>Ver a retrospectiva completa do exemplo</button>';
     if (liberado()) return '<button class="btn btn-grande acao" data-abrir-completo>Abrir minha retrospectiva completa</button>';
     if (!C.CHECKOUT_URL) return '<span class="btn btn-grande desligado">Em breve</span>';
-    var href = C.CHECKOUT_URL + (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + "src=" + encodeURIComponent(ORIGEM) + "&sck=" + encodeURIComponent(lugar);
+    var href = C.CHECKOUT_URL + (C.CHECKOUT_URL.indexOf("?") > -1 ? "&" : "?") + "src=" + encodeURIComponent(ORIGEM) + "&sck=" + encodeURIComponent(lugar) + (CLIQUE ? "&fbclid=" + CLIQUE : "");
     return '<a class="btn btn-grande btn-oferta acao" data-comprar data-lugar="' + esc(lugar) + '" href="' + esc(href) + '" target="_blank" rel="noopener"><b>Ver a retrospectiva completa</b><small>' + (PRAZO_CURTO ? esc(PRAZO_CURTO) : esc(C.PRECO || "R$ 19,90").replace(" ", "\u00a0") + " · uma vez só") + "</small></a>";
   }
 
@@ -681,8 +692,12 @@
     }
     return { cor: "#e2231a", escuro: true, oferta: true, kicker: "A RETROSPECTIVA COMPLETA", grande: grande, texto: texto,
       extra: (outras.length ? linhasBorradas(outras, 3) : "") +
-        '<p class="inclui">Abre na hora, aqui no site: ' + (outras.length ? (outras.length > 1 ? "o nome dessas " + outras.length : "o nome dessa") + " e o caminho pra cancelar, " : "") +
-        (nCats === 1 ? "a categoria" : "as " + nCats + " categorias") + " compra por compra" + (pc.futuro > 0 ? ", as parcelas que ainda vêm" : "") + ", a meta de 2027 e a planilha.</p>" + botaoOferta("slide") +
+        // o que abre ao pagar, em lista de bater o olho (antes era um parágrafo corrido)
+        '<ul class="inclui abre-lista"><li class="abre-t">Abre na hora, aqui no site:</li>' +
+        (outras.length ? "<li>" + (outras.length > 1 ? "O nome dessas " + outras.length : "O nome dessa") + " e o caminho pra cancelar</li>" : "") +
+        "<li>" + (nCats === 1 ? "A categoria" : "As " + nCats + " categorias") + ", compra por compra</li>" +
+        (pc.futuro > 0 ? "<li>As parcelas que ainda vêm, uma por uma</li>" : "") +
+        "<li>A meta de 2027 e a planilha pronta</li></ul>" + botaoOferta("slide") +
         COMO_COMPRA.replace("🔒 É seguro? Como funciona a compra", "🔒 Sem mensalidade · Pix ou cartão · 7 dias de garantia") };
   }
 

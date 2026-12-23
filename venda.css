@@ -330,3 +330,7 @@ details.faq a { color: var(--vermelho); font-weight: 800; }
   .js .rv { opacity: 1; transform: none; transition: none; }
   .js .fone, .sl, .js .cap, .fundo, .barra { transition-duration: 0.01s; }
 }
+
+/* dez/2026, clareza: a oferta vem logo depois do passeio e os três passos colam nela; o chute (caminho grátis) fica antes das dúvidas */
+.s-oferta + .s-como { padding-top: 6px; }
+.s-chute + .s-faq { padding-top: 76px; }

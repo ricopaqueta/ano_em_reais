@@ -16,8 +16,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
 <link rel="preload" href="../fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fontes/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../venda.css?v=202612221500">
-<script src="../js/venda-pre.js?v=202612221500"></script>
+<link rel="stylesheet" href="../venda.css?v=202612231200">
+<script src="../js/venda-pre.js?v=202612231200"></script>
 </head>
 <body class="v" data-pagina="retro">
 
@@ -149,39 +149,42 @@
 </div>
 
 <main>
-  <section class="sec s-chute" id="chute">
+  <section class="sec s-oferta" id="oferta">
     <div class="cx">
       <div class="ladoA">
-        <p class="rot rv">ANTES DA FATURA</p>
-        <h2 class="t rv" style="--d:1">Chuta: quanto vai <em>por mês?</em></h2>
-        <div class="chips rv" style="--d:2">
-          <button class="chip-b on" type="button" data-q="0" aria-pressed="true">🛵 Delivery</button>
-          <button class="chip-b" type="button" data-q="1" aria-pressed="false">📺 Assinaturas</button>
-          <button class="chip-b" type="button" data-q="2" aria-pressed="false">🚗 Uber e 99</button>
-        </div>
+        <p class="rot rv">A CONTA</p>
+        <h2 class="t rv" style="--d:1">Tudo isso por <em data-preco>R$ 19,90.</em></h2>
       </div>
-      <div class="mesa rv" style="--d:3">
-        <p class="mesa-q" id="mesa-q">iFood, Rappi, Zé Delivery… tudo que chega na porta e passa no cartão.</p>
-        <output class="mesa-v" id="mesa-v" for="mesa-r">R$ 300<small>/mês</small></output>
-        <input type="range" id="mesa-r" min="0" max="1000" step="10" value="300" aria-label="Quanto vai por mês em delivery">
-        <div class="mesa-esc"><span>R$ 0</span><span id="mesa-max">R$ 1.000+</span></div>
-        <p class="mesa-ano">Somando os três, em um ano:<b id="mesa-ano">R$ 6.600</b></p>
-        <p class="mesa-res" id="mesa-res">Delivery R$ 300 · Assinaturas R$ 100 · Uber e 99 R$ 150</p>
+      <div class="cupom rv">
+        <p class="cupom-t">CADÊ? · RETROSPECTIVA COMPLETA</p>
+        <ul>
+          <li>Assinaturas, uma por uma<i></i><b>incluso</b></li>
+          <li>Parcelas que ainda vêm<i></i><b>incluso</b></li>
+          <li>Compra por compra, com correção<i></i><b>incluso</b></li>
+          <li>Meta de 2027<i></i><b>incluso</b></li>
+          <li>Planilha (Excel e Google)<i></i><b>incluso</b></li>
+          <li>Próximas faturas<i></i><b>incluso</b></li>
+          <li>Mensalidade<i></i><b>R$ 0,00</b></li>
+        </ul>
+        <p class="cupom-total">TOTAL<b data-preco>R$ 19,90</b></p>
+        <p class="cupom-obs">uma vez só<span data-prazo-extra></span></p>
+        <span class="carimbo">7 DIAS DE<br>GARANTIA</span>
       </div>
       <div class="ladoA">
-        <p class="chute-fim rv">Chute é chute. A fatura do cartão diz o número de verdade, e eu comparo um por um.</p>
-        <a class="bt bt-linha rv" id="chute-ir" href="../?e=arquivo" data-marcar="retro_chute_conferir">Conferir de graça com a minha fatura →</a>
+        <a class="bt bt-preto rv" href="../" data-checkout="retro_oferta" data-marcar="retro_comprar_oferta">Quero a minha retrospectiva completa<small data-preco-botao>R$ 19,90 · uma vez só</small></a>
+        <p class="garante rv">Pix ou cartão pela Hotmart · sem mensalidade</p>
+        <p class="troco rv"><b>Não curtiu, ou a sua fatura não abriu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</p>
       </div>
     </div>
   </section>
 
   <section class="sec s-como">
     <div class="cx">
-      <p class="rot rv">COMO FUNCIONA</p>
+      <p class="rot rv">COMO FUNCIONA A COMPRA</p>
       <h2 class="t rv" style="--d:1">Três passos e <em>pronto.</em></h2>
       <ol class="passos3">
-        <li class="rv"><span class="n">01</span><div><h3>Você garante o acesso.</h3><p><b data-preco>R$ 19,90</b> na Hotmart, com Pix ou cartão.<span data-prazo></span></p></div></li>
-        <li class="rv" style="--d:1"><span class="n">02</span><div><h3>O site abre liberado.</h3><p>Depois de pagar você volta pra cá e ele pede a fatura. O acesso também chega no e-mail da compra, com um código pra usar em outro aparelho.</p></div></li>
+        <li class="rv"><span class="n">01</span><div><h3>Você paga na Hotmart.</h3><p><b data-preco>R$ 19,90</b>, uma vez só, com Pix ou cartão.<span data-prazo></span></p></div></li>
+        <li class="rv" style="--d:1"><span class="n">02</span><div><h3>O site abre liberado.</h3><p>Pagou, a Hotmart te traz de volta pra cá com tudo aberto. O acesso também chega no e-mail da compra, com um código pra usar em outro aparelho.</p></div></li>
         <li class="rv" style="--d:2"><span class="n">03</span><div><h3>Você solta o PDF da fatura.</h3><p>A retrospectiva completa abre na hora, com a planilha pra baixar. Vale pras próximas faturas também.</p></div></li>
       </ol>
       <p class="dica rv"><b>Cadê a fatura?</b> O banco manda todo mês no e-mail (busca por <b>fatura</b>) e também dá pra baixar no app do banco. Com uma já funciona; com várias, os meses saem juntos.</p>
@@ -211,31 +214,28 @@
     </div>
   </section>
 
-  <section class="sec s-oferta" id="oferta">
+  <section class="sec s-chute" id="chute">
     <div class="cx">
       <div class="ladoA">
-        <p class="rot rv">A CONTA</p>
-        <h2 class="t rv" style="--d:1">Tudo isso por <em data-preco>R$ 19,90.</em></h2>
+        <p class="rot rv">AINDA NA DÚVIDA? É DE GRAÇA</p>
+        <h2 class="t rv" style="--d:1">Chuta: quanto vai <em>por mês?</em></h2>
+        <div class="chips rv" style="--d:2">
+          <button class="chip-b on" type="button" data-q="0" aria-pressed="true">🛵 Delivery</button>
+          <button class="chip-b" type="button" data-q="1" aria-pressed="false">📺 Assinaturas</button>
+          <button class="chip-b" type="button" data-q="2" aria-pressed="false">🚗 Uber e 99</button>
+        </div>
       </div>
-      <div class="cupom rv">
-        <p class="cupom-t">CADÊ? · RETROSPECTIVA COMPLETA</p>
-        <ul>
-          <li>Assinaturas, uma por uma<i></i><b>incluso</b></li>
-          <li>Parcelas que ainda vêm<i></i><b>incluso</b></li>
-          <li>Compra por compra, com correção<i></i><b>incluso</b></li>
-          <li>Meta de 2027<i></i><b>incluso</b></li>
-          <li>Planilha (Excel e Google)<i></i><b>incluso</b></li>
-          <li>Próximas faturas<i></i><b>incluso</b></li>
-          <li>Mensalidade<i></i><b>R$ 0,00</b></li>
-        </ul>
-        <p class="cupom-total">TOTAL<b data-preco>R$ 19,90</b></p>
-        <p class="cupom-obs">uma vez só<span data-prazo-extra></span></p>
-        <span class="carimbo">7 DIAS DE<br>GARANTIA</span>
+      <div class="mesa rv" style="--d:3">
+        <p class="mesa-q" id="mesa-q">iFood, Rappi, Zé Delivery… tudo que chega na porta e passa no cartão.</p>
+        <output class="mesa-v" id="mesa-v" for="mesa-r">R$ 300<small>/mês</small></output>
+        <input type="range" id="mesa-r" min="0" max="1000" step="10" value="300" aria-label="Quanto vai por mês em delivery">
+        <div class="mesa-esc"><span>R$ 0</span><span id="mesa-max">R$ 1.000+</span></div>
+        <p class="mesa-ano">Somando os três, em um ano:<b id="mesa-ano">R$ 6.600</b></p>
+        <p class="mesa-res" id="mesa-res">Delivery R$ 300 · Assinaturas R$ 100 · Uber e 99 R$ 150</p>
       </div>
       <div class="ladoA">
-        <a class="bt bt-preto rv" href="../" data-checkout="retro_oferta" data-marcar="retro_comprar_oferta">Quero a minha retrospectiva completa<small data-preco-botao>R$ 19,90 · uma vez só</small></a>
-        <p class="garante rv">Pix ou cartão pela Hotmart · sem mensalidade</p>
-        <p class="troco rv"><b>Não curtiu, ou a sua fatura não abriu?</b> São 7 dias pra pedir o dinheiro de volta pela própria Hotmart.</p>
+        <p class="chute-fim rv">Chute é chute. A fatura do cartão diz o número de verdade, e eu comparo um por um.</p>
+        <a class="bt bt-linha rv" id="chute-ir" href="../?e=arquivo" data-marcar="retro_chute_conferir">Conferir de graça com a minha fatura →</a>
       </div>
     </div>
   </section>
@@ -275,8 +275,8 @@
   <span><span data-preco>R$ 19,90</span><small data-prazo-curto>uma vez só</small></span>
   <a href="../" data-checkout="retro_barra" data-marcar="retro_comprar_barra">Quero a minha</a>
 </div>
-<script src="../js/config.js?v=202612221500"></script>
-<script src="../js/paginas.js?v=202612221500"></script>
-<script src="../js/venda.js?v=202612221500"></script>
+<script src="../js/config.js?v=202612231200"></script>
+<script src="../js/paginas.js?v=202612231200"></script>
+<script src="../js/venda.js?v=202612231200"></script>
 </body>
 </html>
