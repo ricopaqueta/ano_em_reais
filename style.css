@@ -864,3 +864,15 @@ body.papel .senha-box { border: 1.5px solid var(--preto); border-radius: 18px; }
   .oferta-slide .extra .btn-grande { padding: 15px 18px; margin-top: 10px; }
 }
 @media (max-height: 680px) { .oferta-slide ul.abre-lista { gap: 1px; margin: 6px 0 2px; } .oferta-slide ul.abre-lista .abre-t { display: none; } }
+/* ---- o chute em 5 toques: barra de avanço, a resposta de volta e o que só a fatura responde ---- */
+.chute-barra { height: 5px; margin: -6px 0 20px; background: rgba(22, 19, 15, 0.12); border-radius: 99px; overflow: hidden; }
+.chute-barra i { display: block; height: 100%; width: 6%; background: var(--preto); border-radius: 99px; transition: width 0.35s var(--solta); }
+.chute-eco { margin: 0 0 16px; padding: 10px 13px; background: #fffaf0; border-left: 4px solid var(--amarelo); border-radius: 4px 12px 12px 4px; font-size: 14.5px; line-height: 1.35; color: var(--preto); }
+.so-fatura-t { margin: 0 0 10px; font-size: 15px; color: #4f473b; }
+.so-fatura { list-style: none; margin: 0 0 20px; padding: 2px 14px; background: #fffaf0; border: 1px solid rgba(22, 19, 15, 0.14); border-radius: 18px; }
+.so-fatura li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; font-size: 15.5px; line-height: 1.25; color: var(--preto); }
+.so-fatura li + li { border-top: 1px solid #cbbda2; }
+.so-fatura b { flex: none; min-width: 38px; padding: 3px 9px; text-align: center; background: var(--amarelo); border: 2px solid var(--preto); border-radius: 8px; font: 900 15px var(--display); white-space: nowrap; }
+.so-fatura small { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vermelho); }
+.chute-corpo > .so-fatura, .chute-corpo > .so-fatura-t { animation-delay: 0.1s; }
+.chute-nota:empty { display: none; }

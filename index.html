@@ -25,8 +25,8 @@
 <meta name="apple-mobile-web-app-title" content="CADÊ?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffd23f'/><text x='50' y='76' font-size='76' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%2316130f'>?</text></svg>">
 <link rel="preload" href="fontes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612231200">
-<script src="js/pre.js?v=202612231200"></script>
+<link rel="stylesheet" href="style.css?v=202612241100">
+<script src="js/pre.js?v=202612241100"></script>
 </head>
 <body class="papel" data-tela="inicio">
 <main id="app">
@@ -51,11 +51,11 @@
     <section class="galeria rv" aria-label="O que você recebe">
       <p class="g-titulo">O que você recebe <small>telas reais, com dados inventados<span class="g-arrasta"> · arrasta pro lado →</span></small></p>
       <div class="g-trilho">
-        <figure><img src="telas/raiox.jpg?v=202612231200" alt="Tela: as 3 maiores categorias da fatura" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>As 3 categorias que mais levaram seu dinheiro</figcaption></figure>
-        <figure><img src="telas/pingando.jpg?v=202612231200" alt="Tela: quanto pinga por ano e a assinatura que mais pesa" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>Quanto pinga por ano e a assinatura que mais pesa</figcaption></figure>
-        <figure><img src="telas/capa.jpg?v=202612231200" alt="Exemplo da capa pra postar nos stories" loading="lazy" width="480" height="853"><figcaption><b class="g-gratis">GRÁTIS</b>Sua capa pra postar, sem valor em reais nem nome de loja</figcaption></figure>
-        <figure><img src="telas/completa.jpg?v=202612231200" alt="Tela: a retrospectiva completa, passo a passo" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Passo a passo pra decidir o que fica</figcaption></figure>
-        <figure><img src="telas/assinaturas.jpg?v=202612231200" alt="Tela: cada assinatura com o caminho pra cancelar" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Todas as cobranças, com o caminho pra cancelar</figcaption></figure>
+        <figure><img src="telas/raiox.jpg?v=202612241100" alt="Tela: as 3 maiores categorias da fatura" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>As 3 categorias que mais levaram seu dinheiro</figcaption></figure>
+        <figure><img src="telas/pingando.jpg?v=202612241100" alt="Tela: quanto pinga por ano e a assinatura que mais pesa" loading="lazy" width="480" height="849"><figcaption><b class="g-gratis">GRÁTIS</b>Quanto pinga por ano e a assinatura que mais pesa</figcaption></figure>
+        <figure><img src="telas/capa.jpg?v=202612241100" alt="Exemplo da capa pra postar nos stories" loading="lazy" width="480" height="853"><figcaption><b class="g-gratis">GRÁTIS</b>Sua capa pra postar, sem valor em reais nem nome de loja</figcaption></figure>
+        <figure><img src="telas/completa.jpg?v=202612241100" alt="Tela: a retrospectiva completa, passo a passo" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Passo a passo pra decidir o que fica</figcaption></figure>
+        <figure><img src="telas/assinaturas.jpg?v=202612241100" alt="Tela: cada assinatura com o caminho pra cancelar" loading="lazy" width="480" height="849"><figcaption><b class="g-pago">NO COMPLETO</b>Todas as cobranças, com o caminho pra cancelar</figcaption></figure>
       </div>
       <!-- de graça × a completa: o que a pessoa leva sem pagar e o que abre se pagar -->
       <div class="g-compara">
@@ -89,11 +89,12 @@
    </div>
   </section>
 
-  <!-- 1b. o chute: quem tá sem a fatura entra por aqui, uma pergunta por tela -->
+  <!-- 1b. o chute: quem tá sem a fatura entra por aqui, uma pergunta por tela (2 sobre a fatura + 3 chutes) -->
   <section class="tela tela-chute" id="chute" hidden>
     <div class="marca marca-chute"><button class="voltar" id="chute-voltar" aria-label="Voltar">←</button>CADÊ?</div>
     <!-- a primeira pergunta já vem escrita (igual à que o desenharChute monta no app.js): quem chega de anúncio vê na hora -->
-    <div class="chute-corpo" id="chute-corpo" data-pronto="0"><p class="kicker">RETROSPECTIVA DO CARTÃO · 1 DE 3</p><h2>Chuta: quanto vai por mês em <em>delivery?</em></h2><p class="sub-arquivo">iFood, Rappi, Zé Delivery… tudo que chega na porta e passa no cartão. Depois a sua fatura diz se você acertou.</p><div class="palpites"><button type="button" data-palpite="0">Até R$&nbsp;100</button><button type="button" data-palpite="1">R$&nbsp;100 a R$&nbsp;300</button><button type="button" data-palpite="2">R$&nbsp;300 a R$&nbsp;600</button><button type="button" data-palpite="3">Mais de R$&nbsp;600</button></div><p class="chute-nota">3 toques · grátis · sem cadastro</p></div>
+    <div class="chute-barra" aria-hidden="true"><i id="chute-barra"></i></div>
+    <div class="chute-corpo" id="chute-corpo" data-pronto="0"><p class="kicker">RETROSPECTIVA DO CARTÃO · 1 DE 5</p><h2>Quando a fatura do cartão chega, <em>o que acontece?</em></h2><p class="sub-arquivo">5 toques, sem cadastro. No fim você descobre se conhece a própria fatura.</p><div class="palpites"><button type="button" data-palpite="0">Pago e nem abro</button><button type="button" data-palpite="1">Olho o total e levo um susto</button><button type="button" data-palpite="2">Confiro compra por compra</button><button type="button" data-palpite="3">Já tive que parcelar a fatura</button></div><p class="chute-nota">5 toques · grátis · sem cadastro</p></div>
   </section>
 
   <!-- 2. o arquivo: o botão vem primeiro, a ajuda vem embaixo e fechada -->
@@ -217,11 +218,11 @@
 </nav>
 <div class="toast" id="toast" hidden></div>
 <footer class="rodape">CADÊ? · feito pra você descobrir pra onde vai o seu dinheiro. Não é banco nem consultoria financeira. A sua fatura não sai do seu aparelho.<br><a href="privacidade.html">Privacidade, contato e reembolso</a> · <a data-ig href="https://instagram.com/cade.fatura" target="_blank" rel="noopener">@cade.fatura</a></footer>
-<script src="js/config.js?v=202612231200"></script>
-<script src="js/nucleo.js?v=202612231200"></script>
-<script src="js/painel.js?v=202612231200"></script>
-<script src="js/completo.js?v=202612231200"></script>
-<script src="js/app.js?v=202612231200"></script>
-<script type="module" src="js/pdf.mjs?v=202612231200"></script>
+<script src="js/config.js?v=202612241100"></script>
+<script src="js/nucleo.js?v=202612241100"></script>
+<script src="js/painel.js?v=202612241100"></script>
+<script src="js/completo.js?v=202612241100"></script>
+<script src="js/app.js?v=202612241100"></script>
+<script type="module" src="js/pdf.mjs?v=202612241100"></script>
 </body>
 </html>

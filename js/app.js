@@ -307,7 +307,7 @@
   $("#guardar-depois").addEventListener("click", guardarPraDepois);
 
   // ---------------- o chute antes da fatura ----------------
-  // quem chega sem o PDF na mão começa por aqui: chuta em três toques e a fatura vira o jeito de conferir.
+  // quem chega sem o PDF na mão começa por aqui: cinco toques (duas perguntas fáceis e três chutes) e a fatura vira o jeito de conferir.
   // As faixas são por mês, no cartão, e batem com as categorias do raio-x.
   var CHAVE_PALPITE = "anoemreais_palpite";
   var PERGUNTAS = [
@@ -319,12 +319,27 @@
   function palpiteSalvo() { try { var p = JSON.parse(localStorage.getItem(CHAVE_PALPITE) || "null"); return palpiteValido(p) ? p : null; } catch (e) { return null; } }
   function faixa(q, k) { var c = q.cortes; return k === 0 ? "até " + brl0(c[0]) : k === 3 ? "mais de " + brl0(c[2]) : brl0(c[k - 1]) + " a " + brl0(c[k]); }
   function faixaDe(q, v) { return v <= q.cortes[0] ? 0 : v <= q.cortes[1] ? 1 : v <= q.cortes[2] ? 2 : 3; }
-  var passoChute = 0, palpite = {};
+  // antes dos chutes, duas perguntas fáceis sobre a relação com a fatura (um toque cada): a resposta vira o que eu destaco no fim.
+  // Ficam guardadas à parte do chute, só no aparelho.
+  var CHAVE_PERFIL = "anoemreais_perfil";
+  var PERFIL = [
+    { id: "susto", titulo: "Quando a fatura do cartão chega, <em>o que acontece?</em>", sub: "5 toques, sem cadastro. No fim você descobre se conhece a própria fatura.",
+      ops: ["Pago e nem abro", "Olho o total e levo um susto", "Confiro compra por compra", "Já tive que parcelar a fatura"],
+      eco: ["Então tem coisa aí dentro que você nunca viu.", "O total você já conhece. Falta saber do que ele é feito.", "Boa. Então você vai saber dizer se eu acertei.", "Sem julgamento. O primeiro passo é ver do que ela é feita."] },
+    { id: "dor", titulo: "E o que mais te <em>incomoda</em> nela?", sub: "Escolhe a que mais pega. É por ela que eu começo.",
+      ops: ["Não sei pra onde o dinheiro vai", "Assinatura que eu nem uso mais", "Parcela que não acaba nunca", "Delivery e Uber somando demais"],
+      eco: ["Anotado. As coisas que mais levaram seu dinheiro são a primeira coisa que eu te mostro.", "Anotado. Assinatura é a primeira coisa que eu procuro na fatura.", "Anotado. Eu somo quanto de parcela ainda vem pela frente.", "Anotado. Eu somo delivery e corrida, um por um."] }
+  ];
+  var PASSOS = PERFIL.map(function (q) { return { perfil: true, q: q }; }).concat(PERGUNTAS.map(function (q) { return { perfil: false, q: q }; }));
+  function perfilSalvo() {
+    try { var p = JSON.parse(localStorage.getItem(CHAVE_PERFIL) || "null") || {}, o = {}; PERFIL.forEach(function (q) { var k = p[q.id]; if (k === 0 || k === 1 || k === 2 || k === 3) o[q.id] = k; }); return o; } catch (e) { return {}; }
+  }
+  var passoChute = 0, palpite = {}, perfil = {};
   function chuteNaCapa() { var b = $("#ir-chute"); if (b && palpiteSalvo()) b.textContent = "Seu chute tá guardado · conferir com a fatura →"; }
   var chuteDireto = false; // chegou do anúncio e caiu direto na primeira pergunta
   function abrirChute(direto) {
     var salvo = palpiteSalvo();
-    palpite = salvo || {}; passoChute = salvo ? PERGUNTAS.length : 0;
+    palpite = salvo || {}; perfil = salvo ? perfilSalvo() : {}; passoChute = salvo ? PASSOS.length : 0;
     chuteDireto = direto === true;
     marcar(salvo ? "voltou_pro_chute" : chuteDireto ? "chute_direto" : "abriu_chute", null, true);
     ir("chute"); desenharChute();
@@ -335,40 +350,65 @@
     PERGUNTAS.forEach(function (q) { var k = p[q.id], c = q.cortes; lo += k ? c[k - 1] : 0; if (k === 3) aberto = true; else hi += c[k]; });
     return aberto ? "mais de " + brl0(lo * 12) : lo === 0 ? "até " + brl0(hi * 12) : brl0(lo * 12) + " a " + brl0(hi * 12);
   }
+  // a resposta de volta, em uma linha, no topo da pergunta seguinte. No chute é só a conta: a faixa por mês, vezes 12.
+  function ecoDoPasso(i) {
+    var p = PASSOS[i], q = p.q;
+    if (p.perfil) return q.eco[perfil[q.id]] || "";
+    var k = palpite[q.id], c = q.cortes;
+    return q.nome + ": " + (k === 0 ? "até " + brl0(c[0] * 12) : k === 3 ? "mais de " + brl0(c[2] * 12) : "de " + brl0(c[k - 1] * 12) + " a " + brl0(c[k] * 12)) + " no ano, pelo seu chute.";
+  }
+  // o que só a fatura responde (tudo isso aparece na leitura grátis); o que a pessoa disse que mais incomoda sobe pro topo
+  var SO_FATURA = [
+    ["O total que passou no cartão", "R$ ?"],
+    ["As 3 coisas que mais levaram seu dinheiro", "?"],
+    ["Quantas assinaturas tão te cobrando", "?"],
+    ["Quanto de parcela ainda vem pela frente", "R$ ?"],
+    ["Delivery e corrida: seu chute contra o real", "?"]
+  ];
+  function barraChute() { var b = $("#chute-barra"); if (b) b.style.width = Math.max(6, Math.round(Math.min(passoChute, PASSOS.length) / PASSOS.length * 100)) + "%"; }
   function desenharChute() {
-    var el = $("#chute-corpo"), n = PERGUNTAS.length;
+    var el = $("#chute-corpo"), n = PASSOS.length;
+    barraChute();
     // a primeira pergunta já vem escrita no index.html (pra aparecer antes do site carregar): não redesenha por cima dela
     var pronta = el.getAttribute("data-pronto") === "0"; el.removeAttribute("data-pronto");
     if (pronta && passoChute === 0) { window.scrollTo(0, 0); return; }
     if (passoChute < n) {
-      var q = PERGUNTAS[passoChute];
-      var primeira = passoChute === 0;
-      el.innerHTML = '<p class="kicker">' + (primeira ? "RETROSPECTIVA DO CARTÃO" : "CHUTA") + " · " + (passoChute + 1) + " DE " + n + "</p><h2>" + (primeira ? "Chuta: quanto vai por mês em <em>delivery?</em>" : q.titulo) + '</h2><p class="sub-arquivo">' + esc(q.sub) + (primeira ? " Depois a sua fatura diz se você acertou." : "") + '</p><div class="palpites">' +
-        [0, 1, 2, 3].map(function (k) { var t = faixa(q, k); return '<button type="button" data-palpite="' + k + '">' + t.charAt(0).toUpperCase() + t.slice(1) + "</button>"; }).join("") +
-        '</div><p class="chute-nota">' + (primeira ? "3 toques · grátis · sem cadastro" : "Sem pensar muito: vale o primeiro número que vier na cabeça.") + "</p>";
+      var p = PASSOS[passoChute], q = p.q, primeira = passoChute === 0, primeiroChute = !p.perfil && PASSOS[passoChute - 1] && PASSOS[passoChute - 1].perfil;
+      var eco = passoChute > 0 ? ecoDoPasso(passoChute - 1) : "";
+      el.innerHTML = (eco ? '<p class="chute-eco">' + esc(eco) + "</p>" : "") +
+        '<p class="kicker">' + (primeira ? "RETROSPECTIVA DO CARTÃO" : p.perfil ? "PERGUNTA" : "CHUTA") + " · " + (passoChute + 1) + " DE " + n + "</p><h2>" + (primeiroChute ? "Agora chuta: quanto vai por mês em <em>delivery?</em>" : q.titulo) + '</h2><p class="sub-arquivo">' + esc(q.sub) + (primeiroChute ? " Depois a sua fatura diz se você acertou." : "") + '</p><div class="palpites">' +
+        [0, 1, 2, 3].map(function (k) { var t = p.perfil ? q.ops[k] : faixa(q, k); return '<button type="button" data-palpite="' + k + '">' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + "</button>"; }).join("") +
+        '</div><p class="chute-nota">' + (primeira ? "5 toques · grátis · sem cadastro" : p.perfil ? "" : "Sem pensar muito: vale o primeiro número que vier na cabeça.") + "</p>";
     } else {
-      el.innerHTML = '<p class="kicker">SEU CHUTE</p><h2>Pelo seu chute, vão <em>' + chuteNoAno(palpite) + '</em> por ano nisso.</h2><ul class="palpite-lista">' +
-        PERGUNTAS.map(function (q) { return "<li><span>" + q.emoji + " " + esc(q.nome) + "</span><b>" + faixa(q, palpite[q.id]) + "/mês</b></li>"; }).join("") + "</ul>" +
-        '<button class="btn btn-grande" data-ir="arquivo">Conferir com a minha fatura →</button>' +
-        '<p class="sob-botao">Chute é chute. A fatura do cartão diz o número de verdade em segundos: eu comparo um por um.<br>Ela chega todo mês no seu e-mail: busca <b>fatura</b> e baixa o PDF.<br>Grátis · sem cadastro · a fatura não sai do seu celular</p>' +
+      var dor = perfil.dor, ordem = [0, 1, 2], topo = dor === 0 ? 1 : dor === 1 ? 2 : dor === 2 ? 3 : dor === 3 ? 4 : -1;
+      if (topo > -1) ordem = [topo].concat([0, 1, 2, 3, 4].filter(function (k) { return k !== topo; })).slice(0, 3); // três linhas: no celular pequeno o botão ainda cabe na primeira tela
+      el.innerHTML = '<p class="kicker">SEU CHUTE</p><h2>Pelo seu chute, vão <em>' + chuteNoAno(palpite) + '</em> por ano nisso.</h2>' +
+        '<p class="so-fatura-t">Chute é chute. O que só a sua fatura responde:</p><ul class="so-fatura">' +
+        ordem.map(function (k, i) { return "<li" + (i === 0 && topo > -1 ? ' class="sua"' : "") + "><span>" + (i === 0 && topo > -1 ? "<small>O que mais te incomoda</small>" : "") + esc(SO_FATURA[k][0]) + "</span><b>" + SO_FATURA[k][1] + "</b></li>"; }).join("") + "</ul>" +
+        '<button class="btn btn-grande" data-ir="arquivo">Ver o número de verdade →</button>' +
+        '<p class="sob-botao">A fatura chega todo mês no seu e-mail: busca <b>fatura</b> e baixa o PDF. Eu leio em segundos e comparo com o seu chute.<br>Grátis · sem cadastro · a fatura não sai do seu celular</p>' +
         '<div class="depois"><button class="btn-link" type="button" data-guardar>Tá sem a fatura agora? Guarda o link pra depois</button>' +
-        '<button class="btn-link" type="button" id="chute-refazer">Chutar de novo</button></div>';
+        '<button class="btn-link" type="button" id="chute-refazer">Responder de novo</button></div>';
     }
     window.scrollTo(0, 0);
   }
   $("#chute-corpo").addEventListener("click", function (e) {
     var b = e.target.closest("[data-palpite]");
     if (b) {
-      palpite[PERGUNTAS[passoChute].id] = +b.getAttribute("data-palpite"); passoChute++;
-      if (passoChute === PERGUNTAS.length) { try { localStorage.setItem(CHAVE_PALPITE, JSON.stringify(palpite)); } catch (er) {} marcar("chutou_tudo", null, true); chuteNaCapa(); }
+      var p = PASSOS[passoChute], k = +b.getAttribute("data-palpite");
+      if (!p || !(k >= 0 && k <= 3)) return;
+      if (p.perfil) { perfil[p.q.id] = k; try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfil)); } catch (er) {} marcar(p.q.id + "_" + k, null, true); }
+      else palpite[p.q.id] = k;
+      passoChute++;
+      if (passoChute === PASSOS.length) { try { localStorage.setItem(CHAVE_PALPITE, JSON.stringify(palpite)); } catch (er) {} marcar("chutou_tudo", null, true); chuteNaCapa(); }
       else marcar("chutou_" + passoChute, null, true);
       desenharChute(); return;
     }
     if (e.target.closest("[data-guardar]")) guardarPraDepois();
-    if (e.target.closest("#chute-refazer")) { palpite = {}; passoChute = 0; try { localStorage.removeItem(CHAVE_PALPITE); } catch (er) {} marcar("chutou_de_novo", null, true); desenharChute(); }
+    if (e.target.closest("#chute-refazer")) { palpite = {}; perfil = {}; passoChute = 0; try { localStorage.removeItem(CHAVE_PALPITE); localStorage.removeItem(CHAVE_PERFIL); } catch (er) {} marcar("chutou_de_novo", null, true); desenharChute(); }
   });
   $("#chute-voltar").addEventListener("click", function () {
-    if (passoChute > 0 && passoChute < PERGUNTAS.length) { passoChute--; desenharChute(); } else ir("inicio");
+    if (passoChute > 0 && passoChute < PASSOS.length) { passoChute--; desenharChute(); } else ir("inicio");
   });
   $("#ir-chute").addEventListener("click", abrirChute);
   // "Ver a completa por dentro", no quadro de graça × completa da capa: leva pra página de venda
